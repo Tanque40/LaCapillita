@@ -1,0 +1,251 @@
+# 04 — Backlog · Juego #1 "Chapel"
+
+> Una tarea bien escrita es la diferencia entre que la IA te ahorre un día o te
+> cueste dos. La prueba: **¿puedo saber sin discutir si está hecha o no?**
+
+**Presupuesto: 60 h (12 semanas × 5 h). Estimado: 50 h.** Código en inglés,
+documentación en español, todo texto con clave de traducción (`CLAUDE.md` §3 y §8).
+
+**Anota tus horas reales en la columna `real`.** Es el único modo de saber tu
+velocidad y dimensionar el juego #2 con datos.
+
+| Tarea | Est. | Real | Estado |
+|---|---|---|---|
+| T-001 Montar el proyecto | 4 h | 0 h* | **hecha** |
+| T-002 Controlador en primera persona | 5 h | | pendiente |
+| T-003 Blockout de la capilla | 3 h | | pendiente |
+| T-004 Componente de vida | 2 h | | pendiente |
+| T-005 Escopeta | 4 h | | pendiente |
+| T-006 Zombi que navega | 5 h | | pendiente |
+| T-007 El zombi golpea | 2 h | | pendiente |
+| T-008 El zombi muere | 1 h | | pendiente |
+| T-009 Oleadas | 4 h | | pendiente |
+| T-010 HUD | 3 h | | pendiente |
+| T-011 Morir y reiniciar | 2 h | | pendiente |
+| T-012 Veladoras | 3 h | | pendiente |
+| T-013 Puerta y victoria | 2 h | | pendiente |
+| T-014 Game feel | 5 h | | pendiente |
+| T-015 Exportar y publicar | 5 h | | pendiente |
+| | **50 h** | | |
+
+\* T-001 la hice yo en sesión, así que no cuenta para tu velocidad real.
+Quedan **46 h** de trabajo tuyo contra 60 h de presupuesto.
+
+Las tres primeras tardarán más de lo estimado porque estás aprendiendo el motor.
+Las últimas, menos. No ajustes la fecha por las primeras.
+
+---
+
+### T-001 — Montar el proyecto · 4 h · ✅ HECHA (2026-09-21)
+**Archivos:** esqueleto completo, `.gitignore`, `addons/gdUnit4/`, `translations/strings.csv`
+
+Proyecto Godot 4.7 con las carpetas de `CLAUDE.md` §7. Git inicializado. GdUnit4
+instalado. **Localización montada desde ya**, aunque todavía no haya texto: es lo
+que hace que no cueste nada después.
+
+**Aceptación:**
+- [x] `git status` limpio, `.godot/`, `reports/` y `export_presets.cfg` ignorados
+- [x] `tests/test_smoke.gd` pasa con `./run_tests.sh`
+- [x] Tipado estático como **error** — verificado con una sonda: un script sin
+      tipos es rechazado con "Warning treated as error"
+- [x] `translations/strings.csv` con cabecera `keys,en,es`
+- [x] Los `.translation` generados están registrados en project.godot
+- [x] `test_localization.gd` prueba que `tr()` devuelve distinto en `en` y `es`
+- [x] `test_project_rules.gd` falla si alguien afloja estas reglas después
+
+**Resultado: 6/6 pruebas pasando.** GdUnit4 v6.2.1, Godot 4.7.stable.
+
+---
+
+### T-002 — Controlador en primera persona · 5 h
+**Depende de:** T-001 · **Archivos:** `entities/player/player.gd`, `player.tscn`
+
+`CharacterBody3D` con `Camera3D`, WASD, mouselook, gravedad, captura de cursor.
+Acciones en el mapa de entrada, nunca teclas sueltas en el código.
+
+**Aceptación:**
+- [ ] Se mueve relativo a hacia dónde mira
+- [ ] Cámara vertical limitada a ±90°, no da la vuelta
+- [ ] `Esc` libera el cursor
+- [ ] No atraviesa paredes
+- [ ] Todo tipado, todo en inglés
+
+**Cómo se prueba:** a mano. Camina 30 segundos. Si se siente resbaloso o mareado,
+no está hecha. **Esto se ajusta hasta que se sienta bien antes de seguir** — si
+el movimiento base está mal, todo lo demás hereda el problema.
+
+---
+
+### T-003 — Blockout de la capilla · 3 h
+**Depende de:** T-002 · **Archivos:** `scenes/chapel.tscn`
+
+Habitación en gris: suelo, cuatro paredes, techo, un altar y dos columnas como
+obstáculo. Colisión en todo. `NavigationRegion3D` con la malla horneada.
+
+**Aceptación:**
+- [ ] Recorrible sin atascarse ni caerse por una junta
+- [ ] Malla de navegación horneada y visible en el editor
+- [ ] Las columnas obligan a rodear; no es una caja vacía
+
+---
+
+### T-004 — Componente de vida · 2 h
+**Depende de:** T-001 · **Archivos:** `components/health/health.gd`, `.tscn`, `tests/test_health.gd`
+
+**Aceptación:**
+- [ ] `apply_damage(amount: int) -> void` nunca deja la vida bajo 0
+- [ ] Emite `health_changed(current: int, max: int)` en cada cambio
+- [ ] Emite `died` exactamente una vez, aunque lleguen dos golpes letales seguidos
+- [ ] La prueba cubre los tres casos
+
+**Cómo se prueba:** `godot --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a tests/test_health.gd`
+
+---
+
+### T-005 — Escopeta · 4 h
+**Depende de:** T-002, T-004 · **Archivos:** `components/weapon/weapon.gd`, `resources/shotgun.tres`, `tests/test_weapon.gd`
+
+Raycast desde la cámara (ver `02-TDD.md`), varios rayos con dispersión, cadencia,
+munición. Stats en el `.tres`.
+
+**Aceptación:**
+- [ ] 6 rayos con dispersión aleatoria dentro de un cono configurable
+- [ ] Cada impacto sobre algo con `health` le aplica daño
+- [ ] No dispara con cargador vacío ni más rápido que la cadencia
+- [ ] Ningún número de balance en el `.gd`
+- [ ] Prueba de que el cargador baja y se bloquea en 0
+
+**Fuera de alcance:** recarga, modelo de arma, animación.
+
+---
+
+### T-006 — Zombi que navega · 5 h
+**Depende de:** T-003 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`, `resources/zombie.tres`
+
+`CharacterBody3D` con `NavigationAgent3D`. `target_position` se actualiza con un
+`Timer` de ~0.2 s, **no en `_process`**.
+
+**Aceptación:**
+- [ ] Rodea las columnas en vez de empotrarse
+- [ ] Diez a la vez no bajan de 60 fps en la laptop
+- [ ] La ruta se recalcula por timer, verificable leyendo el script
+- [ ] Velocidad y vida salen de `zombie.tres`
+
+Es la tarea con más riesgo de la lista. Si se desborda, avísame antes de seguir.
+
+---
+
+### T-007 — El zombi golpea · 2 h
+**Depende de:** T-006, T-004
+- [ ] Daño al contacto con enfriamiento; no drena vida cada frame
+- [ ] El jugador tiene componente de vida y la pierde
+- [ ] Daño y enfriamiento salen de `zombie.tres`
+
+---
+
+### T-008 — El zombi muere · 1 h
+**Depende de:** T-005, T-006
+- [ ] Muere con los impactos que dicen los `.tres`, ni uno más
+- [ ] Se elimina del árbol sin errores en consola
+- [ ] Emite una señal que otro sistema pueda escuchar (la necesita T-009)
+
+> **Aquí ya hay un juego.** Te mueves, disparas, algo te persigue y se muere.
+> Si el 13 de diciembre solo llegaste hasta aquí, publicas esto.
+
+---
+
+### T-009 — Oleadas · 4 h
+**Depende de:** T-008 · **Archivos:** `scenes/game.gd`, `resources/waves.tres`, `tests/test_waves.gd`
+- [ ] La oleada N genera lo que define `WaveConfig`, determinista y testeable
+- [ ] La siguiente empieza al morir el último zombi, tras una pausa configurable
+- [ ] Los puntos de aparición no están a la vista del jugador
+- [ ] Prueba del cálculo por oleada, sin instanciar escenas
+
+---
+
+### T-010 — HUD · 3 h
+**Depende de:** T-009 · **Archivos:** `ui/hud.tscn`, `ui/hud.gd`
+- [ ] Muestra vida, munición y número de oleada
+- [ ] Se actualiza por **señales**, nunca leyendo al jugador desde `_process`
+- [ ] Todo el texto usa claves (`HUD_*`) y existe en inglés y español
+- [ ] Legible a 1280×720
+
+---
+
+### T-011 — Morir y reiniciar · 2 h
+**Depende de:** T-007
+- [ ] Al llegar a 0 aparece una pantalla con la oleada alcanzada
+- [ ] Una tecla reinicia y todo vuelve al estado inicial
+- [ ] Reiniciar cinco veces seguidas no deja errores ni nodos huérfanos
+- [ ] Texto con claves, en los dos idiomas
+
+---
+
+### T-012 — Veladoras · 3 h
+**Depende de:** T-003 · **Archivos:** `entities/candle/`
+- [ ] Tres veladoras interactuables con `E` mirándolas de cerca
+- [ ] Al encenderse cambian visiblemente (luz + material) y emiten `lit(index: int)`
+- [ ] Encender una ya encendida no hace nada
+- [ ] **Se encienden en cualquier orden** — el puzzle de orden es del juego #2
+
+---
+
+### T-013 — Puerta y victoria · 2 h
+**Depende de:** T-012 · **Archivos:** `scenes/game.gd`, `tests/test_win_condition.gd`
+- [ ] Con las tres encendidas, la puerta se abre de forma visible y audible
+- [ ] Cruzarla termina el nivel con pantalla de victoria
+- [ ] La lógica de la condición está probada sin instanciar escenas
+- [ ] Texto con claves, en los dos idiomas
+
+---
+
+### T-014 — Game feel · 5 h
+**Depende de:** T-008
+- [ ] Sacudida de cámara al disparar
+- [ ] Destello y sonido de disparo
+- [ ] Sonido distinto al impactar zombi y al impactar pared
+- [ ] Retroalimentación visible al recibir daño
+
+Estas 5 horas cambian más la percepción del juego que una semana de features.
+Son las primeras que se recortan si vas tarde, y las que más duele recortar.
+
+---
+
+### T-015 — Exportar y publicar · 5 h
+**Depende de:** T-013, T-014
+- [ ] Builds de Windows, macOS y Linux que arrancan sin Godot instalado
+- [ ] 60 fps en la laptop con RTX 2060
+- [ ] El juego arranca en el idioma del sistema y se puede cambiar
+- [ ] Licencias de todos los assets anotadas en `05-ASSETS.md`
+- [ ] Página de itch.io con capturas, descripción y controles, en inglés y español
+- [ ] **Publicado y accesible por URL**
+- [ ] Alguien que no seas tú lo jugó entero sin explicaciones
+
+---
+
+## Hecho
+
+_(mueve aquí las tareas terminadas con la fecha y las horas reales.)_
+
+---
+
+## Formato
+
+```markdown
+### T-### — Título en imperativo · Xh
+**Depende de:** T-### · **Archivos que puede tocar:** ruta/exacta.gd
+**Contexto:** por qué existe, en dos líneas.
+**Qué hacer:** concreto. Sin "etc.".
+**Aceptación:** casillas verificables, no opinables.
+**Cómo se prueba:** el comando o el procedimiento exacto.
+**Fuera de alcance:** lo que NO se toca.
+```
+
+### Antipatrones
+
+| Mal | Por qué | Bien |
+|---|---|---|
+| "Implementar el combate" | No se puede verificar ni terminar | "Aplicar daño por raycast de escopeta" |
+| "Mejorar el movimiento" | Opinable | "Limitar la cámara vertical a ±90°" |
+| "Arreglar bugs" | No es una tarea | Un ticket por bug con pasos de reproducción |
+| "Hacerlo escalable" | Especulativo | Resolver el caso que existe hoy |

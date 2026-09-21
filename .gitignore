@@ -1,3 +1,13 @@
-# Godot 4+ specific ignores
+# macOS
+.DS_Store
+
+# Godot: caché local, nunca se versiona
 .godot/
 /android/
+
+# Salidas de herramientas
+reports/
+build/
+
+# Lleva credenciales de publicación
+export_presets.cfg

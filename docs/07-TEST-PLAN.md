@@ -1,0 +1,97 @@
+# 07 — Verificación
+
+> Una IA produce código **plausible**. Plausible y correcto no son lo mismo.
+> Este documento es tu defensa. Sin él, el bug se descubre tres semanas después
+> encima de otras cinco capas.
+
+## El fallo número uno en Godot: código de Godot 3
+
+Antes que cualquier otra cosa, revisa esto en todo lo que la IA escriba. La
+mayor parte del material que existe en internet es de Godot 3 y se cuela
+constantemente. La tabla de conversión está en `CLAUDE.md` §2.
+
+Señales de alarma en un diff: `export var` sin `@`, `onready` sin `@`, `yield(`,
+`connect("algo", self, "_metodo")`, `emit_signal(`, `KinematicBody2D`,
+`instance()`, `Spatial`, `rand_range`.
+
+Mucho de esto ni siquiera falla al cargar: falla en tiempo de ejecución, cuando
+ya no recuerdas qué cambiaste.
+
+## Las tres capas
+
+### 1. Sin errores en la consola
+Godot no compila en el sentido clásico, así que **la consola del editor es tu
+compilador**. Warnings nuevos = falla. No los normalices.
+
+Extra: con el tipado estático activado (`CLAUDE.md` §3), el analizador detecta
+buena parte de los errores de tipo antes de ejecutar. Esa es la mitad de la
+razón por la que tipamos.
+
+### 2. Pruebas con GdUnit4
+Para lógica pura: daño, economía, máquinas de estado, guardado, inventario.
+No para "se ve bonito".
+
+```gdscript
+extends GdUnitTestSuite
+
+func test_daño_letal_mata_una_sola_vez() -> void:
+    var vida := auto_free(ComponenteVida.new())
+    vida.vida_maxima = 10
+    var espia := monitor_signals(vida)
+    vida.aplicar_daño(15)
+    vida.aplicar_daño(5)
+    await assert_signal(espia).is_emitted("murió")
+    assert_int(vida.vida).is_equal(0)
+```
+
+Correr sin abrir el editor, desde `la-capillita/`:
+```bash
+./run_tests.sh                       # toda la suite
+./run_tests.sh tests/test_health.gd  # un archivo
+```
+
+El runner **exige `--ignoreHeadlessMode`** aunque no usemos `InputEvents`; sin
+esa bandera aborta con código 103. `run_tests.sh` ya la pasa. En macOS necesita
+`export GODOT="/Applications/Godot.app/Contents/MacOS/Godot"`.
+
+Que esto funcione headless es importante: **puedo correr las pruebas yo** y
+decirte si pasan, en vez de pedirte que abras el editor cada vez. Tengo Godot 4.7
+instalado en el entorno de trabajo, así que cualquier cosa que sea lógica pura la
+verifico sin que tú hagas nada.
+
+Lo que **no** puedo verificar yo: que algo se sienta bien, que se vea bien, o
+cualquier cosa que necesite mirar la pantalla. Eso sigue siendo tuyo.
+
+### 3. Jugarlo
+Para todo lo que se siente y no se mide. Checklist por sesión:
+
+- [ ] Arranca sin errores en la consola
+- [ ] La mecánica tocada hace lo que dice la tarea
+- [ ] La mecánica **de al lado** sigue funcionando (regresión)
+- [ ] No hay caída de FPS perceptible
+- [ ] Nada quedó hardcodeado que debiera estar en un `.tres`
+
+## Qué verificar siempre que la IA toque algo
+
+1. **Lee el diff completo.** En Godot es todo texto, incluidas las escenas: no
+   tienes excusa. Si el diff es demasiado grande para leerlo, la tarea era
+   demasiado grande. Rechaza y parte.
+2. **Busca API de Godot 3.** Ver arriba.
+3. **Busca variables sin tipo.**
+4. **Busca rutas del árbol de nodos** tipo `get_node("../../")`.
+5. **Busca números mágicos.** Deberían estar en un `.tres`.
+6. **Pide que te explique una decisión al azar.** Si la explicación es vaga, el
+   código probablemente también.
+
+## Antes de publicar
+
+- [ ] Corre en la laptop con RTX 2060 a 60 fps
+- [ ] La build exportada arranca en una máquina sin Godot instalado
+- [ ] Todas las licencias de assets están en `05-ASSETS.md`
+- [ ] Alguien que no seas tú lo jugó entero sin que le explicaras nada
+
+## Bugs
+
+| ID | Pasos para reproducir | Esperado | Real | Estado |
+|---|---|---|---|---|
+| B-001 | | | | |

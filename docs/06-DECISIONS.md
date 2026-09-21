@@ -1,0 +1,201 @@
+# 06 — Bitácora de decisiones
+
+> Una decisión sin registrar se vuelve a discutir cada tres semanas. Este
+> archivo hace que una sesión nueva de IA (o tú en enero) no reabra lo cerrado.
+
+Formato: contexto, opciones, elección, consecuencia. Nunca se borra una entrada;
+si cambias de opinión, añades una nueva que reemplaza a la anterior.
+
+---
+
+## ADR-001 — Engine: Unreal Engine 5
+**Fecha:** 2026-09-20 · **Estado:** ~~reemplazada por ADR-005~~
+
+**Contexto.** Perfil: cómodo con C++, acceso a Mac (Apple Silicon) y a PC con
+Windows, objetivo doble de indie comercial y empleabilidad.
+
+**Opciones.**
+- *Godot 4* — todo el proyecto es texto (`.tscn`, `.gd`), lo que lo hace el
+  engine más legible para una IA; gratis sin regalías; mercado laboral casi
+  inexistente; 3D aún flojo.
+- *Unity 6* — punto medio, mercado laboral amplio en móvil y mediano formato,
+  MCP oficial en el paquete AI Assistant; escenas en YAML, semi-legibles; secuela
+  de la crisis de confianza de 2023.
+- *Unreal Engine 5.8* — C++ real, MCP oficial de Epic (experimental) desde 5.8,
+  el mercado laboral mejor pagado, gratis hasta el primer millón de dólares
+  brutos por producto y 5% después.
+
+**Decisión.** Unreal Engine 5, con C++ como lenguaje principal.
+
+**Consecuencias.**
+- (+) La habilidad que construyo es la más escasa y mejor pagada del mercado.
+- (+) C++ es texto: la IA puede leerlo, escribirlo y testearlo de verdad.
+- (−) Iteración más lenta que Godot o Unity. Builds pesadas.
+- (−) Los `.uasset` son binarios y quedan fuera del alcance de la IA. Se mitiga
+  con la regla de `CLAUDE.md` §3: la lógica vive en C++, no en Blueprints.
+- (−) Es el engine más caro en tiempo para un desarrollador en solitario. Si en
+  seis meses el objetivo comercial pesa más que el laboral, reevaluar.
+
+---
+
+## ADR-002 — La lógica de gameplay vive en C++, no en Blueprints
+**Fecha:** 2026-09-20 · **Estado:** ~~reemplazada por ADR-005~~ (sin objeto fuera de Unreal)
+
+**Contexto.** Los Blueprints se guardan como binarios; no hay diff, no hay
+revisión de código, no hay test de texto, y una IA no puede trabajar con ellos.
+
+**Decisión.** Blueprints solo como capa delgada sobre clases C++: asignar
+assets, ajustar `UPROPERTY` expuestas, conectar animación, VFX y layout de UI.
+
+**Consecuencias.** Más lento al empezar, mucho más rápido a los tres meses.
+Además es exactamente lo que un estudio quiere ver en un portafolio.
+
+---
+
+## ADR-003 — Control de versiones
+**Fecha:** 2026-09-21 · **Estado:** aceptada
+
+**Contexto.** Revisada tras el cambio a Godot (ADR-005). El planteamiento
+original comparaba Git LFS contra Perforce porque Unreal genera binarios grandes
+y constantes. En Godot el proyecto entero — escenas, recursos, scripts,
+configuración — es texto, así que el problema desaparece.
+
+**Decisión.** Git normal. Git LFS **solo** para los binarios de arte y audio
+(`*.png`, `*.wav`, `*.ogg`, `*.glb`), no para el proyecto. Perforce queda
+descartado: no hay nada aquí que lo justifique.
+
+**Consecuencias.**
+- (+) Diffs legibles de todo el proyecto, incluidas las escenas. Puedes revisar
+  lo que cambió una IA sin abrir el editor.
+- (+) Ramas baratas de verdad: puedes probar una mecánica en una rama y tirarla.
+- Añadir al `.gitignore`: `.godot/`, `export_presets.cfg` (lleva credenciales),
+  `*.translation`, y la carpeta de builds.
+
+---
+
+## ADR-004 — Lumen y Nanite desactivados por defecto
+**Fecha:** 2026-09-21 · **Estado:** ~~reemplazada por ADR-005~~ (sin objeto fuera de Unreal)
+
+**Contexto.** Hardware real: Mac M5 Pro con 24 GB unificada (principal) y laptop
+Windows con Ryzen 9 serie 4000 y RTX 2060 de ~6 GB (secundaria). Epic recomienda
+32 GB de RAM y 8 GB de VRAM para el editor; ambas máquinas quedan por debajo. La
+RTX 2060 cumple justo el mínimo de Nanite y Lumen (serie RTX-2000 o superior),
+pero cumplir el mínimo no es poder usarlo con holgura.
+
+Un proyecto nuevo de UE5 activa Lumen, Nanite y TSR por defecto. Esa
+configuración es la causa más común de que un proyecto de principiante vaya a
+rastras, tarde una eternidad en compilar shaders y se vuelva imposible de iterar.
+
+**Opciones.**
+- Dejar los valores por defecto y sufrir la iteración.
+- Apagar Lumen y Nanite; iluminación horneada o dinámica simple, static meshes
+  con LODs manuales, antialiasing distinto de TSR (que además va mal en Apple
+  Silicon).
+
+**Decisión.** Apagados. SM6 se deja activado por si se reactivan más adelante.
+
+**Consecuencias.**
+- (+) Iteración mucho más rápida en ambas máquinas y menos tiempo de compilación
+  de shaders, que es donde se va el día.
+- (+) Empuja hacia un estilo estilizado y contenido, que es el correcto para un
+  proyecto en solitario aunque el hardware fuera mejor.
+- (−) Se renuncia a la iluminación global dinámica y a la geometría densa. Si el
+  juego llega a exigirlas de verdad, se reabre con un ADR nuevo y con una prueba
+  de rendimiento en la laptop, no por preferencia estética.
+
+---
+
+## ADR-005 — Cambio de engine: de Unreal Engine 5 a Godot 4
+**Fecha:** 2026-09-21 · **Estado:** aceptada · **Reemplaza a:** ADR-001, ADR-002, ADR-004
+
+**Contexto.** La ADR-001 eligió Unreal optimizando para **empleabilidad**. Un día
+después la prioridad declarada cambió: **publicar juegos indie y ganar dinero
+pesa más que conseguir empleo en un estudio.** El criterio de decisión es otro,
+así que la decisión también.
+
+Datos que enmarcan el cambio: la mediana de ingresos brutos de un juego indie en
+Steam está entre 5.000 y 15.000 dólares de por vida, con 500 a 2.000 copias; la
+mitad inferior no llega a 15.000 y solo el 5% supera el millón. Con esa
+distribución, lo que mueve la aguja no es la calidad del engine sino el **número
+de intentos terminados** y lo que se aprende del mercado en cada uno.
+
+**Decisión.** Godot 4.7, GDScript con tipado estático.
+
+**Por qué, en orden de peso.**
+1. **Iteración.** Sin muro de compilación de shaders ni builds de C++ de minutos.
+   En el mismo tiempo caben tres juegos pequeños en vez de uno.
+2. **Todo es texto** (`.tscn`, `.tres`, `.gd`). Un agente de IA lee y escribe el
+   proyecto completo y puede hacer diff de lo que rompe. En Unreal, la mitad del
+   proyecto es binario e inalcanzable. Siendo el trabajo asistido por IA una
+   premisa del proyecto, esto pasa de ventaja a razón principal.
+3. **Hardware.** Mac M5 Pro con 24 GB unificada y laptop con RTX 2060 de 6 GB,
+   ambas por debajo de lo recomendado por Epic. Godot no las exige.
+4. **2D.** Coordenadas 2D reales, no 3D con cámara ortográfica. El 2D de Unreal
+   está abandonado, y el 2D es donde vive la mayoría del éxito indie en solitario.
+5. **Tamaño de build y fricción de publicación** mucho menores.
+
+**Lo que se pierde, asumido conscientemente.**
+- **Consolas.** No vienen de fábrica; se pasa por W4 Consoles (~2.000 USD/año por
+  todas las plataformas en el tier de entrada). Problema del año tres.
+- **El seguro de empleabilidad.** El mercado laboral de Godot es delgado. Se
+  acepta porque ya hay una carrera estable fuera de los videojuegos y porque un
+  juego publicado y vendido pesa más en un portafolio que un vertical slice sin
+  terminar.
+- **Rendimiento 3D de gama alta.** Fuera del alcance previsto de todos modos.
+
+**Lo que NO se pierde.** La arquitectura de gameplay — estados, componentes,
+desacoplar sistemas — transfiere entera. C++ sigue disponible vía GDExtension si
+algún cuello de botella lo justifica, y GDScript se aprende en un fin de semana
+viniendo de C++.
+
+**Punto de reevaluación.** Si en algún momento el objetivo vuelve a ser el empleo
+en un estudio, se reabre con un ADR nuevo. El coste de haber pasado por Godot es
+bajo; el de no haber publicado nada, no.
+
+---
+
+## ADR-006 — Código en inglés, documentación en español, juegos bilingües
+**Fecha:** 2026-09-21 · **Estado:** aceptada
+
+**Contexto.** Proyecto de un desarrollador hispanohablante con intención de
+vender fuera de México.
+
+**Decisión, en tres partes.**
+
+1. **Todo el código en inglés**: archivos, carpetas, escenas, nodos, clases,
+   variables, funciones, señales, claves de traducción, ramas y commits. Sin
+   acentos ni ñ en identificadores, aunque GDScript los acepte.
+2. **Toda la documentación en español**: `docs/`, `CLAUDE.md` y los comentarios
+   explicativos dentro del código.
+3. **Todos los juegos soportan inglés y español desde la primera línea**, no como
+   una fase al final.
+
+**Por qué.**
+- El código en inglés se puede publicar, enseñar y pegar en un foro sin traducir.
+  Toda la API de Godot está en inglés y mezclar idiomas en una línea se lee mal.
+- La documentación en español es la que se piensa y se discute; traducirla no
+  aporta nada y frena.
+- El inglés multiplica el mercado alcanzable. Retrofitear i18n cuesta días;
+  hacerlo desde el principio cuesta minutos. La única manera de que salga gratis
+  es que sea obligatorio desde el primer prototipo, incluido el que se tira.
+
+**Consecuencias.**
+- Ninguna cadena visible para el jugador se escribe literal: siempre una clave de
+  traducción. Las reglas operativas están en `CLAUDE.md` §3 y §8.
+- La definición de "hecho" incluye que el texto exista en los dos idiomas.
+- Godot no soporta pluralización: singular y plural son claves distintas.
+- Coste real estimado en el juego #1: unas 2 horas. Es el seguro más barato del
+  proyecto.
+
+---
+
+## ADR-___ — _(plantilla)_
+**Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
+
+**Contexto.**
+
+**Opciones.**
+
+**Decisión.**
+
+**Consecuencias.**
