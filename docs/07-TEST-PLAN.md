@@ -44,7 +44,7 @@ func test_daño_letal_mata_una_sola_vez() -> void:
     assert_int(vida.vida).is_equal(0)
 ```
 
-Correr sin abrir el editor, desde `la-capillita/`:
+Correr sin abrir el editor, desde la raíz del repositorio:
 ```bash
 ./run_tests.sh                       # toda la suite
 ./run_tests.sh tests/test_health.gd  # un archivo

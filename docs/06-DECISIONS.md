@@ -189,6 +189,37 @@ vender fuera de México.
 
 ---
 
+## ADR-007 — Un repositorio de git por juego
+**Fecha:** 2026-09-21 · **Estado:** aceptada
+
+**Contexto.** El repo se creó con la raíz en `GAMES/`, que es el contenedor de
+todos los proyectos. Con un segundo juego, ambos compartirían historia, etiquetas
+y numeración de versiones sin tener nada que ver entre sí.
+
+**Decisión.** La raíz del repositorio es la carpeta del juego
+(`GAMES/la-capillita/`). `GAMES/` no es un repositorio: es el vault de Obsidian
+y el contenedor.
+
+**Consecuencias.**
+- La documentación y `CLAUDE.md` viven **dentro** del repo del juego, no fuera.
+  Describen este juego y se versionan con él.
+- Un proyecto nuevo no hereda nada automáticamente: se copian `CLAUDE.md`, las
+  plantillas de `docs/`, `run_tests.sh` y el addon, y se adaptan. Hay duplicación
+  y es deliberada — es más barata que cualquier mecanismo para compartirlos.
+- Las decisiones que valen para todos los juegos (ADR-003, 005, 006 y esta) se
+  arrastran al repo siguiente como entradas heredadas.
+- Cada juego puede etiquetar `v1.0` sin colisionar con los demás.
+
+**Nota sobre la migración.** Re-enraizar con `git filter-branch
+--subdirectory-filter` conserva la historia, pero **despliega el árbol reescrito
+en la raíz de trabajo antigua** al terminar. Eso movió todos los archivos a
+`GAMES/` y borró lo que no estaba en el árbol nuevo, incluida la configuración de
+Obsidian. Se recuperó el proyecto desde los objetos de git; la configuración del
+vault se perdió. Si vuelve a hacer falta, hay que hacer copia de lo que esté
+fuera del subdirectorio **antes** de ejecutarlo.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 
