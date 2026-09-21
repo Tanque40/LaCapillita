@@ -12,7 +12,7 @@ velocidad y dimensionar el juego #2 con datos.
 | Tarea | Est. | Real | Estado |
 |---|---|---|---|
 | T-001 Montar el proyecto | 4 h | 0 h* | **hecha** |
-| T-002 Controlador en primera persona | 5 h | | pendiente |
+| T-002 Controlador en primera persona | 5 h | | **código listo · falta ajustar el feel** |
 | T-003 Blockout de la capilla | 3 h | | pendiente |
 | T-004 Componente de vida | 2 h | | pendiente |
 | T-005 Escopeta | 4 h | | pendiente |
@@ -57,18 +57,25 @@ que hace que no cueste nada después.
 
 ---
 
-### T-002 — Controlador en primera persona · 5 h
+### T-002 — Controlador en primera persona · 5 h · 🔸 CÓDIGO LISTO, FALTA TU PARTE
 **Depende de:** T-001 · **Archivos:** `entities/player/player.gd`, `player.tscn`
 
 `CharacterBody3D` con `Camera3D`, WASD, mouselook, gravedad, captura de cursor.
 Acciones en el mapa de entrada, nunca teclas sueltas en el código.
 
 **Aceptación:**
-- [ ] Se mueve relativo a hacia dónde mira
-- [ ] Cámara vertical limitada a ±90°, no da la vuelta
-- [ ] `Esc` libera el cursor
-- [ ] No atraviesa paredes
-- [ ] Todo tipado, todo en inglés
+- [x] Se mueve relativo a hacia dónde mira — probado en `test_player.gd`
+- [x] Cámara vertical limitada a ±89°, no da la vuelta — probado en los dos sentidos
+- [x] `Esc` libera el cursor, clic lo vuelve a capturar
+- [x] No atraviesa paredes — `CharacterBody3D` con cápsula y `move_and_slide()`
+- [x] Todo tipado, todo en inglés
+- [ ] **Se siente bien.** Esto es tuyo y no lo puedo verificar yo.
+
+El mapa de entrada usa `physical_keycode`, así que WASD cae en el mismo sitio
+en QWERTY, AZERTY y QWERTZ. Es gratis ahora y molesto de arreglar después.
+
+Hay un sandbox temporal en `scenes/dev_sandbox.tscn` (suelo, dos columnas y un
+muro) para poder caminar antes de que exista la capilla. **T-003 lo reemplaza.**
 
 **Cómo se prueba:** a mano. Camina 30 segundos. Si se siente resbaloso o mareado,
 no está hecha. **Esto se ajusta hasta que se sienta bien antes de seguir** — si
