@@ -12,9 +12,9 @@ velocidad y dimensionar el juego #2 con datos.
 | Tarea | Est. | Real | Estado |
 |---|---|---|---|
 | T-001 Montar el proyecto | 4 h | 0 h* | **hecha** |
-| T-002 Controlador en primera persona | 5 h | | **código listo · falta ajustar el feel** |
-| T-003 Blockout de la capilla | 3 h | | pendiente |
-| T-004 Componente de vida | 2 h | | pendiente |
+| T-002 Controlador en primera persona | 5 h | ? | **hecha** |
+| T-003 Blockout de la capilla | 3 h | | **siguiente · es tuya** |
+| T-004 Componente de vida | 2 h | 0 h* | **hecha** |
 | T-005 Escopeta | 4 h | | pendiente |
 | T-006 Zombi que navega | 5 h | | pendiente |
 | T-007 El zombi golpea | 2 h | | pendiente |
@@ -57,7 +57,7 @@ que hace que no cueste nada después.
 
 ---
 
-### T-002 — Controlador en primera persona · 5 h · 🔸 CÓDIGO LISTO, FALTA TU PARTE
+### T-002 — Controlador en primera persona · 5 h · ✅ HECHA (2026-09-24)
 **Depende de:** T-001 · **Archivos:** `entities/player/player.gd`, `player.tscn`
 
 `CharacterBody3D` con `Camera3D`, WASD, mouselook, gravedad, captura de cursor.
@@ -69,7 +69,7 @@ Acciones en el mapa de entrada, nunca teclas sueltas en el código.
 - [x] `Esc` libera el cursor, clic lo vuelve a capturar
 - [x] No atraviesa paredes — `CharacterBody3D` con cápsula y `move_and_slide()`
 - [x] Todo tipado, todo en inglés
-- [ ] **Se siente bien.** Esto es tuyo y no lo puedo verificar yo.
+- [x] **Se siente bien.** Validado caminando, tras la ronda 1 de correcciones.
 
 **Ronda 1 de feedback (2026-09-24).** Reportaste tirones al cambiar de dirección
 y velocidad lateral distinta a la frontal. Eran dos bugs reales, no cuestión de
@@ -102,14 +102,21 @@ obstáculo. Colisión en todo. `NavigationRegion3D` con la malla horneada.
 
 ---
 
-### T-004 — Componente de vida · 2 h
+### T-004 — Componente de vida · 2 h · ✅ HECHA (2026-09-24, la hizo Claude)
 **Depende de:** T-001 · **Archivos:** `components/health/health.gd`, `.tscn`, `tests/test_health.gd`
 
 **Aceptación:**
-- [ ] `apply_damage(amount: int) -> void` nunca deja la vida bajo 0
-- [ ] Emite `health_changed(current: int, max: int)` en cada cambio
-- [ ] Emite `died` exactamente una vez, aunque lleguen dos golpes letales seguidos
-- [ ] La prueba cubre los tres casos
+- [x] `apply_damage(amount: int) -> void` nunca deja la vida bajo 0
+- [x] Emite `health_changed(current_health: int, maximum: int)` en cada cambio
+- [x] Emite `died` exactamente una vez, aunque lleguen dos golpes letales seguidos
+- [x] 9 pruebas, y se comprobó que la de "muere una sola vez" **falla** si se
+      quita la guarda — no es decorativa
+
+Extras que pedían T-007 y T-011 y salían casi gratis: `is_alive()` y `reset()`.
+
+Nota de API: **GdUnit4 v6.2.1 no tiene aserción de conteo de señales.** Solo
+`is_emitted` / `is_not_emitted`. Donde importa cuántas veces se emitió algo, se
+conecta una lambda y se cuenta a mano.
 
 **Cómo se prueba:** `godot --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a tests/test_health.gd`
 

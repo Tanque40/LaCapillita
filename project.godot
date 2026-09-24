@@ -64,7 +64,6 @@ locale/translations=PackedStringArray("res://translations/strings.en.translation
 [physics]
 
 common/physics_ticks_per_second=120
-
 3d/physics_engine="Jolt Physics"
 
 [rendering]
