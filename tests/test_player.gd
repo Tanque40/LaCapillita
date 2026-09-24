@@ -64,3 +64,59 @@ func test_direction_is_flat_even_if_looking_up() -> void:
 func test_no_input_means_no_direction() -> void:
 	var player: Player = _spawn()
 	assert_vector(player.direction_from_input(Vector2.ZERO)).is_equal(Vector3.ZERO)
+
+
+# --- Regresión del bug reportado el 2026-09-24 -----------------------------
+# "se siente raro al cambiar de dirección, y la velocidad lateral se siente
+#  distinta a la frontal". Causa: la velocidad se acercaba a la deseada eje por
+#  eje. Estas pruebas fijan que eso no vuelva.
+
+
+func test_acceleration_does_not_depend_on_facing() -> void:
+	var delta: float = 1.0 / 120.0
+	var reference: float = -1.0
+	for degrees: int in [0, 15, 30, 45, 60, 75, 90, 135, 180]:
+		var yaw: float = deg_to_rad(float(degrees))
+		var target: Vector3 = Vector3(sin(yaw), 0.0, -cos(yaw)) * 5.0
+		var stepped: Vector3 = Player.approach_velocity(Vector3.ZERO, target, 50.0, 60.0, delta)
+		if reference < 0.0:
+			reference = stepped.length()
+		assert_float(stepped.length()).override_failure_message(
+			"A %d grados se acelera distinto que a 0 grados" % degrees
+		).is_equal_approx(reference, 0.0001)
+
+
+func test_deceleration_applies_when_there_is_no_input() -> void:
+	var delta: float = 1.0 / 120.0
+	var moving: Vector3 = Vector3(5.0, 0.0, 0.0)
+	var stepped: Vector3 = Player.approach_velocity(moving, Vector3.ZERO, 50.0, 60.0, delta)
+	assert_float(moving.length() - stepped.length()).is_equal_approx(60.0 * delta, 0.0001)
+
+
+func test_acceleration_applies_when_there_is_input() -> void:
+	var delta: float = 1.0 / 120.0
+	var target: Vector3 = Vector3(0.0, 0.0, -5.0)
+	var stepped: Vector3 = Player.approach_velocity(Vector3.ZERO, target, 50.0, 60.0, delta)
+	assert_float(stepped.length()).is_equal_approx(50.0 * delta, 0.0001)
+
+
+func test_never_overshoots_the_target() -> void:
+	var delta: float = 1.0
+	var target: Vector3 = Vector3(0.0, 0.0, -5.0)
+	var stepped: Vector3 = Player.approach_velocity(Vector3.ZERO, target, 999.0, 999.0, delta)
+	assert_vector(stepped).is_equal_approx(target, Vector3.ONE * 0.0001)
+
+
+func test_reversing_direction_passes_through_zero_without_jumping() -> void:
+	var delta: float = 1.0 / 120.0
+	var velocity: Vector3 = Vector3(5.0, 0.0, 0.0)
+	var target: Vector3 = Vector3(-5.0, 0.0, 0.0)
+	var previous: float = velocity.x
+	for i: int in 200:
+		velocity = Player.approach_velocity(velocity, target, 50.0, 60.0, delta)
+		var jump: float = absf(velocity.x - previous)
+		assert_float(jump).override_failure_message(
+			"Salto de %f m/s en un solo tick: eso es un tirón" % jump
+		).is_less_equal(50.0 * delta + 0.0001)
+		previous = velocity.x
+	assert_float(velocity.x).is_equal_approx(-5.0, 0.0001)

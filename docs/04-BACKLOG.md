@@ -71,6 +71,12 @@ Acciones en el mapa de entrada, nunca teclas sueltas en el código.
 - [x] Todo tipado, todo en inglés
 - [ ] **Se siente bien.** Esto es tuyo y no lo puedo verificar yo.
 
+**Ronda 1 de feedback (2026-09-24).** Reportaste tirones al cambiar de dirección
+y velocidad lateral distinta a la frontal. Eran dos bugs reales, no cuestión de
+ajuste: B-001 y B-002 en `07-TEST-PLAN.md`. Corregidos y con pruebas de
+regresión. La física ahora corre a 120 Hz para no desajustarse con pantallas de
+120 Hz.
+
 El mapa de entrada usa `physical_keycode`, así que WASD cae en el mismo sitio
 en QWERTY, AZERTY y QWERTZ. Es gratis ahora y molesto de arreglar después.
 

@@ -94,4 +94,13 @@ Para todo lo que se siente y no se mide. Checklist por sesión:
 
 | ID | Pasos para reproducir | Esperado | Real | Estado |
 |---|---|---|---|---|
-| B-001 | | | | |
+| B-001 | Caminar cambiando de dirección mirando en diagonal respecto a los ejes del mundo | Aceleración igual en toda dirección | Hasta 41% más aceleración en diagonal; tirones al cambiar de sentido | **cerrado** 2026-09-24 — la velocidad se acercaba a la deseada eje por eje en vez de como vector. Cubierto por `test_acceleration_does_not_depend_on_facing` |
+| B-002 | Caminar sobre suelo de `CSGBox3D` con `use_collision` | Deslizamiento limpio | Enganches contra los bordes de los triángulos | **cerrado** 2026-09-24 — CSG genera colisión cóncava (trimesh). Sustituida por `BoxShape3D` |
+
+## Lección que vale para todo el juego
+
+**No uses colisión de CSG en nada que se pise.** `use_collision` genera una malla
+cóncava y una cápsula se engancha en los bordes de los triángulos; es un problema
+conocido y documentado de `CharacterBody3D`. CSG sirve para tantear formas; la
+colisión definitiva va en primitivas (`BoxShape3D`, `CylinderShape3D`) o en una
+malla convexa. Esto aplica directo a la capilla de T-003.

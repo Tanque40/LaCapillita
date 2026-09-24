@@ -1,10 +1,10 @@
 class_name Player extends CharacterBody3D
 ## Controlador en primera persona.
 ##
-## Lo que se puede verificar — el recorte del cabeceo y la dirección de
-## movimiento — vive en funciones separadas del input y está cubierto por
-## pruebas. Lo que no se puede verificar automáticamente, que es si se SIENTE
-## bien, se ajusta jugando y tocando los @export de abajo.
+## Lo que se puede verificar — el recorte del cabeceo, la dirección de
+## movimiento y la curva de aceleración — vive en funciones separadas del input
+## y está cubierto por pruebas. Lo que no se puede verificar automáticamente,
+## que es si se SIENTE bien, se ajusta jugando y tocando los @export de abajo.
 
 ## Cuántos grados puede subir o bajar la cámara desde la horizontal.
 ## 89 y no 90: a 90 exactos la cámara puede voltearse por error de redondeo.
@@ -15,8 +15,13 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 @export var speed: float = 5.0
 ## Radianes de giro por pixel de movimiento del ratón.
 @export var mouse_sensitivity: float = 0.002
-## Qué tan rápido alcanza la velocidad máxima. Más alto = más brusco.
-@export var acceleration: float = 12.0
+## Cuántos m/s ganas por segundo al arrancar. speed/acceleration = segundos
+## hasta la velocidad máxima. 50 con speed 5 son 0.1 s: seco y responsivo.
+@export var acceleration: float = 50.0
+## Cuántos m/s pierdes por segundo al soltar las teclas. Más alto que
+## acceleration hace que frenes antes de lo que arrancas, y eso se siente
+## preciso en vez de resbaloso.
+@export var deceleration: float = 60.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -54,15 +59,34 @@ func direction_from_input(input: Vector2) -> Vector3:
 	return direction.normalized()
 
 
+## Acerca la velocidad horizontal a la deseada tratando la velocidad como un
+## VECTOR, no eje por eje.
+##
+## Eje por eje parece equivalente y no lo es: si aplicas el mismo paso a X y a
+## Z por separado, moverte en diagonal respecto a los ejes del mundo te acelera
+## hasta un 41% más rápido que moverte alineado con uno. El resultado es que el
+## juego cambia de agarre según hacia dónde estés mirando, que es justo lo que
+## se sentía mal. La prueba `test_acceleration_does_not_depend_on_facing` existe
+## para que esto no vuelva a colarse.
+static func approach_velocity(
+	current: Vector3, target: Vector3, accel: float, decel: float, delta: float
+) -> Vector3:
+	var rate: float = accel if not target.is_zero_approx() else decel
+	return current.move_toward(target, rate * delta)
+
+
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
 		velocity.y -= _gravity * delta
 
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var target: Vector3 = direction_from_input(input) * speed
-	var step: float = acceleration * speed * delta
-	velocity.x = move_toward(velocity.x, target.x, step)
-	velocity.z = move_toward(velocity.z, target.z, step)
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var result: Vector3 = approach_velocity(horizontal, target, acceleration, deceleration, delta)
+	velocity.x = result.x
+	velocity.z = result.z
 
 	move_and_slide()
 
