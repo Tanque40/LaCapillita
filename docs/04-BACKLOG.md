@@ -12,7 +12,7 @@ velocidad y dimensionar el juego #2 con datos.
 | Tarea | Est. | Real | Estado |
 |---|---|---|---|
 | T-001 Montar el proyecto | 4 h | 0 h* | **hecha** |
-| T-002 Controlador en primera persona | 5 h | ? | **hecha** |
+| T-002 Controlador en primera persona | 5 h | 1 h* | **hecha** |
 | T-003 Blockout de la capilla | 3 h | | **siguiente · es tuya** |
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
 | T-005 Escopeta | 4 h | | pendiente |
@@ -28,8 +28,29 @@ velocidad y dimensionar el juego #2 con datos.
 | T-015 Exportar y publicar | 5 h | | pendiente |
 | | **50 h** | | |
 
-\* T-001 la hice yo en sesión, así que no cuenta para tu velocidad real.
-Quedan **46 h** de trabajo tuyo contra 60 h de presupuesto.
+\* Horas **tuyas**. Claude escribió el código de T-001, T-002 y T-004; lo tuyo
+fue probar, reportar y validar el feel.
+
+## Lo que dicen las horas reales — y lo que NO dicen
+
+Tres tareas estimadas en 11 h consumieron **1 h tuya**. Eso **no** significa que
+vayas once veces más rápido. Significa que la tarea cambió de naturaleza: la
+estimación era para *escribirlo tú como principiante*, y lo que hiciste fue
+probar y corregir.
+
+**La restricción se movió de sitio.** Ya no son tus horas de escribir código:
+son tus horas en lo que solo tú puedes hacer, más el tiempo de revisar lo que
+yo escribo. Repartiendo lo que queda:
+
+| | Tareas | Estimado |
+|---|---|---|
+| Verificable sin ti (lógica pura) | T-005, T-008, T-009, T-013 y parte de T-007 | ~13 h |
+| **Solo tú** (espacial, visual, feel, publicar) | T-003, T-006, T-010, T-012, T-014, T-015 | ~24 h |
+
+A 5 h por semana, tus 24 h son unas cinco semanas más el tiempo de revisión.
+**El 13 de diciembre deja de ser apretado.** No lo muevo todavía: primero
+queremos ver horas reales tuyas en T-003, que es la primera que es enteramente
+tuya y por tanto la primera medición honesta.
 
 Las tres primeras tardarán más de lo estimado porque estás aprendiendo el motor.
 Las últimas, menos. No ajustes la fecha por las primeras.
