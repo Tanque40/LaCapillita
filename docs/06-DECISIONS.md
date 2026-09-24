@@ -220,6 +220,32 @@ fuera del subdirectorio **antes** de ejecutarlo.
 
 ---
 
+## ADR-008 — Claude escribe el código, Bruno revisa y valida
+**Fecha:** 2026-09-24 · **Estado:** aceptada
+
+**Contexto.** Tres tareas estimadas en 11 h costaron 1 h de Bruno porque Claude
+escribió el código. Eso plantea una tensión real: `00-PITCH.md` dice que el juego
+#1 "existe para aprender", y si Claude escribe cada línea, el juego se publica
+pero el aprendizaje no ocurre.
+
+**Opciones.** Claude escribe las pruebas en rojo y Bruno implementa (máximo
+aprendizaje, más lento) · Claude escribe el código y Bruno revisa y valida
+(máxima velocidad) · mixto por tarea.
+
+**Decisión.** Claude escribe el código. Bruno revisa, prueba y valida el feel.
+
+**Consecuencias.**
+- Se publica antes y con menos fricción.
+- **El canal de aprendizaje pasa a ser la revisión**, no la escritura. Por eso el
+  código lleva comentarios que explican *por qué*, no *qué*, y por qué se
+  descartó la alternativa obvia — el comentario de `approach_velocity` sobre por
+  qué no se hace eje por eje es el modelo a seguir.
+- Se acepta explícitamente que al terminar el juego #1 Bruno sabrá dirigir un
+  proyecto de Godot mejor de lo que sabrá escribirlo desde cero.
+- Reversible por tarea: basta con pedir las pruebas en rojo en cualquier momento.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

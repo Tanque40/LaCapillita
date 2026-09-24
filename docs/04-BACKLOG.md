@@ -15,7 +15,7 @@ velocidad y dimensionar el juego #2 con datos.
 | T-002 Controlador en primera persona | 5 h | 1 h* | **hecha** |
 | T-003 Blockout de la capilla | 3 h | | **siguiente · es tuya** |
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
-| T-005 Escopeta | 4 h | | pendiente |
+| T-005 Escopeta | 4 h | 0 h* | **código listo · falta que dispares** |
 | T-006 Zombi que navega | 5 h | | pendiente |
 | T-007 El zombi golpea | 2 h | | pendiente |
 | T-008 El zombi muere | 1 h | | pendiente |
@@ -143,18 +143,30 @@ conecta una lambda y se cuenta a mano.
 
 ---
 
-### T-005 — Escopeta · 4 h
+### T-005 — Escopeta · 4 h · 🔸 CÓDIGO LISTO (2026-09-24), FALTA TU VALIDACIÓN
 **Depende de:** T-002, T-004 · **Archivos:** `components/weapon/weapon.gd`, `resources/shotgun.tres`, `tests/test_weapon.gd`
 
 Raycast desde la cámara (ver `02-TDD.md`), varios rayos con dispersión, cadencia,
 munición. Stats en el `.tres`.
 
 **Aceptación:**
-- [ ] 6 rayos con dispersión aleatoria dentro de un cono configurable
-- [ ] Cada impacto sobre algo con `health` le aplica daño
-- [ ] No dispara con cargador vacío ni más rápido que la cadencia
-- [ ] Ningún número de balance en el `.gd`
-- [ ] Prueba de que el cargador baja y se bloquea en 0
+- [x] 6 rayos con dispersión aleatoria dentro de un cono configurable — probado
+      con 200 perdigones, ninguno sale del cono
+- [x] Cada impacto sobre algo con `health` le aplica daño — prueba de integración
+      que dispara contra un cuerpo físico real y comprueba la vida resultante
+- [x] No dispara con cargador vacío ni más rápido que la cadencia
+- [x] Ningún número de balance en el `.gd`: todo en `resources/shotgun.tres`
+- [x] 14 pruebas en total
+- [ ] **Se siente bien disparar.** Tuyo.
+
+El reparto de perdigones usa `sqrt(aleatorio)` para el radio. Sin eso se
+apelotonan en el centro del cono, porque un disco tiene más área cuanto más
+lejos del centro; con sqrt quedan parejos, que es lo que se espera de una
+escopeta. Hay prueba de que no salen todos iguales.
+
+`entities/test_target/` es andamiaje del sandbox: cubos que se ponen rojos al
+recibir daño y desaparecen al morir, solo para poder verificar el arma a mano.
+**T-006 los reemplaza por el zombi y esa carpeta se borra.**
 
 **Fuera de alcance:** recarga, modelo de arma, animación.
 

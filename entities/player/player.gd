@@ -24,6 +24,7 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 @export var deceleration: float = 60.0
 
 @onready var camera: Camera3D = $Camera3D
+@onready var weapon: Weapon = $Weapon
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -89,6 +90,11 @@ func _physics_process(delta: float) -> void:
 	velocity.z = result.z
 
 	move_and_slide()
+
+	# El arma no lee el input: es un componente y el jugador lo acciona.
+	# La cadencia ya limita el ritmo, así que mantener pulsado es seguro.
+	if Input.is_action_pressed("shoot"):
+		weapon.try_fire()
 
 
 func _capture_mouse() -> void:

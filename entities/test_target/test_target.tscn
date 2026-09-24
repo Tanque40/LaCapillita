@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://entities/test_target/test_target.gd" id="1_target"]
+[ext_resource type="PackedScene" path="res://components/health/health.tscn" id="2_health"]
+
+[sub_resource type="BoxShape3D" id="Shape_target"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_target"]
+size = Vector3(1, 2, 1)
+
+[node name="TestTarget" type="StaticBody3D"]
+script = ExtResource("1_target")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_target")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_target")
+
+[node name="Health" parent="." instance=ExtResource("2_health")]
+max_health = 40
