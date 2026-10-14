@@ -134,6 +134,11 @@ Lo que hay (izquierda/derecha mirando al altar, que está en −Z):
 - **Derecha:** cripta a nivel de la nave, con lápidas y muro de nichos. Detrás
   de las lápidas queda un pasillo de 1.4 m (era de 0.55 m y el jugador no
   cabía; `test_crypt_back_corridor_is_reachable` lo vigila).
+- **Ventanas** con vitral ámbar (material `stained_glass`, con colisión para
+  que no se vea ni se alcance el vacío exterior): la coral sobre la puerta a la
+  altura del coro, dos a los lados de la puerta bajo el coro, y seis altas
+  entre las vigas sobre los nichos — cuatro a la izquierda, dos a la derecha.
+  El brillo es solo visual; no ilumina la escena.
 
 **Aceptación:**
 - [x] Colisión en todo — sufijo `-col` en cada pieza (ADR-009)
