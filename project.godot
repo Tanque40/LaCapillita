@@ -65,6 +65,11 @@ move_right={
 
 locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.es.translation")
 
+[navigation]
+
+3d/default_cell_size=0.1
+3d/default_cell_height=0.1
+
 [physics]
 
 common/physics_ticks_per_second=120

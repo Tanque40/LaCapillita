@@ -38,7 +38,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 
 | Asset | Tipo | Fuente | Licencia | Estado | Usado en |
 |---|---|---|---|---|---|
-| | | | | | |
+| `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel 3D, blockout | Hecho por Claude en Blender vía MCP | Propio | Blockout | `scenes/chapel.tscn` |
 
 ## Nomenclatura
 
@@ -71,6 +71,11 @@ y exportar. Dos cautelas:
 abierto y no arrastra las rarezas de FBX. Godot también puede importar archivos
 `.blend` directamente si tienes Blender instalado, lo cual es cómodo para iterar
 pero ata el proyecto a tu instalación de Blender — decide una y anótalo.
+
+**Decidido (ADR-009):** `.glb`, con el `.blend` fuente en `source/` junto a un
+`.gdignore`. Colisión por sufijo `-col` en el nombre del objeto. Blender exporta
+con +Y arriba, así que el +Y de Blender acaba siendo el −Z de Godot: modela con
+el "frente" del nivel hacia +Y.
 
 Presupuesto por asset:
 - Props: _____ tris, texturas _____ px

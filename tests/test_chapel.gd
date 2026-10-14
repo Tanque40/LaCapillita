@@ -1,0 +1,97 @@
+## Comprueba que la capilla es un mapa jugable sin abrir el editor: que la malla
+## de navegación está horneada y que un zombi puede llegar desde la entrada a
+## cada zona, incluidos el coro y lo alto del campanario por las rampas.
+## Que se sienta bien recorrerla no se prueba aquí: eso se camina.
+extends GdUnitTestSuite
+
+const CHAPEL_SCENE: PackedScene = preload("res://scenes/chapel.tscn")
+
+## Tolerancia horizontal y vertical para dar por alcanzado un punto.
+const REACH_HORIZONTAL: float = 0.75
+const REACH_VERTICAL: float = 0.75
+
+
+func _spawn() -> Node3D:
+	var chapel: Node3D = auto_free(CHAPEL_SCENE.instantiate())
+	add_child(chapel)
+	# El mapa de navegación se sincroniza en el frame de física.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	return chapel
+
+
+func _spawn_point(chapel: Node3D) -> Vector3:
+	var marker: Marker3D = chapel.get_node("PlayerSpawn")
+	return marker.global_position
+
+
+func _assert_reachable(chapel: Node3D, target: Vector3, label: String) -> void:
+	var map: RID = chapel.get_world_3d().navigation_map
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(
+		map, _spawn_point(chapel), target, true
+	)
+	assert_bool(path.is_empty()).override_failure_message(
+		"No hay ruta hacia %s" % label
+	).is_false()
+	if path.is_empty():
+		return
+	var end: Vector3 = path[path.size() - 1]
+	var flat_gap: float = Vector2(end.x - target.x, end.z - target.z).length()
+	var height_gap: float = absf(end.y - target.y)
+	assert_bool(flat_gap < REACH_HORIZONTAL and height_gap < REACH_VERTICAL).override_failure_message(
+		"La ruta hacia %s termina en %s, lejos de %s" % [label, end, target]
+	).is_true()
+
+
+func test_navmesh_is_baked() -> void:
+	var chapel: Node3D = await _spawn()
+	var region: NavigationRegion3D = chapel.get_node("NavigationRegion3D")
+	assert_int(region.navigation_mesh.get_polygon_count()).is_greater(0)
+
+
+func test_spawn_is_on_the_floor_inside_the_chapel() -> void:
+	var chapel: Node3D = await _spawn()
+	var space: PhysicsDirectSpaceState3D = chapel.get_world_3d().direct_space_state
+	var from: Vector3 = _spawn_point(chapel) + Vector3.UP
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, from + Vector3.DOWN * 3.0
+	)
+	var hit: Dictionary = space.intersect_ray(query)
+	assert_bool(hit.is_empty()).override_failure_message("El spawn no tiene suelo").is_false()
+
+
+func test_altar_is_reachable() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(0.0, 0.0, -10.0), "el altar")
+
+
+func test_crypt_is_reachable() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(8.0, 0.0, -4.4), "la cripta")
+
+
+## El pasillo entre las lápidas y el muro de nichos medía 0.55 m y el jugador
+## no cabía. Esta prueba falla si alguien vuelve a estrecharlo.
+func test_crypt_back_corridor_is_reachable() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(9.6, 0.0, -3.25), "el pasillo tras las lápidas")
+
+
+func test_baptistery_is_reachable() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(-9.8, 0.0, -1.0), "el bautisterio")
+
+
+func test_confessional_is_reachable() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(-8.0, 0.0, -8.8), "el confesionario")
+
+
+func test_loft_is_reachable_through_the_tower() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(2.0, 3.5, 11.5), "el coro")
+
+
+func test_belfry_is_reachable() -> void:
+	var chapel: Node3D = await _spawn()
+	_assert_reachable(chapel, Vector3(-7.4, 7.0, 13.2), "lo alto del campanario")

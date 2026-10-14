@@ -246,6 +246,47 @@ aprendizaje, más lento) · Claude escribe el código y Bruno revisa y valida
 
 ---
 
+## ADR-009 — Pipeline de niveles: Blender → `.glb` con colisiones por sufijo
+**Fecha:** 2026-10-14 · **Estado:** aceptada
+
+**Contexto.** La capilla (T-003) se modeló en Blender con el MCP en vez de con
+CSG dentro de Godot, en parte para ensayar el pipeline que el juego #2 va a
+necesitar. `05-ASSETS.md` dejaba pendiente elegir entre `.glb` y `.blend`.
+
+**Opciones.** CSG en el `.tscn` (todo texto, sin pipeline) · importar el `.blend`
+directamente (cómodo, pero ata el proyecto a tener Blender instalado) · exportar
+`.glb`.
+
+**Decisión.**
+- Se exporta **glTF 2.0 binario (`.glb`)**. El `.blend` fuente se guarda al lado
+  en una carpeta `source/` con un `.gdignore`, para que Godot no intente
+  importarlo.
+- **Colisión por sufijo de nombre:** cada objeto de Blender que deba chocar se
+  llama `algo-col`; al importar, Godot le crea un `StaticBody3D` con forma
+  trimesh. Nada de colisiones puestas a mano en el editor.
+- La navmesh es un **recurso aparte** (`scenes/chapel_navmesh.tres`), no un
+  subrecurso del `.tscn`, para que el diff de la escena siga siendo legible.
+  Se hornea desde colisiones estáticas.
+- **Celda de navegación de 0.1 m** (`navigation/3d/default_cell_size` y
+  `default_cell_height` en `project.godot`). Con el valor por defecto de 0.25 m,
+  los vanos de 1.2–1.5 m y las rampas de 1.75 m de la torre desaparecían de la
+  malla y el coro quedaba inalcanzable — lo detectó `test_chapel.gd`.
+- Agente de navegación del tamaño del jugador: radio 0.4, alto 1.8, escalón
+  0.3, pendiente 40°.
+- Git LFS para `*.glb`, `*.blend`, `*.png`, `*.wav`, `*.ogg`, como pedía
+  ADR-003 y no estaba configurado.
+
+**Consecuencias.**
+- (+) El nivel se edita en Blender y se reexporta sin tocar el `.tscn`.
+- (+) Celda fina = navmesh precisa en pasillos estrechos; el horneado tarda un
+  poco más y la malla pesa ~23 KB. Irrelevante a este tamaño.
+- (−) Los binarios no tienen diff: la verdad del nivel vive en el `.blend`.
+  Reexportar y re-hornear es un paso manual que hay que recordar.
+- (−) Las colisiones trimesh son huecas: la navmesh aparece también "dentro" de
+  las rampas macizas y encima de los techos. Islas inalcanzables, aceptadas.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

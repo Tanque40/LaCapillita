@@ -11,3 +11,6 @@ build/
 
 # Lleva credenciales de publicación
 export_presets.cfg
+
+# Blender autosave backups
+*.blend1

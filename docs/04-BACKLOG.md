@@ -13,7 +13,7 @@ velocidad y dimensionar el juego #2 con datos.
 |---|---|---|---|
 | T-001 Montar el proyecto | 4 h | 0 h* | **hecha** |
 | T-002 Controlador en primera persona | 5 h | 1 h* | **hecha** |
-| T-003 Blockout de la capilla | 3 h | | **siguiente · es tuya** |
+| T-003 Blockout de la capilla | 3 h | | **hecha** |
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
 | T-005 Escopeta | 4 h | 0 h* | **código listo · falta que dispares** |
 | T-006 Zombi que navega | 5 h | | pendiente |
@@ -110,16 +110,49 @@ el movimiento base está mal, todo lo demás hereda el problema.
 
 ---
 
-### T-003 — Blockout de la capilla · 3 h
-**Depende de:** T-002 · **Archivos:** `scenes/chapel.tscn`
+### T-003 — Blockout de la capilla · 3 h · ✅ HECHA (2026-10-14, la hizo Claude, validada por Bruno)
+**Depende de:** T-002 · **Archivos:** `assets/chapel/chapel_blockout.glb`,
+`assets/chapel/source/chapel_blockout.blend`, `scenes/chapel.tscn`,
+`scenes/chapel_navmesh.tres`, `scenes/dev_chapel.tscn`, `tests/test_chapel.gd`
 
-Habitación en gris: suelo, cuatro paredes, techo, un altar y dos columnas como
-obstáculo. Colisión en todo. `NavigationRegion3D` con la malla horneada.
+**Cambió de dueño y de tamaño.** Estaba pensada como tuya y como la primera
+medición honesta de tus horas; la modeló Claude en Blender dirigido por ti, así
+que **ya no mide tu velocidad**. La siguiente medición honesta es T-006 o T-010.
+Además creció respecto a la spec original (ver `03-SCOPE.md`, "Cambios de
+alcance"): nave de 12 × 28 m con coro de madera, nichos laterales y campanario.
+
+Lo que hay (izquierda/derecha mirando al altar, que está en −Z):
+- **Nave:** pasillo central de 2 m y laterales de 2.75 m (los laterales eran de
+  1.75 m y se sentían estrechos al caminarla), pilares, bancas de 2.25 m como
+  cobertura baja, vigas de madera a 7.4 m,
+  retablo, andamio junto al altar, cajas bajo el coro. Puerta en +Z (`door`).
+- **Coro** de madera a 3.5 m sobre la entrada, con barandal de 1 m.
+- **Izquierda:** bautisterio y confesionario como nichos abiertos, y el
+  **campanario**: rampa en zigzag que sale al coro a 3.5 m y sube a 7 m; desde
+  arriba una ventana deja caer al coro. Rampas y no escaleras porque
+  `CharacterBody3D` no sube escalones solo.
+- **Derecha:** cripta a nivel de la nave, con lápidas y muro de nichos. Detrás
+  de las lápidas queda un pasillo de 1.4 m (era de 0.55 m y el jugador no
+  cabía; `test_crypt_back_corridor_is_reachable` lo vigila).
 
 **Aceptación:**
-- [ ] Recorrible sin atascarse ni caerse por una junta
-- [ ] Malla de navegación horneada y visible en el editor
-- [ ] Las columnas obligan a rodear; no es una caja vacía
+- [x] Colisión en todo — sufijo `-col` en cada pieza (ADR-009)
+- [x] Malla de navegación horneada — `chapel_navmesh.tres`, 374 polígonos
+- [x] Las columnas obligan a rodear; no es una caja vacía
+- [x] Un zombi puede llegar desde la entrada a altar, cripta, bautisterio,
+      confesionario, coro y campanario — 8 pruebas en `test_chapel.gd`
+- [x] **Recorrible sin atascarse ni caerse por una junta.** Validado caminándola: abre
+      `scenes/dev_chapel.tscn` y F6. Sube la torre hasta arriba, salta por la
+      ventana al coro, entra a los tres nichos, dispara a las dianas del coro y
+      del andamio.
+
+**Para re-hornear la navmesh** tras cambiar el `.glb`: abre `chapel.tscn`,
+selecciona `NavigationRegion3D` → *Bake NavigationMesh*. Se guarda sola en
+`chapel_navmesh.tres`.
+
+**Conocido y aceptado:** la navmesh también cubre los techos por fuera y el
+suelo exterior. Son islas que nadie alcanza; no molestan mientras los spawns de
+zombis se coloquen dentro.
 
 ---
 

@@ -51,6 +51,16 @@ exportar y publicar (5).
 Ese último renglón es el que más te va a costar respetar. Este juego tiene
 permiso de ser feo; si te pones a pulirlo, dejó de cumplir su función.
 
+## Cambios de alcance
+
+| Fecha | Cambio | Coste estimado | De dónde sale |
+|---|---|---|---|
+| 2026-10-14 | La capilla crece: nave de 12 × 28 m con coro de madera, bautisterio, confesionario y cripta como **nichos abiertos** (no son segunda habitación), y un campanario con rampas que sube al coro | ~0 h tuyas en modelado (lo hizo Claude); el riesgo real se mueve a **T-006**, porque el zombi tiene que subir rampas | Colchón de 10 h, si T-006 se alarga |
+
+Si T-006 se complica por la verticalidad, el primer recorte es **cerrar el
+campanario** (tapar la puerta de la torre): el coro se queda como plataforma
+inaccesible y el resto del mapa sigue funcionando.
+
 ## Regla de corte
 
 Si llega el 13 de diciembre y el juego no está, **no se extiende la fecha: se
