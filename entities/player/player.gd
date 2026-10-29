@@ -32,6 +32,14 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	_capture_mouse()
+	health.health_changed.connect(_on_health_changed)
+
+
+# TEMPORAL hasta que exista el HUD (T-010): la vida en la consola de Salida
+# para poder validar T-007 jugando. No es texto para el jugador, así que no
+# lleva clave de traducción. Se borra en T-010.
+func _on_health_changed(current_health: int, maximum: int) -> void:
+	print("[debug] player health: %d/%d" % [current_health, maximum])
 
 
 func _unhandled_input(event: InputEvent) -> void:

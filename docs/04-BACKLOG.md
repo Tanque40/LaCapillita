@@ -292,7 +292,10 @@ nada por frame.
 - [ ] **Tuyo:** en `dev_chapel.tscn`, deja que te alcancen y mira
       `Player/Health/current` en el árbol remoto del depurador: tiene que bajar
       de 25 en 25, uno por segundo por zombi. Todavía no pasa nada al llegar a
-      cero; morir y reiniciar es T-011, y la barra de vida es T-010.
+      cero; morir y reiniciar es T-011, y la barra de vida es T-010. Mientras
+      tanto, cada golpe imprime `[debug] player health: N/100` en la consola
+      de Salida (temporal, se borra en T-010). Ojo: el zombi va a 3 m/s y tú a
+      5, así que si caminas te escapas; quédate quieto para verlo bajar a 0.
 
 Con 100 de vida y 25 por golpe, un zombi te mata en cuatro golpes y dos en
 dos segundos. Es un primer número para ajustar jugando.
