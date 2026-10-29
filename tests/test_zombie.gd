@@ -281,3 +281,90 @@ func test_hits_the_target_it_chases() -> void:
 	assert_int(hits).override_failure_message(
 		"No le pegó nunca; quedó a %.2f m" % zombie.global_position.distance_to(goal.global_position)
 	).is_greater(0)
+
+
+# --- T-008: el zombi muere ---------------------------------------------------
+
+const SHOTGUN: WeaponStats = preload("res://resources/shotgun.tres")
+
+
+## "Ni uno más": con perdigones de shotgun.tres hacen falta exactamente
+## ceil(vida / daño) impactos. Uno menos lo deja vivo.
+func test_dies_with_exactly_the_pellets_the_stats_say() -> void:
+	var zombie: Zombie = ZOMBIE_SCENE.instantiate()
+	add_child(zombie)
+	var deaths: Array[int] = [0]
+	zombie.died.connect(func() -> void: deaths[0] += 1)
+	var needed: int = ceili(float(STATS.max_health) / float(SHOTGUN.damage))
+	for i: int in needed - 1:
+		zombie.health.apply_damage(SHOTGUN.damage)
+	assert_int(deaths[0]).is_equal(0)
+	assert_bool(is_instance_valid(zombie) and not zombie.is_queued_for_deletion()).is_true()
+	zombie.health.apply_damage(SHOTGUN.damage)
+	assert_int(deaths[0]).is_equal(1)
+	assert_bool(zombie.is_queued_for_deletion()).is_true()
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(zombie)).is_false()
+
+
+## Con la escopeta real a bocajarro: 12 por tiro contra 20 de vida son dos tiros.
+func test_two_point_blank_shotgun_blasts_kill_it() -> void:
+	var setup: Array[Node] = _spawn_prey_at(6.0)
+	var zombie: Zombie = setup[0]
+	var aim: Node3D = auto_free(Node3D.new())
+	add_child(aim)
+	aim.global_position = Vector3(0.0, 1.2, 1.5)
+	var weapon: Weapon = auto_free((load("res://components/weapon/weapon.tscn") as PackedScene).instantiate())
+	weapon.stats = SHOTGUN
+	weapon.aim_source = aim
+	add_child(weapon)
+	var deaths: Array[int] = [0]
+	zombie.died.connect(func() -> void: deaths[0] += 1)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	assert_bool(weapon.try_fire()).is_true()
+	assert_int(zombie.health.current).is_equal(STATS.max_health - SHOTGUN.damage * SHOTGUN.pellets)
+	assert_int(deaths[0]).is_equal(0)
+	for i: int in int(ceilf(Engine.physics_ticks_per_second / SHOTGUN.shots_per_second)) + 2:
+		await get_tree().physics_frame
+	assert_bool(weapon.try_fire()).is_true()
+	assert_int(deaths[0]).is_equal(1)
+
+
+## Un muerto no pega: si muere pegado al jugador, el siguiente golpe no llega.
+func test_a_dead_zombie_stops_hitting() -> void:
+	var setup: Array[Node] = _spawn_prey_at(1.0)
+	var zombie: Zombie = setup[0]
+	var health: Health = setup[2]
+	var hits: int = await _count_hits(health, 0.3)
+	assert_int(hits).is_equal(1)
+	zombie.health.apply_damage(STATS.max_health)
+	hits = await _count_hits(health, STATS.attack_cooldown_seconds * 2.0)
+	assert_int(hits).is_equal(0)
+
+
+## La horda en plena separación: cuando uno muere, los vecinos no pueden
+## quedarse con una referencia a él (accederla daría error en consola).
+func test_neighbors_forget_a_dead_zombie() -> void:
+	var chapel: Node3D = auto_free(CHAPEL_SCENE.instantiate())
+	add_child(chapel)
+	var horde: Array[Zombie] = []
+	for i: int in 4:
+		var zombie: Zombie = ZOMBIE_SCENE.instantiate()
+		chapel.add_child(zombie)
+		zombie.global_position = Vector3(-0.3 + 0.2 * i, 0.1, -9.0)
+		horde.append(zombie)
+	for i: int in 10:
+		await get_tree().physics_frame
+	assert_bool(horde[0]._neighbors.has(horde[1])).override_failure_message(
+		"La prueba no sirve: los zombis no llegaron a ser vecinos"
+	).is_true()
+	horde[1].health.apply_damage(STATS.max_health)
+	for i: int in 30:
+		await get_tree().physics_frame
+	for zombie: Zombie in [horde[0], horde[2], horde[3]]:
+		for other: Zombie in zombie._neighbors:
+			assert_bool(is_instance_valid(other)).override_failure_message(
+				"Un vecino quedó apuntando a un zombi borrado"
+			).is_true()

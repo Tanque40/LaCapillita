@@ -27,6 +27,13 @@ class_name Zombie extends CharacterBody3D
 ## Golpea a lo que entre en su AttackArea (máscara "player") y tenga vida: un
 ## golpe al tocarlo y otro cada stats.attack_cooldown_seconds mientras siga al
 ## alcance. Todo por señales del Area3D y del AttackTimer, nada por frame.
+##
+## Al morir deja de perseguir y de pegar en ese mismo instante, avisa con
+## `died` y se borra del árbol al final del frame.
+
+## Se emite una vez, al morir, justo antes de borrarse. Las oleadas (T-009)
+## la escuchan para saber cuántos quedan.
+signal died
 
 @export var stats: EnemyStats
 ## A quién persigue. Sin objetivo, se queda quieto.
@@ -66,6 +73,8 @@ func _ready() -> void:
 	_attack_timer.timeout.connect(_try_attack)
 	_attack_area.body_entered.connect(_on_attack_area_body_entered)
 	_attack_area.body_exited.connect(_on_attack_area_body_exited)
+
+	health.died.connect(_on_health_died)
 
 
 func _physics_process(delta: float) -> void:
@@ -160,3 +169,14 @@ func _on_attack_area_body_exited(body: Node3D) -> void:
 	var prey: Health = Weapon.health_of(body)
 	if prey != null:
 		_prey.erase(prey)
+
+
+## Apaga todo lo que podría seguir actuando en lo que queda del frame (un golpe
+## del AttackTimer, un paso de física) antes de avisar y borrarse.
+func _on_health_died() -> void:
+	set_physics_process(false)
+	_attack_timer.stop()
+	_prey.clear()
+	_attack_area.set_deferred("monitoring", false)
+	died.emit()
+	queue_free()

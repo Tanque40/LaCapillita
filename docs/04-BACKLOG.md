@@ -17,8 +17,8 @@ velocidad y dimensionar el juego #2 con datos.
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
 | T-005 Escopeta | 4 h | 0 h* | **código listo · falta que dispares** |
 | T-006 Zombi que navega | 5 h | | **código listo · falta que lo valides** |
-| T-007 El zombi golpea | 2 h | | **código listo · falta que lo sientas** |
-| T-008 El zombi muere | 1 h | | pendiente |
+| T-007 El zombi golpea | 2 h | | **hecha** |
+| T-008 El zombi muere | 1 h | | **código listo · falta que dispares** |
 | T-009 Oleadas | 4 h | | pendiente |
 | T-010 HUD | 3 h | | pendiente |
 | T-011 Morir y reiniciar | 2 h | | pendiente |
@@ -204,7 +204,7 @@ escopeta. Hay prueba de que no salen todos iguales.
 
 `entities/test_target/` es andamiaje del sandbox: cubos que se ponen rojos al
 recibir daño y desaparecen al morir, solo para poder verificar el arma a mano.
-**T-008 los reemplaza por el zombi y esa carpeta se borra** (iba en T-006; ver la nota ahí).
+**Se borraron en T-008** (2026-10-29): ahora se valida disparándole a los zombis.
 
 **Fuera de alcance:** recarga, modelo de arma, animación.
 
@@ -271,7 +271,7 @@ la escopeta (T-005).
 
 ---
 
-### T-007 — El zombi golpea · 2 h · 🔸 CÓDIGO LISTO (2026-10-29), FALTA QUE LO SIENTAS
+### T-007 — El zombi golpea · 2 h · ✅ HECHA (2026-10-29)
 **Depende de:** T-006, T-004 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`,
 `resources/enemy_stats.gd`, `resources/zombie.tres`, `entities/player/player.tscn`,
 `tests/test_zombie.gd`
@@ -289,7 +289,7 @@ nada por frame.
 - [x] Daño (25) y enfriamiento (1 s) salen de `zombie.tres`
 - [x] El zombi que te persigue llega a pegarte: se detiene a 1.2 m y alcanza
       hasta ~1.5 m — `test_hits_the_target_it_chases`
-- [ ] **Tuyo:** en `dev_chapel.tscn`, deja que te alcancen y mira
+- [x] **Validado por Bruno** (2026-10-29, log de Godot: 75, 50, 25, 0). En `dev_chapel.tscn`, deja que te alcancen y mira
       `Player/Health/current` en el árbol remoto del depurador: tiene que bajar
       de 25 en 25, uno por segundo por zombi. Todavía no pasa nada al llegar a
       cero; morir y reiniciar es T-011, y la barra de vida es T-010. Mientras
@@ -302,11 +302,31 @@ dos segundos. Es un primer número para ajustar jugando.
 
 ---
 
-### T-008 — El zombi muere · 1 h
-**Depende de:** T-005, T-006
-- [ ] Muere con los impactos que dicen los `.tres`, ni uno más
-- [ ] Se elimina del árbol sin errores en consola
-- [ ] Emite una señal que otro sistema pueda escuchar (la necesita T-009)
+### T-008 — El zombi muere · 1 h · 🔸 CÓDIGO LISTO (2026-10-29), FALTA QUE DISPARES
+**Depende de:** T-005, T-006 · **Archivos:** `entities/zombie/zombie.gd`,
+`tests/test_zombie.gd`, `scenes/dev_chapel.tscn`, `scenes/dev_sandbox.tscn`
+
+Al morir, el zombi apaga su física, su golpe y su `AttackArea` en ese mismo
+instante, emite `died` y hace `queue_free()`. Así no puede colarse un último
+golpe en el frame en que muere.
+
+- [x] Muere con los impactos que dicen los `.tres`, ni uno más —
+      `test_dies_with_exactly_the_pellets_the_stats_say` (10 perdigones de 2
+      contra 20 de vida; con 9 sigue vivo) y
+      `test_two_point_blank_shotgun_blasts_kill_it` (la escopeta real: 12 por
+      tiro a bocajarro, dos tiros)
+- [x] Se elimina del árbol sin errores en consola — `test_neighbors_forget_a_dead_zombie`
+      comprueba que los vecinos no se quedan apuntando a un zombi borrado, y
+      `test_a_dead_zombie_stops_hitting` que un muerto ya no pega
+- [x] Emite una señal que otro sistema pueda escuchar: `Zombie.died`, sin
+      argumentos (quien la escuche puede usar `bind` si necesita saber cuál fue)
+- [ ] **Tuyo:** en `dev_chapel.tscn`, dos tiros de cerca y el zombi desaparece,
+      sin nada rojo en la pestaña Errores del depurador. Esto también cierra T-005.
+
+**Dianas borradas:** `entities/test_target/` ya no existe. En `dev_sandbox.tscn`
+las tres dianas son ahora tres zombis quietos (sin objetivo y sin navmesh, no
+persiguen; pero si te acercas, pegan). En `dev_chapel.tscn` se quitaron las
+tres dianas y quedan los diez zombis.
 
 > **Aquí ya hay un juego.** Te mueves, disparas, algo te persigue y se muere.
 > Si el 13 de diciembre solo llegaste hasta aquí, publicas esto.
