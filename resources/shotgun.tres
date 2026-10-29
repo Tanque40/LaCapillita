@@ -6,7 +6,7 @@
 script = ExtResource("1_stats")
 damage = 2
 pellets = 6
-spread_degrees = 6.0
+spread_degrees = 3.0
 shots_per_second = 1.2
 magazine_size = 24
 range_meters = 40.0

@@ -379,3 +379,29 @@ func test_flashes_when_hit_and_then_stops() -> void:
 	for i: int in int((zombie.hit_flash_seconds + 0.1) * Engine.physics_ticks_per_second):
 		await get_tree().physics_frame
 	assert_bool(zombie.is_flashing()).is_false()
+
+
+## Jugando: "no muere con tres tiros". Con 6° de dispersión, a 8 m solo
+## entraban ~3 de 6 perdigones y hacían falta 4 tiros; a 12 m, 7. Con 3°, a 8 m
+## entran casi todos: dos tiros, como a bocajarro. Se promedian 100 tiros porque
+## la dispersión es aleatoria; con 6° la media rondaba 5.7 y esto fallaba.
+func test_two_blasts_still_kill_it_at_eight_meters() -> void:
+	var zombie: Zombie = _spawn_alone()
+	zombie.set_physics_process(false)
+	var aim: Node3D = auto_free(Node3D.new())
+	add_child(aim)
+	aim.global_position = Vector3(0.0, 1.2, 8.0)
+	var weapon: Weapon = auto_free((load("res://components/weapon/weapon.tscn") as PackedScene).instantiate())
+	weapon.stats = SHOTGUN
+	weapon.aim_source = aim
+	add_child(weapon)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var shots: int = 100
+	var pellets_in: int = 0
+	for i: int in shots:
+		pellets_in += weapon._shoot_pellets()
+	var damage_per_blast: float = float(pellets_in * SHOTGUN.damage) / shots
+	assert_float(damage_per_blast).override_failure_message(
+		"A 8 m cada tiro mete %.1f de daño: no bastan dos para %d de vida" % [damage_per_blast, STATS.max_health]
+	).is_greater_equal(STATS.max_health / 2.0)

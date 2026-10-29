@@ -380,6 +380,13 @@ se notaba nada. Arreglos:
 - La munición sale en la consola como `[debug] ammo: N/24`, igual que la vida;
   se borra en T-010.
 
+Después: "el zombi no muere con tres tiros". Medido: con 6° de dispersión, de
+6 perdigones entraban 6 a 3 m, ~3 a 8 m, ~1.5 a 12 m y ~0.5 a 20 m; hacían
+falta 2, 4, 7 y 19 tiros. La dispersión baja a **3°** en `shotgun.tres`: ahora
+son 2 tiros hasta ~8 m, 3 a 12 m y 5 a 20 m. Sigue premiando acercarse, que es
+lo que debe hacer una escopeta. `test_two_blasts_still_kill_it_at_eight_meters`
+lo vigila.
+
 - [ ] **Tuyo:** F5 y aguanta tres oleadas. Mira si alguna vez ves a un zombi
       aparecer de la nada, y si el ritmo (4 → 6 → 8, 6 s de respiro) se siente
       bien o aburrido. Todo se ajusta en `waves.tres` sin tocar código. Ojo: si
