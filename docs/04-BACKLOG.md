@@ -16,7 +16,7 @@ velocidad y dimensionar el juego #2 con datos.
 | T-003 Blockout de la capilla | 3 h | | **hecha** |
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
 | T-005 Escopeta | 4 h | 0 h* | **código listo · falta que dispares** |
-| T-006 Zombi que navega | 5 h | | pendiente |
+| T-006 Zombi que navega | 5 h | | **código listo · falta que lo valides** |
 | T-007 El zombi golpea | 2 h | | pendiente |
 | T-008 El zombi muere | 1 h | | pendiente |
 | T-009 Oleadas | 4 h | | pendiente |
@@ -204,25 +204,70 @@ escopeta. Hay prueba de que no salen todos iguales.
 
 `entities/test_target/` es andamiaje del sandbox: cubos que se ponen rojos al
 recibir daño y desaparecen al morir, solo para poder verificar el arma a mano.
-**T-006 los reemplaza por el zombi y esa carpeta se borra.**
+**T-008 los reemplaza por el zombi y esa carpeta se borra** (iba en T-006; ver la nota ahí).
 
 **Fuera de alcance:** recarga, modelo de arma, animación.
 
 ---
 
-### T-006 — Zombi que navega · 5 h
-**Depende de:** T-003 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`, `resources/zombie.tres`
+### T-006 — Zombi que navega · 5 h · 🔸 CÓDIGO LISTO (2026-10-14), FALTA TU VALIDACIÓN
+**Depende de:** T-003 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`,
+`resources/enemy_stats.gd`, `resources/zombie.tres`, `tests/test_zombie.gd`
 
 `CharacterBody3D` con `NavigationAgent3D`. `target_position` se actualiza con un
-`Timer` de ~0.2 s, **no en `_process`**.
+`Timer` (`stats.repath_seconds`, 0.2 s), **no en `_process`**. El objetivo se
+inyecta con `@export var target`; nadie lo busca en el árbol.
 
 **Aceptación:**
-- [ ] Rodea las columnas en vez de empotrarse
-- [ ] Diez a la vez no bajan de 60 fps en la laptop
-- [ ] La ruta se recalcula por timer, verificable leyendo el script
-- [ ] Velocidad y vida salen de `zombie.tres`
+- [x] Rodea las columnas en vez de empotrarse — `test_goes_around_a_pillar`
+- [x] Diez a la vez no se atoran — `test_a_horde_reaches_the_loft`
+- [x] Sube la torre hasta el coro — `test_climbs_the_tower_to_the_loft`. Era el
+      riesgo del campanario; pasa estable en ~6 s
+- [x] La ruta se recalcula por timer, verificable leyendo el script — y una
+      prueba falla si alguien añade `_process`
+- [x] Velocidad (3 m/s), vida (20), intervalo de ruta y separación salen de
+      `zombie.tres`
+- [ ] **Diez a la vez no bajan de 60 fps en la laptop.** Tuyo: `dev_chapel.tscn`
+      ya trae diez persiguiéndote; míralo en el monitor de FPS del depurador en
+      la laptop con Windows. En el Mac, en headless, los diez añaden ~1.5 ms de
+      física por paso; la medición headless no vale como cifra de fps.
+- [ ] **Se ve bien persiguiendo.** Tuyo.
 
-Es la tarea con más riesgo de la lista. Si se desborda, avísame antes de seguir.
+Lo que costó, por si vuelve a pasar:
+- Con `path_desired_distance = 0.5` el zombi recortaba la esquina de la puerta
+  de la torre y se empotraba en el marco.
+- **Jugándolo** (Bruno): zombis atorados contra paredes y uno trabado subiendo
+  la torre. Reproducido en simulación — solo 3 de 10 llegaban al coro. Tres
+  causas y tres arreglos:
+  1. Se taponaban empujándose entre ellos → ya no chocan entre sí (ADR-010).
+  2. Las rutas rozaban las esquinas (radio de navmesh = radio del cuerpo) →
+     navmesh con radio 0.5 para un cuerpo de 0.4.
+  3. La navmesh queda 0.2 m sobre el suelo y el agente mide en 3D: con
+     `path_desired_distance` 0.2 nunca "llegaba" a un punto y arriba de la
+     rampa 1 oscilaba para siempre → `path_height_offset = 0.2` y
+     `path_desired_distance = 0.25`.
+  Además la torre creció: rellano 1 de 3 m (sobresale de la fachada), rellano 2
+  de 2.5 m, paso al coro de 1.65 m y puerta de 2 m.
+  Resultado: 10 de 10 llegan al spawn, al coro y al campanario, y con un
+  objetivo que recorre toda la capilla ningún zombi se queda quieto más de
+  0.2 s. `test_a_horde_reaches_the_loft` falla (5 de 10) con la configuración
+  vieja.
+- **Jugándolo otra vez** (Bruno): tras saltar del campanario "desaparecieron"
+  zombis. No desaparecían: sin colisión entre ellos, los diez acababan en el
+  mismo punto exacto (distancia 0.00 m). Arreglo: separación suave con un
+  `Area3D` y `separation_speed` en `zombie.tres` (ADR-010). Ahora quedan a
+  ~0.5 m en el peor enjambre; `test_a_horde_does_not_merge_into_one` falla sin
+  ella.
+- Un `@export var target: Node3D` asignado por ruta en un `.tscn` necesita
+  `node_paths=PackedStringArray("target")` en la cabecera del nodo. Sin eso la
+  ruta no se resuelve y `target` llega `null` sin ningún error.
+
+Sin evitación RVO (`avoidance_enabled` apagado) y sin colisión entre zombis
+(ADR-010). Si en cola se ven demasiado solapados, se añade RVO encima.
+
+**Desviación del plan:** las dianas de `entities/test_target/` NO se borran aquí
+sino en T-008. Hasta que el zombi pueda morir, son lo único con lo que validar
+la escopeta (T-005).
 
 ---
 

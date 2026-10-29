@@ -271,8 +271,9 @@ directamente (cómodo, pero ata el proyecto a tener Blender instalado) · export
   `default_cell_height` en `project.godot`). Con el valor por defecto de 0.25 m,
   los vanos de 1.2–1.5 m y las rampas de 1.75 m de la torre desaparecían de la
   malla y el coro quedaba inalcanzable — lo detectó `test_chapel.gd`.
-- Agente de navegación del tamaño del jugador: radio 0.4, alto 1.8, escalón
-  0.3, pendiente 40°.
+- Agente de navegación: radio **0.5** (el cuerpo mide 0.4; los 10 cm de margen
+  evitan que las rutas rocen las esquinas y los zombis se empotren en los
+  marcos), alto 1.8, escalón 0.3, pendiente 40°.
 - Git LFS para `*.glb`, `*.blend`, `*.png`, `*.wav`, `*.ogg`, como pedía
   ADR-003 y no estaba configurado.
 
@@ -284,6 +285,42 @@ directamente (cómodo, pero ata el proyecto a tener Blender instalado) · export
   Reexportar y re-hornear es un paso manual que hay que recordar.
 - (−) Las colisiones trimesh son huecas: la navmesh aparece también "dentro" de
   las rampas macizas y encima de los techos. Islas inalcanzables, aceptadas.
+
+---
+
+## ADR-010 — Capas de física: los enemigos no chocan entre sí
+**Fecha:** 2026-10-14 · **Estado:** aceptada
+
+**Contexto.** Con diez zombis persiguiendo, los que tenían que pasar por la
+torre (puerta de 2 m, rampas de 1.75 m) se empujaban entre sí y se taponaban:
+solo 3 de 10 llegaban al coro. Hasta ahora todo vivía en la capa 1.
+
+**Opciones.** Evitación RVO del `NavigationAgent3D` (los aparta entre sí, pero
+no conoce las paredes y en pasillos estrechos los empuja contra ellas) ·
+pasillos más anchos (no arregla el tapón, solo lo retrasa) · que los zombis no
+colisionen entre ellos, que es lo que hace la mayoría de juegos de hordas.
+
+**Decisión.** Tres capas con nombre en `project.godot`:
+
+| Capa | Nombre | Quién vive ahí | Choca con (máscara) |
+|---|---|---|---|
+| 1 | `world` | La capilla y todo lo estático | — |
+| 2 | `player` | El jugador | `world` + `enemies` |
+| 3 | `enemies` | Los zombis | `world` + `player` |
+
+Los rayos de la escopeta usan la máscara por defecto (todas las capas), así
+que siguen dando a todo.
+
+**Consecuencias.**
+- (+) Los tapones desaparecen: 10 de 10 llegan al coro y al campanario.
+- (−) Sin nada más, los zombis se funden: jugando, después de saltar desde el
+  campanario los diez acabaron en el mismo punto exacto y parecían uno solo.
+  Se resolvió con **separación suave**: cada zombi detecta a sus vecinos con
+  un `Area3D` (máscara `enemies`) y se aparta de ellos hasta
+  `separation_speed` m/s (`zombie.tres`, 2.5). No es colisión, así que no
+  vuelve a taponar la torre. Se prefirió a RVO porque RVO no ve las paredes y
+  en la torre los empujaría contra ellas.
+- Cualquier entidad nueva tiene que elegir su capa y su máscara a propósito.
 
 ---
 
