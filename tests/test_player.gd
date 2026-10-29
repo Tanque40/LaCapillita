@@ -120,3 +120,14 @@ func test_reversing_direction_passes_through_zero_without_jumping() -> void:
 		).is_less_equal(50.0 * delta + 0.0001)
 		previous = velocity.x
 	assert_float(velocity.x).is_equal_approx(-5.0, 0.0001)
+
+
+## Jugando T-009: "no parpadea ni en rojo". Los perdigones no le daban a nada
+## porque aim_source y shooter llegaban null: en player.tscn el nodo Weapon no
+## tenía node_paths en la cabecera, y sin eso Godot no resuelve las rutas de un
+## @export de tipo nodo ni avisa (la misma trampa de T-006). Las pruebas del
+## arma lo montaban a mano y no lo veían.
+func test_the_shotgun_is_wired_to_the_camera_and_the_body() -> void:
+	var player: Player = _spawn()
+	assert_object(player.weapon.aim_source).is_same(player.camera)
+	assert_object(player.weapon.shooter).is_same(player)

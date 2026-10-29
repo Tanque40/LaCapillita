@@ -387,6 +387,15 @@ son 2 tiros hasta ~8 m, 3 a 12 m y 5 a 20 m. Sigue premiando acercarse, que es
 lo que debe hacer una escopeta. `test_two_blasts_still_kill_it_at_eight_meters`
 lo vigila.
 
+Y la causa de fondo: "no parpadea ni en rojo". **La escopeta nunca había
+funcionado dentro del juego**, desde T-005. En `player.tscn` el nodo `Weapon`
+asignaba `aim_source` y `shooter` por ruta sin `node_paths` en la cabecera, así
+que llegaban `null` sin ningún error y cada disparo gastaba munición sin lanzar
+un solo rayo. Es la misma trampa que ya estaba anotada en T-006. Las pruebas
+del arma la montaban a mano y no podían verlo. Ahora lo vigilan
+`test_the_shotgun_is_wired_to_the_camera_and_the_body` (falla sin el arreglo) y
+`test_the_player_can_shoot_a_zombie_dead`, que dispara dentro de `game.tscn`.
+
 - [ ] **Tuyo:** F5 y aguanta tres oleadas. Mira si alguna vez ves a un zombi
       aparecer de la nada, y si el ritmo (4 → 6 → 8, 6 s de respiro) se siente
       bien o aburrido. Todo se ajusta en `waves.tres` sin tocar código. Ojo: si

@@ -199,3 +199,25 @@ func test_each_wave_refills_the_shotgun() -> void:
 	await _wait(0.5)
 	assert_int(game.wave_number).is_equal(2)
 	assert_int(weapon.ammo).is_equal(weapon.stats.magazine_size)
+
+
+## De punta a punta en la partida real, sin montar nada a mano: el jugador le
+## dispara a un zombi de la oleada y lo mata. Antes del arreglo de node_paths
+## en player.tscn, ningún perdigón impactaba nada.
+func test_the_player_can_shoot_a_zombie_dead() -> void:
+	var game: Game = _spawn_game(_config(1, 0, 1, 5.0))
+	var cleared: Array[int] = []
+	game.wave_cleared.connect(func(wave: int) -> void: cleared.append(wave))
+	await _wait(0.3)
+	var zombie: Zombie = _living_zombies(game)[0]
+	zombie.set_physics_process(false)
+	zombie.global_position = game.player.global_position + Vector3(0.0, 0.0, -3.0)
+	game.player.camera.look_at(zombie.global_position + Vector3.UP, Vector3.UP)
+	await _wait(0.05)
+
+	assert_bool(game.player.weapon.try_fire()).is_true()
+	assert_int(zombie.health.current).is_less(zombie.health.max_health)
+	assert_bool(zombie.is_flashing()).is_true()
+	await _wait(1.0 / game.player.weapon.stats.shots_per_second + 0.1)
+	assert_bool(game.player.weapon.try_fire()).is_true()
+	assert_array(cleared).is_equal([1])
