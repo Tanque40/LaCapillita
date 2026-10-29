@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://components/weapon/weapon.tscn" id="2_weapon"]
 [ext_resource type="Resource" path="res://resources/shotgun.tres" id="3_shotgun"]
 [ext_resource type="PackedScene" path="res://components/health/health.tscn" id="4_health"]
+[ext_resource type="PackedScene" path="res://ui/crosshair.tscn" id="5_crosshair"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -28,3 +29,5 @@ shooter = NodePath("..")
 
 [node name="Health" parent="." instance=ExtResource("4_health")]
 max_health = 100
+
+[node name="Crosshair" parent="." instance=ExtResource("5_crosshair")]

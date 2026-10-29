@@ -8,6 +8,7 @@ class_name Game extends Node
 ##    waves.max_alive vivos a la vez, en un punto que el jugador no está viendo.
 ## 3. Cuando muere el último y no queda ninguno por salir, la oleada termina y
 ##    arranca PauseTimer con waves.pause_seconds.
+## Al empezar cada oleada se rellena la escopeta del jugador.
 ## Todo por señales y timers; nada por frame.
 
 ## Empezó una oleada. El HUD (T-010) la escucha para mostrar el número.
@@ -112,6 +113,9 @@ func _start_pause(seconds: float) -> void:
 
 func _start_next_wave() -> void:
 	wave_number += 1
+	# No hay recarga (03-SCOPE): la escopeta se rellena entera al empezar cada
+	# oleada. Sin esto, a los pocos zombis el clic ya no hace nada.
+	player.weapon.refill()
 	_left_to_spawn = waves.zombie_count(wave_number)
 	wave_started.emit(wave_number)
 	_spawn_timer.start()

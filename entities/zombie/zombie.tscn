@@ -67,3 +67,6 @@ shape = SubResource("Shape_attack")
 
 [node name="AttackTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="FlashTimer" type="Timer" parent="."]
+one_shot = true

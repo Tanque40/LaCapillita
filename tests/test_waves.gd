@@ -185,3 +185,17 @@ func test_a_wall_hides_a_point() -> void:
 		"La prueba no sirve: el punto no está en el campo de visión"
 	).is_true()
 	assert_bool(game.is_visible_to_player(behind_the_wall)).is_false()
+
+
+## No hay recarga: sin esto, a los pocos zombis el clic ya no hace nada y la
+## oleada no se puede terminar.
+func test_each_wave_refills_the_shotgun() -> void:
+	var game: Game = _spawn_game(_config(1, 0, 10, 0.2))
+	await _wait(0.3)
+	assert_int(game.wave_number).is_equal(1)
+	var weapon: Weapon = game.player.weapon
+	weapon.ammo = 0
+	_kill(_living_zombies(game)[0])
+	await _wait(0.5)
+	assert_int(game.wave_number).is_equal(2)
+	assert_int(weapon.ammo).is_equal(weapon.stats.magazine_size)

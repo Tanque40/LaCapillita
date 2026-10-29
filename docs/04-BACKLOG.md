@@ -364,6 +364,22 @@ oleada, si hace falta, se decide jugando.
       islas de navmesh de fuera)
 - [x] Prueba del cálculo por oleada, sin instanciar escenas — las cinco primeras
       de `test_waves.gd`
+**Jugándolo** (Bruno, 2026-10-29): "no puedo disparar, no hay feedback". Se
+disparaba (clic izquierdo), pero el cargador era de 8 y no hay recarga: a los
+cuatro zombis el clic dejaba de hacer algo, y sin mira, sonido ni reacción no
+se notaba nada. Arreglos:
+- La escopeta se **rellena al empezar cada oleada** (`Game._start_next_wave`) y
+  el cargador sube de 8 a **24** en `shotgun.tres`. Con 2 tiros por zombi, la
+  oleada 5 (12 zombis) ya pide 24 justos: si fallas, te quedas sin balas y la
+  oleada no se puede terminar. **Pendiente de decidir** si eso se resuelve con
+  recarga automática o con otra regla; ver `03-SCOPE.md`.
+- **Mira**: un punto blanco en el centro (`ui/crosshair.tscn`, dentro del
+  jugador). El HUD de T-010 se la puede quedar.
+- **Destello rojo** en el zombi durante 0.12 s por impacto
+  (`test_flashes_when_hit_and_then_stops`).
+- La munición sale en la consola como `[debug] ammo: N/24`, igual que la vida;
+  se borra en T-010.
+
 - [ ] **Tuyo:** F5 y aguanta tres oleadas. Mira si alguna vez ves a un zombi
       aparecer de la nada, y si el ritmo (4 → 6 → 8, 6 s de respiro) se siente
       bien o aburrido. Todo se ajusta en `waves.tres` sin tocar código. Ojo: si

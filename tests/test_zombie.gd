@@ -368,3 +368,14 @@ func test_neighbors_forget_a_dead_zombie() -> void:
 			assert_bool(is_instance_valid(other)).override_failure_message(
 				"Un vecino quedó apuntando a un zombi borrado"
 			).is_true()
+
+
+## Lo único que dice que le diste, hasta que haya sonido (T-014).
+func test_flashes_when_hit_and_then_stops() -> void:
+	var zombie: Zombie = _spawn_alone()
+	assert_bool(zombie.is_flashing()).is_false()
+	zombie.health.apply_damage(1)
+	assert_bool(zombie.is_flashing()).is_true()
+	for i: int in int((zombie.hit_flash_seconds + 0.1) * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+	assert_bool(zombie.is_flashing()).is_false()

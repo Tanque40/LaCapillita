@@ -39,12 +39,20 @@ signal died
 ## A quién persigue. Sin objetivo, se queda quieto.
 @export var target: Node3D
 
+@export_group("Feel")
+## Cuánto dura el destello al recibir un impacto. Es lo único que dice que le
+## diste hasta que haya sonido y partículas (T-014).
+@export var hit_flash_seconds: float = 0.12
+@export var hit_flash_color: Color = Color(1.0, 0.15, 0.1)
+
 @onready var health: Health = $Health
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _repath_timer: Timer = $RepathTimer
 @onready var _separation_area: Area3D = $SeparationArea
 @onready var _attack_area: Area3D = $AttackArea
 @onready var _attack_timer: Timer = $AttackTimer
+@onready var _mesh: MeshInstance3D = $MeshInstance3D
+@onready var _flash_timer: Timer = $FlashTimer
 @onready var _separation_radius: float = (($SeparationArea/CollisionShape3D as CollisionShape3D).shape as SphereShape3D).radius
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -75,6 +83,9 @@ func _ready() -> void:
 	_attack_area.body_exited.connect(_on_attack_area_body_exited)
 
 	health.died.connect(_on_health_died)
+	health.health_changed.connect(_on_health_changed)
+	_flash_timer.wait_time = hit_flash_seconds
+	_flash_timer.timeout.connect(_on_flash_timer_timeout)
 
 
 func _physics_process(delta: float) -> void:
@@ -169,6 +180,26 @@ func _on_attack_area_body_exited(body: Node3D) -> void:
 	var prey: Health = Weapon.health_of(body)
 	if prey != null:
 		_prey.erase(prey)
+
+
+## Destello al recibir daño: un material encima del normal durante
+## hit_flash_seconds. Los seis perdigones de un tiro llegan en el mismo frame y
+## solo reinician el mismo destello.
+func is_flashing() -> bool:
+	return _mesh.material_override != null
+
+
+func _on_health_changed(_current_health: int, _maximum: int) -> void:
+	var flash := StandardMaterial3D.new()
+	flash.albedo_color = hit_flash_color
+	flash.emission_enabled = true
+	flash.emission = hit_flash_color
+	_mesh.material_override = flash
+	_flash_timer.start()
+
+
+func _on_flash_timer_timeout() -> void:
+	_mesh.material_override = null
 
 
 ## Apaga todo lo que podría seguir actuando en lo que queda del frame (un golpe
