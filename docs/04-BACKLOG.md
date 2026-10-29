@@ -17,7 +17,7 @@ velocidad y dimensionar el juego #2 con datos.
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
 | T-005 Escopeta | 4 h | 0 h* | **código listo · falta que dispares** |
 | T-006 Zombi que navega | 5 h | | **código listo · falta que lo valides** |
-| T-007 El zombi golpea | 2 h | | pendiente |
+| T-007 El zombi golpea | 2 h | | **código listo · falta que lo sientas** |
 | T-008 El zombi muere | 1 h | | pendiente |
 | T-009 Oleadas | 4 h | | pendiente |
 | T-010 HUD | 3 h | | pendiente |
@@ -271,11 +271,31 @@ la escopeta (T-005).
 
 ---
 
-### T-007 — El zombi golpea · 2 h
-**Depende de:** T-006, T-004
-- [ ] Daño al contacto con enfriamiento; no drena vida cada frame
-- [ ] El jugador tiene componente de vida y la pierde
-- [ ] Daño y enfriamiento salen de `zombie.tres`
+### T-007 — El zombi golpea · 2 h · 🔸 CÓDIGO LISTO (2026-10-29), FALTA QUE LO SIENTAS
+**Depende de:** T-006, T-004 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`,
+`resources/enemy_stats.gd`, `resources/zombie.tres`, `entities/player/player.tscn`,
+`tests/test_zombie.gd`
+
+Cada zombi tiene un `AttackArea` (máscara `player`, radio 1.1 m) y un
+`AttackTimer` de un solo disparo. Golpea al entrar alguien con `Health` y luego
+cada vez que termina el enfriamiento si sigue al alcance. Todo por señales,
+nada por frame.
+
+- [x] Daño al contacto con enfriamiento; no drena vida cada frame —
+      `test_contact_hits_once_per_cooldown` (3 golpes en 2.5 s, no ~150) y
+      `test_stops_hitting_when_the_prey_leaves`
+- [x] El jugador tiene componente de vida (100) y la pierde —
+      `test_the_player_has_health_and_loses_it`
+- [x] Daño (25) y enfriamiento (1 s) salen de `zombie.tres`
+- [x] El zombi que te persigue llega a pegarte: se detiene a 1.2 m y alcanza
+      hasta ~1.5 m — `test_hits_the_target_it_chases`
+- [ ] **Tuyo:** en `dev_chapel.tscn`, deja que te alcancen y mira
+      `Player/Health/current` en el árbol remoto del depurador: tiene que bajar
+      de 25 en 25, uno por segundo por zombi. Todavía no pasa nada al llegar a
+      cero; morir y reiniciar es T-011, y la barra de vida es T-010.
+
+Con 100 de vida y 25 por golpe, un zombi te mata en cuatro golpes y dos en
+dos segundos. Es un primer número para ajustar jugando.
 
 ---
 

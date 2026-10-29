@@ -164,3 +164,120 @@ func test_climbs_the_tower_to_the_loft() -> void:
 	assert_float(distance).override_failure_message(
 		"Se quedó a %.2f m del coro, en %s" % [distance, pair[0].global_position]
 	).is_less(REACHED_DISTANCE)
+
+
+## Un suelo y una "presa" quieta en la capa player con su vida, para probar
+## el golpe sin montar la capilla ni al jugador. El zombi no tiene objetivo, así
+## que no se mueve: lo que se mide es solo el golpe.
+func _spawn_prey_at(distance: float) -> Array[Node]:
+	var floor_body: StaticBody3D = auto_free(StaticBody3D.new())
+	var floor_shape: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(20.0, 1.0, 20.0)
+	floor_shape.shape = box
+	floor_body.add_child(floor_shape)
+	add_child(floor_body)
+	floor_body.global_position = Vector3(0.0, -0.5, 0.0)
+
+	var prey: StaticBody3D = auto_free(StaticBody3D.new())
+	prey.collision_layer = 2
+	prey.collision_mask = 0
+	var prey_shape: CollisionShape3D = CollisionShape3D.new()
+	var capsule: CapsuleShape3D = CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	prey_shape.shape = capsule
+	prey_shape.position = Vector3(0.0, 0.9, 0.0)
+	prey.add_child(prey_shape)
+	var health: Health = Health.new()
+	health.max_health = 1000
+	prey.add_child(health)
+	add_child(prey)
+	prey.global_position = Vector3(distance, 0.0, 0.0)
+
+	var zombie: Zombie = _spawn_alone()
+	return [zombie, prey, health]
+
+
+## Cuenta los golpes que recibe `health` durante `seconds` de física.
+func _count_hits(health: Health, seconds: float) -> int:
+	var hits: Array[int] = [0]
+	health.health_changed.connect(func(_current: int, _maximum: int) -> void: hits[0] += 1)
+	for i: int in int(seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+	return hits[0]
+
+
+func test_attack_numbers_come_from_the_stats_resource() -> void:
+	var zombie: Zombie = _spawn_alone()
+	var timer: Timer = zombie.get_node("AttackTimer")
+	assert_float(timer.wait_time).is_equal_approx(STATS.attack_cooldown_seconds, 0.0001)
+	assert_bool(timer.one_shot).is_true()
+
+
+## Pegado a la presa 2.5 s con enfriamiento de 1 s: golpes en t≈0, 1 y 2.
+## Si drenara cada frame serían ~150.
+func test_contact_hits_once_per_cooldown() -> void:
+	var setup: Array[Node] = _spawn_prey_at(1.0)
+	var health: Health = setup[2]
+	var seconds: float = STATS.attack_cooldown_seconds * 2.5
+	var hits: int = await _count_hits(health, seconds)
+	assert_int(hits).is_equal(3)
+	assert_int(health.current).is_equal(health.max_health - 3 * STATS.attack_damage)
+
+
+func test_does_not_hit_out_of_reach() -> void:
+	var setup: Array[Node] = _spawn_prey_at(4.0)
+	var health: Health = setup[2]
+	var hits: int = await _count_hits(health, 1.5)
+	assert_int(hits).is_equal(0)
+
+
+## Si la presa se aleja durante el enfriamiento, no recibe el siguiente golpe.
+func test_stops_hitting_when_the_prey_leaves() -> void:
+	var setup: Array[Node] = _spawn_prey_at(1.0)
+	var prey: Node3D = setup[1]
+	var health: Health = setup[2]
+	var hits: int = await _count_hits(health, 0.3)
+	assert_int(hits).is_equal(1)
+	prey.global_position = Vector3(6.0, 0.0, 0.0)
+	hits = await _count_hits(health, STATS.attack_cooldown_seconds * 2.0)
+	assert_int(hits).is_equal(0)
+
+
+## La parte del jugador en T-007: tiene vida y un zombi se la quita.
+func test_the_player_has_health_and_loses_it() -> void:
+	var player: Player = auto_free((load("res://entities/player/player.tscn") as PackedScene).instantiate())
+	add_child(player)
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	assert_object(player.health).is_not_null()
+	var before: int = player.health.current
+	player.health.apply_damage(STATS.attack_damage)
+	assert_int(player.health.current).is_equal(before - STATS.attack_damage)
+
+
+## De punta a punta en la capilla: el zombi se detiene a target_desired_distance
+## del objetivo, y desde ahí tiene que alcanzarlo. Si alguien agranda esa
+## distancia o achica el AttackArea, el zombi se quedaría mirando sin pegar.
+func test_hits_the_target_it_chases() -> void:
+	var pair: Array[Node3D] = _spawn_chase(Vector3(2.75, 0.1, -8.5), Vector3(2.75, 0.0, -3.5))
+	var zombie: Zombie = pair[0]
+	var goal: Node3D = pair[1]
+	var prey: StaticBody3D = StaticBody3D.new()
+	prey.collision_layer = 2
+	prey.collision_mask = 0
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	var capsule: CapsuleShape3D = CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	shape.shape = capsule
+	shape.position = Vector3(0.0, 0.9, 0.0)
+	prey.add_child(shape)
+	var health: Health = Health.new()
+	health.max_health = 1000
+	prey.add_child(health)
+	goal.add_child(prey)
+	var hits: int = await _count_hits(health, 6.0)
+	assert_int(hits).override_failure_message(
+		"No le pegó nunca; quedó a %.2f m" % zombie.global_position.distance_to(goal.global_position)
+	).is_greater(0)

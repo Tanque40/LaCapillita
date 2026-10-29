@@ -15,3 +15,10 @@ class_name EnemyStats extends Resource
 ## el mismo punto y parecen uno solo. Más alto = se reparten más, pero avanzan
 ## peor en los pasos estrechos.
 @export_range(0.0, 5.0, 0.1) var separation_speed: float = 2.5
+
+@export_group("Attack")
+## Vida que quita cada golpe. El jugador tiene 100: con 25 aguanta cuatro.
+@export var attack_damage: int = 25
+## Segundos entre golpes mientras sigue al alcance. Es lo que evita que el
+## contacto drene la vida cada frame.
+@export_range(0.1, 5.0, 0.1) var attack_cooldown_seconds: float = 1.0

@@ -25,6 +25,7 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 
 @onready var camera: Camera3D = $Camera3D
 @onready var weapon: Weapon = $Weapon
+@onready var health: Health = $Health
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 

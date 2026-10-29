@@ -23,6 +23,10 @@ class_name Zombie extends CharacterBody3D
 ## en los pasos estrechos de la torre se taponaban empujándose. A cambio, cada
 ## uno se aparta suavemente de los que tiene encima (`_separation_push`); sin
 ## eso acababan los diez fundidos en el mismo punto y parecían uno solo.
+##
+## Golpea a lo que entre en su AttackArea (máscara "player") y tenga vida: un
+## golpe al tocarlo y otro cada stats.attack_cooldown_seconds mientras siga al
+## alcance. Todo por señales del Area3D y del AttackTimer, nada por frame.
 
 @export var stats: EnemyStats
 ## A quién persigue. Sin objetivo, se queda quieto.
@@ -32,12 +36,16 @@ class_name Zombie extends CharacterBody3D
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _repath_timer: Timer = $RepathTimer
 @onready var _separation_area: Area3D = $SeparationArea
+@onready var _attack_area: Area3D = $AttackArea
+@onready var _attack_timer: Timer = $AttackTimer
 @onready var _separation_radius: float = (($SeparationArea/CollisionShape3D as CollisionShape3D).shape as SphereShape3D).radius
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Otros zombis dentro del área de separación. Se mantiene con las señales del
 ## Area3D en vez de buscar en el árbol cada frame.
 var _neighbors: Array[Zombie] = []
+## Vidas al alcance del golpe, en el orden en que entraron.
+var _prey: Array[Health] = []
 
 
 func _ready() -> void:
@@ -53,6 +61,11 @@ func _ready() -> void:
 
 	_separation_area.body_entered.connect(_on_separation_area_body_entered)
 	_separation_area.body_exited.connect(_on_separation_area_body_exited)
+
+	_attack_timer.wait_time = stats.attack_cooldown_seconds
+	_attack_timer.timeout.connect(_try_attack)
+	_attack_area.body_entered.connect(_on_attack_area_body_entered)
+	_attack_area.body_exited.connect(_on_attack_area_body_exited)
 
 
 func _physics_process(delta: float) -> void:
@@ -122,3 +135,28 @@ func _on_separation_area_body_exited(body: Node3D) -> void:
 func _on_repath_timer_timeout() -> void:
 	if target != null:
 		_agent.target_position = target.global_position
+
+
+## Golpea a la primera presa al alcance, si el enfriamiento lo permite. Lo
+## llaman la entrada de una presa y el fin del enfriamiento; así, si sigue
+## pegado, el siguiente golpe cae justo al terminar el AttackTimer.
+func _try_attack() -> void:
+	if _prey.is_empty() or not _attack_timer.is_stopped():
+		return
+	_prey[0].apply_damage(stats.attack_damage)
+	_attack_timer.start()
+
+
+func _on_attack_area_body_entered(body: Node3D) -> void:
+	# Weapon.health_of busca el componente por tipo; se reutiliza en vez de
+	# duplicarlo. Si aparece un tercer usuario, conviene moverlo a Health.
+	var prey: Health = Weapon.health_of(body)
+	if prey != null and not _prey.has(prey):
+		_prey.append(prey)
+		_try_attack()
+
+
+func _on_attack_area_body_exited(body: Node3D) -> void:
+	var prey: Health = Weapon.health_of(body)
+	if prey != null:
+		_prey.erase(prey)
