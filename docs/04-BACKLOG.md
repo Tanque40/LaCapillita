@@ -396,6 +396,16 @@ del arma la montaban a mano y no podían verlo. Ahora lo vigilan
 `test_the_shotgun_is_wired_to_the_camera_and_the_body` (falla sin el arreglo) y
 `test_the_player_can_shoot_a_zombie_dead`, que dispara dentro de `game.tscn`.
 
+Último detalle jugando: "el primer tiro generó un poco de lag". Medido en una
+ventana real: el primer destello congelaba un frame **786 ms**. El material
+rojo llevaba emisión, y eso es un shader distinto al de la piel que Godot
+compilaba la primera vez que se veía. Con caché de shaders ya no pasaba, así
+que un jugador nuevo lo habría sufrido siempre en su primer impacto. Ahora el
+destello es un material con las mismas opciones que la piel (solo color) y
+reutiliza su shader: el frame del primer impacto mide lo mismo que los demás.
+**Regla para T-014:** cualquier efecto nuevo que aparezca a mitad de partida
+(partículas, decals, materiales) tiene que compilarse antes, o congela.
+
 - [ ] **Tuyo:** F5 y aguanta tres oleadas. Mira si alguna vez ves a un zombi
       aparecer de la nada, y si el ritmo (4 → 6 → 8, 6 s de respiro) se siente
       bien o aburrido. Todo se ajusta en `waves.tres` sin tocar código. Ojo: si

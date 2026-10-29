@@ -43,7 +43,11 @@ signal died
 ## Cuánto dura el destello al recibir un impacto. Es lo único que dice que le
 ## diste hasta que haya sonido y partículas (T-014).
 @export var hit_flash_seconds: float = 0.12
-@export var hit_flash_color: Color = Color(1.0, 0.15, 0.1)
+## Material del destello. Tiene que usar las MISMAS opciones que la piel (solo
+## color, sin emisión ni nada más) para que Godot reutilice el shader que ya
+## compiló: con emisión, el primer impacto de la partida congelaba el juego
+## ~0.8 s compilando un shader nuevo.
+@export var hit_flash_material: StandardMaterial3D
 
 @onready var health: Health = $Health
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
@@ -190,11 +194,7 @@ func is_flashing() -> bool:
 
 
 func _on_health_changed(_current_health: int, _maximum: int) -> void:
-	var flash := StandardMaterial3D.new()
-	flash.albedo_color = hit_flash_color
-	flash.emission_enabled = true
-	flash.emission = hit_flash_color
-	_mesh.material_override = flash
+	_mesh.material_override = hit_flash_material
 	_flash_timer.start()
 
 
