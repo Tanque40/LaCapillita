@@ -19,7 +19,7 @@ velocidad y dimensionar el juego #2 con datos.
 | T-006 Zombi que navega | 5 h | | **código listo · falta que lo valides** |
 | T-007 El zombi golpea | 2 h | | **hecha** |
 | T-008 El zombi muere | 1 h | | **código listo · falta que dispares** |
-| T-009 Oleadas | 4 h | | pendiente |
+| T-009 Oleadas | 4 h | | **código listo · falta que lo juegues** |
 | T-010 HUD | 3 h | | pendiente |
 | T-011 Morir y reiniciar | 2 h | | pendiente |
 | T-012 Veladoras | 3 h | | pendiente |
@@ -333,12 +333,42 @@ tres dianas y quedan los diez zombis.
 
 ---
 
-### T-009 — Oleadas · 4 h
-**Depende de:** T-008 · **Archivos:** `scenes/game.gd`, `resources/waves.tres`, `tests/test_waves.gd`
-- [ ] La oleada N genera lo que define `WaveConfig`, determinista y testeable
-- [ ] La siguiente empieza al morir el último zombi, tras una pausa configurable
-- [ ] Los puntos de aparición no están a la vista del jugador
-- [ ] Prueba del cálculo por oleada, sin instanciar escenas
+### T-009 — Oleadas · 4 h · 🔸 CÓDIGO LISTO (2026-10-29), FALTA QUE LO JUEGUES
+**Depende de:** T-008 · **Archivos:** `scenes/game.gd`, `scenes/game.tscn`,
+`resources/wave_config.gd`, `resources/waves.tres`, `tests/test_waves.gd`
+
+`scenes/game.tscn` es ya **la escena principal** (F5). Monta la capilla, al
+jugador y seis puntos de aparición (`SpawnPoints`): pasillo de la cripta,
+bautisterio, confesionario, dos detrás del altar y la base de la torre. Emite
+`wave_started(wave_number)` y `wave_cleared(wave_number)`; el HUD (T-010) va a
+escuchar la primera. `dev_chapel.tscn` se queda como está, con sus diez zombis
+fijos, para probar cosas sueltas.
+
+Números en `waves.tres`: la oleada 1 trae 4 zombis y cada una suma 2 (4, 6, 8,
+10…). Nunca hay más de 10 vivos a la vez; los que faltan esperan a que muera
+alguno. Sale uno cada 1.5 s, la primera oleada empieza a los 3 s y entre
+oleadas hay 6 s de respiro. Solo escala la cantidad; más vida o velocidad por
+oleada, si hace falta, se decide jugando.
+
+- [x] La oleada N genera lo que define `WaveConfig`, determinista y testeable —
+      `WaveConfig.zombie_count(n)`
+- [x] La siguiente empieza al morir el último zombi, tras una pausa configurable —
+      `test_the_next_wave_waits_for_the_last_zombie_and_the_pause`, y
+      `test_never_more_than_max_alive_at_once` para el tope
+- [x] Los puntos de aparición no están a la vista del jugador. Se decide al
+      aparecer cada zombi: se descartan los puntos que la cámara ve (pies o
+      cabeza dentro del campo de visión y sin pared de por medio) y se prefieren
+      los que están a más de 8 m. Si todos se vieran, sale en el más lejano.
+      `test_a_point_in_plain_sight_is_never_picked`, `test_a_wall_hides_a_point`
+      y `test_every_spawn_point_is_inside_and_reachable` (ninguno cae en las
+      islas de navmesh de fuera)
+- [x] Prueba del cálculo por oleada, sin instanciar escenas — las cinco primeras
+      de `test_waves.gd`
+- [ ] **Tuyo:** F5 y aguanta tres oleadas. Mira si alguna vez ves a un zombi
+      aparecer de la nada, y si el ritmo (4 → 6 → 8, 6 s de respiro) se siente
+      bien o aburrido. Todo se ajusta en `waves.tres` sin tocar código. Ojo: si
+      llegas a 0 de vida no pasa nada todavía (T-011) y no hay número de oleada
+      en pantalla (T-010).
 
 ---
 

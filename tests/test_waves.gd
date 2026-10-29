@@ -1,0 +1,187 @@
+## Cubre las oleadas. Primero el cálculo por oleada, que es lógica pura y se
+## prueba sin instanciar ninguna escena. Después la partida montada con números
+## rápidos: que respete el tope de vivos, que la siguiente oleada espere al
+## último zombi y a la pausa, y que nadie aparezca a la vista del jugador.
+extends GdUnitTestSuite
+
+const WAVES: WaveConfig = preload("res://resources/waves.tres")
+const GAME_SCENE: PackedScene = preload("res://scenes/game.tscn")
+
+
+func _config(base: int, extra: int, max_alive: int, pause: float) -> WaveConfig:
+	var config := WaveConfig.new()
+	config.base_zombies = base
+	config.extra_zombies_per_wave = extra
+	config.max_alive = max_alive
+	config.spawn_interval_seconds = 0.1
+	config.first_wave_delay_seconds = 0.1
+	config.pause_seconds = pause
+	config.min_spawn_distance = WAVES.min_spawn_distance
+	return config
+
+
+# --- cálculo por oleada, sin escenas ----------------------------------------
+
+func test_wave_one_brings_the_base_count() -> void:
+	assert_int(_config(4, 2, 10, 1.0).zombie_count(1)).is_equal(4)
+
+
+func test_each_wave_adds_the_extra() -> void:
+	var config: WaveConfig = _config(4, 2, 10, 1.0)
+	assert_int(config.zombie_count(2)).is_equal(6)
+	assert_int(config.zombie_count(5)).is_equal(12)
+
+
+func test_the_same_wave_always_brings_the_same_count() -> void:
+	var config: WaveConfig = _config(3, 5, 10, 1.0)
+	for i: int in 10:
+		assert_int(config.zombie_count(7)).is_equal(33)
+
+
+func test_there_is_no_wave_zero() -> void:
+	assert_int(_config(4, 2, 10, 1.0).zombie_count(0)).is_equal(0)
+
+
+func test_waves_tres_escalates() -> void:
+	for wave: int in range(1, 10):
+		assert_int(WAVES.zombie_count(wave + 1)).is_greater(WAVES.zombie_count(wave))
+
+
+# --- la partida montada ------------------------------------------------------
+
+func _spawn_game(config: WaveConfig) -> Game:
+	var game: Game = auto_free(GAME_SCENE.instantiate())
+	game.waves = config
+	add_child(game)
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	return game
+
+
+func _wait(seconds: float) -> void:
+	for i: int in int(seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+
+
+func _living_zombies(game: Game) -> Array[Zombie]:
+	var living: Array[Zombie] = []
+	for child: Node in game.get_node("Zombies").get_children():
+		var zombie: Zombie = child as Zombie
+		if zombie != null and not zombie.is_queued_for_deletion():
+			living.append(zombie)
+	return living
+
+
+func _kill(zombie: Zombie) -> void:
+	zombie.health.apply_damage(zombie.health.current)
+
+
+func test_the_first_wave_spawns_its_count() -> void:
+	var game: Game = _spawn_game(_config(3, 2, 10, 1.0))
+	assert_int(game.wave_number).is_equal(0)
+	await _wait(1.0)
+	assert_int(game.wave_number).is_equal(1)
+	assert_int(game.zombies_alive()).is_equal(3)
+	assert_int(_living_zombies(game).size()).is_equal(3)
+	assert_int(game.zombies_left_to_spawn()).is_equal(0)
+
+
+func test_never_more_than_max_alive_at_once() -> void:
+	var game: Game = _spawn_game(_config(6, 0, 2, 1.0))
+	await _wait(1.0)
+	assert_int(game.zombies_alive()).is_equal(2)
+	assert_int(game.zombies_left_to_spawn()).is_equal(4)
+	_kill(_living_zombies(game)[0])
+	await _wait(0.5)
+	assert_int(game.zombies_alive()).is_equal(2)
+	assert_int(game.zombies_left_to_spawn()).is_equal(3)
+
+
+func test_the_next_wave_waits_for_the_last_zombie_and_the_pause() -> void:
+	var pause: float = 1.0
+	var game: Game = _spawn_game(_config(2, 3, 10, pause))
+	var cleared: Array[int] = []
+	game.wave_cleared.connect(func(wave: int) -> void: cleared.append(wave))
+	await _wait(0.5)
+	var horde: Array[Zombie] = _living_zombies(game)
+	assert_int(horde.size()).is_equal(2)
+
+	_kill(horde[0])
+	await _wait(pause * 1.5)
+	assert_int(game.wave_number).override_failure_message(
+		"Empezó otra oleada con un zombi vivo"
+	).is_equal(1)
+	assert_array(cleared).is_empty()
+
+	_kill(horde[1])
+	assert_array(cleared).is_equal([1])
+	await _wait(pause * 0.5)
+	assert_int(game.wave_number).override_failure_message(
+		"La oleada 2 no respetó la pausa"
+	).is_equal(1)
+	await _wait(pause * 0.5 + 0.5)
+	assert_int(game.wave_number).is_equal(2)
+	assert_int(game.zombies_alive() + game.zombies_left_to_spawn()).is_equal(5)
+
+
+func test_every_spawn_point_is_inside_and_reachable() -> void:
+	var game: Game = _spawn_game(_config(1, 0, 1, 1.0))
+	await _wait(0.05)
+	var map: RID = game.player.get_world_3d().navigation_map
+	for child: Node in game.get_node("SpawnPoints").get_children():
+		var marker: Marker3D = child
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(
+			map, marker.global_position, game.player.global_position, true
+		)
+		assert_bool(path.is_empty()).override_failure_message(
+			"Sin ruta desde %s hasta el jugador" % marker.name
+		).is_false()
+		if path.is_empty():
+			continue
+		var gap: float = path[path.size() - 1].distance_to(game.player.global_position)
+		assert_float(gap).override_failure_message(
+			"Desde %s la ruta no llega al jugador (queda a %.2f m): ¿está fuera de la capilla?" % [marker.name, gap]
+		).is_less(1.0)
+
+
+func test_from_the_player_spawn_nobody_appears_in_sight() -> void:
+	var game: Game = _spawn_game(_config(1, 0, 1, 1.0))
+	await _wait(0.05)
+	var hidden: int = 0
+	for child: Node in game.get_node("SpawnPoints").get_children():
+		if not game.is_visible_to_player((child as Marker3D).global_position):
+			hidden += 1
+	assert_int(hidden).override_failure_message(
+		"Desde el spawn del jugador no hay ningún punto oculto"
+	).is_greater(0)
+	for i: int in 50:
+		var picked: Marker3D = game.pick_spawn_point()
+		assert_bool(game.is_visible_to_player(picked.global_position)).override_failure_message(
+			"Eligió %s, que está a la vista" % picked.name
+		).is_false()
+
+
+## Se mira de frente a la base de la torre desde cerca: está a la vista, así
+## que no puede salir de ahí aunque sea el punto más cercano.
+func test_a_point_in_plain_sight_is_never_picked() -> void:
+	var game: Game = _spawn_game(_config(1, 0, 1, 1.0))
+	var tower: Marker3D = game.get_node("SpawnPoints/TowerBase")
+	game.player.global_position = tower.global_position + Vector3(0.0, 0.0, -5.0)
+	game.player.rotation = Vector3(0.0, PI, 0.0)
+	await _wait(0.05)
+	assert_bool(game.is_visible_to_player(tower.global_position)).override_failure_message(
+		"La prueba no sirve: la base de la torre no está a la vista"
+	).is_true()
+	for i: int in 100:
+		assert_object(game.pick_spawn_point()).is_not_same(tower)
+
+
+## Delante de la cámara pero detrás del muro del altar: está en el campo de
+## visión, pero no se ve.
+func test_a_wall_hides_a_point() -> void:
+	var game: Game = _spawn_game(_config(1, 0, 1, 1.0))
+	await _wait(0.05)
+	var behind_the_wall: Vector3 = Vector3(0.0, 0.1, -18.0)
+	assert_bool(game.player.camera.is_position_in_frustum(behind_the_wall + Vector3.UP)).override_failure_message(
+		"La prueba no sirve: el punto no está en el campo de visión"
+	).is_true()
+	assert_bool(game.is_visible_to_player(behind_the_wall)).is_false()

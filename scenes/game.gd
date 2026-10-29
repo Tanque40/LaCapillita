@@ -1,0 +1,146 @@
+class_name Game extends Node
+## La partida: orquesta las oleadas. Más adelante, también el fin de partida
+## (T-011) y las veladoras con la puerta (T-012, T-013).
+##
+## Ciclo de una oleada:
+## 1. PauseTimer termina → empieza la oleada N con waves.zombie_count(N) zombis.
+## 2. SpawnTimer saca uno cada waves.spawn_interval_seconds, sin pasar de
+##    waves.max_alive vivos a la vez, en un punto que el jugador no está viendo.
+## 3. Cuando muere el último y no queda ninguno por salir, la oleada termina y
+##    arranca PauseTimer con waves.pause_seconds.
+## Todo por señales y timers; nada por frame.
+
+## Empezó una oleada. El HUD (T-010) la escucha para mostrar el número.
+signal wave_started(wave_number: int)
+## Murió el último zombi de la oleada. Empieza la pausa.
+signal wave_cleared(wave_number: int)
+
+## Capa de física "world" (ADR-010): lo único que tapa la vista para decidir si
+## un punto de aparición está oculto. Ni zombis ni jugador cuentan.
+const WORLD_MASK: int = 1
+## Alturas sobre el suelo que se comprueban para decidir si un zombi recién
+## aparecido se vería: los pies y la cabeza. Si cualquiera se ve, se ve.
+const LOOK_HEIGHTS: Array[float] = [0.3, 1.6]
+
+@export var waves: WaveConfig
+@export var zombie_scene: PackedScene
+
+## Número de la oleada en curso; 0 antes de la primera.
+var wave_number: int = 0
+
+@onready var player: Player = $Player
+@onready var _spawn_points: Node3D = $SpawnPoints
+@onready var _zombies: Node3D = $Zombies
+@onready var _pause_timer: Timer = $PauseTimer
+@onready var _spawn_timer: Timer = $SpawnTimer
+
+var _left_to_spawn: int = 0
+var _alive: int = 0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_pause_timer.timeout.connect(_start_next_wave)
+	_spawn_timer.wait_time = waves.spawn_interval_seconds
+	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
+	_start_pause(waves.first_wave_delay_seconds)
+
+
+## Zombis vivos ahora mismo.
+func zombies_alive() -> int:
+	return _alive
+
+
+## Zombis de la oleada en curso que todavía no han salido.
+func zombies_left_to_spawn() -> int:
+	return _left_to_spawn
+
+
+## Si el jugador vería a un zombi parado en `point` (sus pies): dentro del
+## campo de visión de la cámara y sin pared de por medio.
+func is_visible_to_player(point: Vector3) -> bool:
+	var camera: Camera3D = player.camera
+	var space: PhysicsDirectSpaceState3D = camera.get_world_3d().direct_space_state
+	for height: float in LOOK_HEIGHTS:
+		var spot: Vector3 = point + Vector3.UP * height
+		if not camera.is_position_in_frustum(spot):
+			continue
+		var query := PhysicsRayQueryParameters3D.create(camera.global_position, spot, WORLD_MASK)
+		if space.intersect_ray(query).is_empty():
+			return true
+	return false
+
+
+## Elige dónde aparece el siguiente zombi. Preferencia:
+## 1. Fuera de la vista y a más de waves.min_spawn_distance del jugador.
+## 2. Fuera de la vista, aunque esté cerca.
+## 3. Si todos se ven (no debería pasar con los puntos en los nichos), el más
+##    lejano: mejor verlo aparecer lejos que encima.
+func pick_spawn_point() -> Marker3D:
+	var hidden_far: Array[Marker3D] = []
+	var hidden_near: Array[Marker3D] = []
+	var farthest: Marker3D = null
+	var farthest_distance: float = -1.0
+	for child: Node in _spawn_points.get_children():
+		var marker: Marker3D = child as Marker3D
+		if marker == null:
+			continue
+		var distance: float = marker.global_position.distance_to(player.global_position)
+		if distance > farthest_distance:
+			farthest = marker
+			farthest_distance = distance
+		if is_visible_to_player(marker.global_position):
+			continue
+		if distance >= waves.min_spawn_distance:
+			hidden_far.append(marker)
+		else:
+			hidden_near.append(marker)
+	if not hidden_far.is_empty():
+		return hidden_far[_rng.randi_range(0, hidden_far.size() - 1)]
+	if not hidden_near.is_empty():
+		return hidden_near[_rng.randi_range(0, hidden_near.size() - 1)]
+	return farthest
+
+
+func _start_pause(seconds: float) -> void:
+	# Timer.start() no acepta 0: sin pausa, la oleada empieza ya.
+	if seconds <= 0.0:
+		_start_next_wave()
+	else:
+		_pause_timer.start(seconds)
+
+
+func _start_next_wave() -> void:
+	wave_number += 1
+	_left_to_spawn = waves.zombie_count(wave_number)
+	wave_started.emit(wave_number)
+	_spawn_timer.start()
+	_on_spawn_timer_timeout()
+
+
+func _on_spawn_timer_timeout() -> void:
+	if _left_to_spawn > 0 and _alive < waves.max_alive:
+		_spawn_zombie()
+	if _left_to_spawn == 0:
+		_spawn_timer.stop()
+
+
+func _spawn_zombie() -> void:
+	var marker: Marker3D = pick_spawn_point()
+	var zombie: Zombie = zombie_scene.instantiate()
+	zombie.target = player
+	# Zombies está en el origen sin rotar, así que su posición local es la
+	# global. Se pone ANTES de entrar al árbol para que no pase ni un frame en
+	# el origen, donde sus áreas podrían tocar a alguien.
+	zombie.position = marker.global_position
+	zombie.died.connect(_on_zombie_died)
+	_zombies.add_child(zombie)
+	_left_to_spawn -= 1
+	_alive += 1
+
+
+func _on_zombie_died() -> void:
+	_alive -= 1
+	if _alive == 0 and _left_to_spawn == 0:
+		wave_cleared.emit(wave_number)
+		_start_pause(waves.pause_seconds)
