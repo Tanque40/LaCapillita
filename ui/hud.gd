@@ -1,0 +1,32 @@
+class_name HUD extends Control
+## Vida, munición, número de oleada y la mira.
+##
+## No conoce al jugador ni a la partida: expone tres métodos y quien los monta
+## (Game) los conecta a las señales de Health, Weapon y la propia partida. Así
+## se actualiza solo cuando algo cambia, nunca leyendo valores cada frame.
+##
+## El texto sale de claves HUD_* con formato, así que se traduce aquí con tr()
+## y los Label tienen la traducción automática apagada: si no, Godot intentaría
+## traducir "Vida 75" como si fuera una clave.
+
+@onready var _health_label: Label = $HealthLabel
+@onready var _ammo_label: Label = $AmmoLabel
+@onready var _wave_label: Label = $WaveLabel
+
+
+func _ready() -> void:
+	# Antes de la oleada 1 no hay número que mostrar.
+	_wave_label.hide()
+
+
+func show_health(current_health: int, _maximum: int) -> void:
+	_health_label.text = tr("HUD_HEALTH") % [current_health]
+
+
+func show_ammo(current: int, maximum: int) -> void:
+	_ammo_label.text = tr("HUD_AMMO") % [current, maximum]
+
+
+func show_wave(wave_number: int) -> void:
+	_wave_label.text = tr("HUD_WAVE") % [wave_number]
+	_wave_label.show()

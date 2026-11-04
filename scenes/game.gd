@@ -1,5 +1,5 @@
 class_name Game extends Node
-## La partida: orquesta las oleadas. Más adelante, también el fin de partida
+## La partida: orquesta las oleadas y conecta el HUD. Más adelante, también el fin de partida
 ## (T-011) y las veladoras con la puerta (T-012, T-013).
 ##
 ## Ciclo de una oleada:
@@ -30,6 +30,7 @@ const LOOK_HEIGHTS: Array[float] = [0.3, 1.6]
 var wave_number: int = 0
 
 @onready var player: Player = $Player
+@onready var hud: HUD = $HUD
 @onready var _spawn_points: Node3D = $SpawnPoints
 @onready var _zombies: Node3D = $Zombies
 @onready var _pause_timer: Timer = $PauseTimer
@@ -44,7 +45,19 @@ func _ready() -> void:
 	_pause_timer.timeout.connect(_start_next_wave)
 	_spawn_timer.wait_time = waves.spawn_interval_seconds
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
+	_connect_hud()
 	_start_pause(waves.first_wave_delay_seconds)
+
+
+## El HUD no conoce al jugador: la partida, que tiene a los dos de hijos, conecta
+## las señales al HUD. Los valores iniciales se pasan a mano porque Health y
+## Weapon no emiten en su _ready (ver components/health/health.gd).
+func _connect_hud() -> void:
+	player.health.health_changed.connect(hud.show_health)
+	player.weapon.ammo_changed.connect(hud.show_ammo)
+	wave_started.connect(hud.show_wave)
+	hud.show_health(player.health.current, player.health.max_health)
+	hud.show_ammo(player.weapon.ammo, player.weapon.stats.magazine_size)
 
 
 ## Zombis vivos ahora mismo.

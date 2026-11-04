@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/game.gd" id="1_game"]
 [ext_resource type="Resource" path="res://resources/waves.tres" id="2_waves"]
 [ext_resource type="PackedScene" path="res://entities/zombie/zombie.tscn" id="3_zombie"]
 [ext_resource type="PackedScene" path="res://scenes/chapel.tscn" id="4_chapel"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="6_hud"]
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
@@ -42,3 +43,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.1, 5)
 one_shot = true
 
 [node name="SpawnTimer" type="Timer" parent="."]
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]

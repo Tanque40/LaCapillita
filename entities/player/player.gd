@@ -32,19 +32,6 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	_capture_mouse()
-	health.health_changed.connect(_on_health_changed)
-	weapon.ammo_changed.connect(_on_ammo_changed)
-
-
-# TEMPORAL hasta que exista el HUD (T-010): vida y munición en la consola de
-# Salida para poder validar jugando. No es texto para el jugador, así que no
-# lleva clave de traducción. Se borra en T-010.
-func _on_health_changed(current_health: int, maximum: int) -> void:
-	print("[debug] player health: %d/%d" % [current_health, maximum])
-
-
-func _on_ammo_changed(current: int, maximum: int) -> void:
-	print("[debug] ammo: %d/%d" % [current, maximum])
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,3 +1,6 @@
 keys,en,es
 TEST_GREETING,Hello,Hola
 GAME_TITLE,La Capillita,La Capillita
+HUD_HEALTH,Health %d,Vida %d
+HUD_AMMO,Ammo %d/%d,Munición %d/%d
+HUD_WAVE,Wave %d,Oleada %d

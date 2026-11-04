@@ -15,12 +15,12 @@ velocidad y dimensionar el juego #2 con datos.
 | T-002 Controlador en primera persona | 5 h | 1 h* | **hecha** |
 | T-003 Blockout de la capilla | 3 h | | **hecha** |
 | T-004 Componente de vida | 2 h | 0 h* | **hecha** |
-| T-005 Escopeta | 4 h | 0 h* | **código listo · falta que dispares** |
+| T-005 Escopeta | 4 h | 0 h* | **hecha** |
 | T-006 Zombi que navega | 5 h | | **código listo · falta que lo valides** |
 | T-007 El zombi golpea | 2 h | | **hecha** |
-| T-008 El zombi muere | 1 h | | **código listo · falta que dispares** |
-| T-009 Oleadas | 4 h | | **código listo · falta que lo juegues** |
-| T-010 HUD | 3 h | | pendiente |
+| T-008 El zombi muere | 1 h | | **hecha** |
+| T-009 Oleadas | 4 h | | **hecha** |
+| T-010 HUD | 3 h | | **código listo · falta que lo veas** |
 | T-011 Morir y reiniciar | 2 h | | pendiente |
 | T-012 Veladoras | 3 h | | pendiente |
 | T-013 Puerta y victoria | 2 h | | pendiente |
@@ -181,7 +181,7 @@ conecta una lambda y se cuenta a mano.
 
 ---
 
-### T-005 — Escopeta · 4 h · 🔸 CÓDIGO LISTO (2026-09-24), FALTA TU VALIDACIÓN
+### T-005 — Escopeta · 4 h · ✅ HECHA (2026-11-04, validada por Bruno tras el arreglo de node_paths; ver T-009)
 **Depende de:** T-002, T-004 · **Archivos:** `components/weapon/weapon.gd`, `resources/shotgun.tres`, `tests/test_weapon.gd`
 
 Raycast desde la cámara (ver `02-TDD.md`), varios rayos con dispersión, cadencia,
@@ -302,7 +302,7 @@ dos segundos. Es un primer número para ajustar jugando.
 
 ---
 
-### T-008 — El zombi muere · 1 h · 🔸 CÓDIGO LISTO (2026-10-29), FALTA QUE DISPARES
+### T-008 — El zombi muere · 1 h · ✅ HECHA (2026-11-04, validada por Bruno)
 **Depende de:** T-005, T-006 · **Archivos:** `entities/zombie/zombie.gd`,
 `tests/test_zombie.gd`, `scenes/dev_chapel.tscn`, `scenes/dev_sandbox.tscn`
 
@@ -333,7 +333,7 @@ tres dianas y quedan los diez zombis.
 
 ---
 
-### T-009 — Oleadas · 4 h · 🔸 CÓDIGO LISTO (2026-10-29), FALTA QUE LO JUEGUES
+### T-009 — Oleadas · 4 h · ✅ HECHA (2026-11-04, validada por Bruno)
 **Depende de:** T-008 · **Archivos:** `scenes/game.gd`, `scenes/game.tscn`,
 `resources/wave_config.gd`, `resources/waves.tres`, `tests/test_waves.gd`
 
@@ -414,12 +414,28 @@ reutiliza su shader: el frame del primer impacto mide lo mismo que los demás.
 
 ---
 
-### T-010 — HUD · 3 h
-**Depende de:** T-009 · **Archivos:** `ui/hud.tscn`, `ui/hud.gd`
-- [ ] Muestra vida, munición y número de oleada
-- [ ] Se actualiza por **señales**, nunca leyendo al jugador desde `_process`
-- [ ] Todo el texto usa claves (`HUD_*`) y existe en inglés y español
-- [ ] Legible a 1280×720
+### T-010 — HUD · 3 h · 🔸 CÓDIGO LISTO (2026-11-04), FALTA QUE LO VEAS
+**Depende de:** T-009 · **Archivos:** `ui/hud.tscn`, `ui/hud.gd`, `scenes/game.gd`,
+`scenes/game.tscn`, `translations/strings.csv`, `tests/test_hud.gd`
+
+Vida abajo a la izquierda, munición abajo a la derecha, oleada arriba al
+centro (oculta hasta la oleada 1) y la mira en el centro. El HUD no conoce al
+jugador: expone `show_health`, `show_ammo` y `show_wave`, y `Game` los conecta a
+`Health.health_changed`, `Weapon.ammo_changed` y `Game.wave_started`. Los
+`print("[debug] …")` del jugador y `ui/crosshair.tscn` se borraron.
+
+- [x] Muestra vida, munición y número de oleada
+- [x] Se actualiza por **señales**, nunca leyendo al jugador desde `_process` —
+      `test_in_the_game_it_follows_the_player_and_the_waves`, y una prueba falla
+      si `hud.gd` gana un `_process`
+- [x] Todo el texto usa claves (`HUD_HEALTH`, `HUD_AMMO`, `HUD_WAVE`) y existe en
+      inglés y español — pruebas en los dos idiomas. Los `Label` llevan la
+      traducción automática apagada porque el texto ya llega traducido y con
+      números
+- [x] Legible a 1280×720 — captura renderizada en los dos idiomas: letra de 32
+      con contorno negro, se lee sobre la pared clara y sobre el suelo
+- [ ] **Tuyo:** F5, juega una oleada y dime si se lee bien y si la mira (un
+      punto de 4 px) te basta
 
 ---
 
