@@ -39,6 +39,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | Asset | Tipo | Fuente | Licencia | Estado | Usado en |
 |---|---|---|---|---|---|
 | `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel 3D, blockout | Hecho por Claude en Blender vía MCP | Propio | Blockout | `scenes/chapel.tscn` |
+| `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/defeat_screen.tscn` |
 
 ## Nomenclatura
 

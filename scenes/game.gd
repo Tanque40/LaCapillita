@@ -1,6 +1,5 @@
 class_name Game extends Node
-## La partida: orquesta las oleadas y conecta el HUD. Más adelante, también el fin de partida
-## (T-011) y las veladoras con la puerta (T-012, T-013).
+## Coordina las oleadas, el HUD y el fin de la partida.
 ##
 ## Ciclo de una oleada:
 ## 1. PauseTimer termina → empieza la oleada N con waves.zombie_count(N) zombis.
@@ -31,6 +30,7 @@ var wave_number: int = 0
 
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
+@onready var defeat_screen: DefeatScreen = $DefeatScreen
 @onready var _spawn_points: Node3D = $SpawnPoints
 @onready var _zombies: Node3D = $Zombies
 @onready var _pause_timer: Timer = $PauseTimer
@@ -45,8 +45,29 @@ func _ready() -> void:
 	_pause_timer.timeout.connect(_start_next_wave)
 	_spawn_timer.wait_time = waves.spawn_interval_seconds
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
+	player.health.died.connect(_on_player_died)
+	defeat_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
 	_connect_hud()
 	_start_pause(waves.first_wave_delay_seconds)
+
+
+func _on_player_died() -> void:
+	get_tree().paused = true
+	hud.hide()
+	defeat_screen.show_defeat(wave_number)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## La señal diferida deja terminar el evento de entrada antes de retirar
+## la escena. La nueva partida vuelve a capturar el ratón en Player._ready.
+func _restart() -> void:
+	var tree: SceneTree = get_tree()
+	var error: Error = tree.reload_current_scene()
+	if error == OK:
+		tree.paused = false
+	else:
+		defeat_screen.show_defeat(wave_number)
+		push_error("Could not reload the game scene: %s" % error_string(error))
 
 
 ## El HUD no conoce al jugador: la partida, que tiene a los dos de hijos, conecta

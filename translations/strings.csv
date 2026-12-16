@@ -4,3 +4,6 @@ GAME_TITLE,La Capillita,La Capillita
 HUD_HEALTH,Health %d,Vida %d
 HUD_AMMO,Ammo %d/%d,Munición %d/%d
 HUD_WAVE,Wave %d,Oleada %d
+UI_DEFEAT,You died,Moriste
+UI_DEFEAT_WAVE,Wave reached  ·  %d,Oleada alcanzada  ·  %d
+UI_RETRY,Try again,Reintentar

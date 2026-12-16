@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**24 tareas · 10 hechas · 1 en validación · 13 pendientes.**
+**24 tareas · 11 hechas · 1 en validación · 12 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-011, morir y reiniciar. La prueba de T-006 en
+**Siguiente paso en Godot** — T-012, tres veladoras interactivas. La prueba de T-006 en
 la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 
 ## Estado y orden de trabajo
@@ -25,7 +25,7 @@ la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 | Supervivencia | T-009 | Oleadas progresivas | Hecha |
 | Supervivencia | T-010 | HUD bilingüe y mira | Hecha |
 | Supervivencia | T-024 | Dispersión y movimiento orgánico de la horda | Hecha |
-| Partida completa | T-011 | Morir y reiniciar | Pendiente |
+| Partida completa | T-011 | Morir y reiniciar | Hecha |
 | Partida completa | T-012 | Tres veladoras interactivas | Pendiente |
 | Partida completa | T-013 | Puerta y victoria | Pendiente |
 | Arte | T-016 | Dirección artística y paleta | Pendiente |
@@ -446,12 +446,34 @@ El gusto personal por el tamaño de la mira se revisará con jugadores en T-023.
 
 ---
 
-### T-011 — Morir y reiniciar · 2 h
-**Depende de:** T-007
-- [ ] Al llegar a 0 se detiene la partida y aparece una pantalla con la oleada alcanzada
-- [ ] Una tecla reinicia y todo vuelve al estado inicial
-- [ ] Reiniciar cinco veces seguidas no deja errores ni nodos huérfanos
-- [ ] Texto con claves, en los dos idiomas
+### T-011 — Morir y reiniciar · 2 h · ✅ HECHA
+**Depende de** T-007. La señal `Health.died` del jugador llega a `Game`, que
+pausa la partida, oculta el HUD y libera el cursor. La pantalla de derrota
+permanece activa durante la pausa y emite una única solicitud de reinicio.
+
+- [x] Al llegar a cero se detienen el jugador, los enemigos y los temporizadores.
+      La pantalla indica la oleada alcanzada.
+- [x] La acción `restart` (R) o el botón **Reintentar** vuelven a cargar la escena.
+      R durante la partida y la repetición automática de la tecla se ignoran.
+- [x] Cinco reinicios consecutivos sin nodos huérfanos. Se restauran la posición
+      y la cámara iniciales, la vida, la munición, el HUD y las oleadas.
+- [x] Título, oleada y botón localizados en español e inglés.
+
+**Comprobación en Godot 4.7.2** — En una ventana a 1280 × 720, los zombis
+causaron la primera derrota. Las siguientes se provocaron con daño de prueba.
+Se simularon cuatro pulsaciones de R y un clic en el botón. En los cinco
+intentos se liberaron la escena anterior, el jugador y los enemigos. El
+contador de nodos huérfanos se mantuvo en cero. GdUnit4 completó las 96
+pruebas sin errores ni fallos.
+
+[Derrota en español](validation/t011/defeat_es.png) ·
+[Derrota en inglés](validation/t011/defeat_en.png) ·
+[Partida reiniciada](validation/t011/restart.png)
+
+**Cómo repetirlo** — `./run_tests.sh tests/test_defeat.gd` comprueba la pausa,
+los textos y las entradas duplicadas. Para verificar cinco recargas reales
+fuera del ejecutor de GdUnit, desde la raíz del juego se ejecuta
+`"$GODOT" --headless --fixed-fps 60 --script res://tests/check_restart.gd`.
 
 ---
 

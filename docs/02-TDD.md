@@ -43,8 +43,9 @@ llamadas hacia abajo, composición sobre herencia, datos en `Resource`.
 | `entities/zombie/zombie.tscn` | `CharacterBody3D` | Perseguir al objetivo y golpear al contacto |
 | `entities/candle/candle.tscn` | `Node3D` | Encenderse al interactuar y avisar |
 | `scenes/chapel.tscn` | `Node3D` | El mapa y nada más |
-| `scenes/game.tscn` | `Node` | Orquesta oleadas, easter egg y fin de partida |
+| `scenes/game.tscn` | `Node` | Orquesta oleadas, las veladoras y el fin de partida |
 | `ui/hud.tscn` | `Control` | Mostrar vida, munición y oleada |
+| `ui/defeat_screen.tscn` | `Control` | Mostrar la derrota y solicitar un reinicio con la partida en pausa |
 
 ### Componentes reutilizables
 

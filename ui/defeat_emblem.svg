@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="360" viewBox="-150 -90 300 180">
+  <defs>
+    <g id="rays" fill="#dba15c">
+      <path d="M-1.2 -52L0 -88 1.2 -52Z M5 -52L8 -76 7 -52Z M11 -52L18 -83 13 -51Z M17 -51L25 -73 19 -50Z M23 -49L37 -80 25 -48Z M28 -46L42 -68 30 -45Z M33 -43L54 -72 35 -41Z M38 -39L56 -57 39 -37Z M41 -34L70 -56 43 -32Z M44 -29L65 -40 46 -28Z M46 -24L82 -40 47 -22Z"/>
+      <path d="M-1 -54L0 -75 1 -54Z" transform="rotate(5)" opacity=".45"/>
+      <path d="M48 -68l2 -5 2 5 -2 5Z M76 -50l1.6 -4 1.6 4 -1.6 4Z M32 -75l1 -3 1 3 -1 3Z"/>
+    </g>
+    <g id="flower">
+      <path fill="#a7361e" d="M0 -16Q7 -19 8 -11Q17 -13 15 -5Q22 1 15 6Q16 14 8 13Q2 21 -4 15Q-11 18 -13 10Q-22 8 -17 0Q-20 -7 -12 -9Q-12 -17 -5 -13Z"/>
+      <path fill="#e46b2f" d="M-3 -10Q2 -19 6 -10L4 -5Q13 -16 13 -4L8 -2Q21 -2 12 7L8 5Q12 14 4 11Q0 18 -4 11Q-14 15 -10 6Q-19 5 -13 -2L-7 -1Q-16 -6 -10 -10L-5 -7Z"/>
+      <path fill="#8b271a" d="M-6 -7L-2 -5Q2 -12 5 -5Q13 -6 8 1Q12 7 5 7Q1 13 -3 7Q-10 9 -8 2Q-13 -4 -6 -4Z"/>
+      <path fill="#ffac43" d="M-5 0Q-9 -3 -4 -4L-1 -3Q4 -9 4 -2Q11 1 5 3L2 3Q0 10 -3 4Q-9 6 -5 0Z"/>
+      <circle r="2" fill="#8b271a"/>
+    </g>
+    <g id="branch">
+      <path d="M3 74Q62 66 94 8Q100 -2 117 -5M36 64Q70 63 99 37M68 41Q62 15 77 0M87 22Q105 20 129 3" fill="none" stroke="#c98c49" stroke-width="2"/>
+      <path fill="#d09a52" d="M19 71Q37 72 53 66Q36 80 19 71M40 64Q59 62 72 54Q65 67 40 64M56 57Q75 55 85 45Q81 59 56 57M74 49Q86 35 104 35Q95 46 74 49M81 32Q96 22 110 25Q100 32 81 32M93 18Q103 8 117 9Q107 18 93 18M109 13Q120 0 136 1Q127 8 109 13M87 18Q84 1 101 -12Q95 8 87 18M69 22Q65 2 82 -8Q76 9 69 22M68 34Q57 19 64 7Q69 15 68 34M50 54Q42 39 49 30Q56 42 50 54M34 64Q39 51 44 48Q46 59 34 64M28 67Q25 56 30 51Q36 56 28 67"/>
+      <use xlink:href="#flower" transform="translate(58 27) rotate(-28) scale(.86)"/>
+      <use xlink:href="#flower" transform="translate(84 -6) rotate(8) scale(.96)"/>
+      <use xlink:href="#flower" transform="translate(107 -19) scale(.53)"/>
+      <path fill="#ffd481" d="M129 -24l1.8 7.2 5.2 1.8 -5.2 1.8L129 -6l-1.8 -7.2L122 -15l5.2 -1.8ZM72 62l1.5 5 4.5 1 -4.5 1.5 -1.5 5 -1.5 -5 -4.5 -1.5 4.5 -1Z"/>
+    </g>
+    <g id="face">
+      <path fill="#371510" d="M7 1 Q9 -10 21 -11Q34 -11 33 3Q33 14 23 17Q11 20 7 10Z"/>
+      <path d="M8 -8Q20 -20 32 -10M15 21Q28 22 33 14M24 34Q25 27 34 26M17 -30Q26 -28 31 -19M13 -36Q20 -35 24 -31" fill="none" stroke="#8a4c29" stroke-width="2"/>
+      <path fill="#97321c" d="M20 -4L22 1L27 3L22 5L20 11L18 5L13 3L18 1Z"/>
+      <path fill="#371510" d="M0 14Q4 16 7 25Q6 30 0 26Z M10 31L13 28 16 31 13 35Z"/>
+      <path fill="#a46132" d="M6 -14L12 -21 13 -17Z M33 -4L37 -10 35 2Z M27 30L32 29 27 33Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#rays"/><use xlink:href="#rays" transform="scale(-1 1)"/>
+  <use xlink:href="#branch"/><use xlink:href="#branch" transform="scale(-1 1)"/>
+  <path fill="#e8b470" stroke="#481910" stroke-width="3" d="M0 -45C-34 -45 -46 -21 -39 6L-41 21L-25 32L-21 48L-13 55L0 59L13 55L21 48L25 32L41 21L39 6C46 -21 34 -45 0 -45Z"/>
+  <path fill="#ffdfa0" d="M0 -41Q-30 -41 -36 -15L-35 7L-37 18L-21 29L-17 45L0 51L17 45L21 29L37 18L35 7L36 -15Q30 -41 0 -41Z"/>
+  <use xlink:href="#face"/><use xlink:href="#face" transform="scale(-1 1)"/>
+  <path fill="#922c1d" d="M-2.5 -37H2.5V-31H9V-26H2.5V-15L0 -12L-2.5 -15V-26H-9V-31H-2.5Z"/>
+  <path fill="none" stroke="#542016" stroke-width="2.3" d="M-19 38Q0 45 19 38M-15 35V45M-8 37V47M0 37V48M8 37V47M15 35V45"/>
+  <path fill="#ffc268" d="M0 63L3 70L10 73L3 76L0 85L-3 76L-10 73L-3 70Z"/>
+</svg>
