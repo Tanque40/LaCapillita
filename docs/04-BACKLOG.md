@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**24 tareas · 11 hechas · 1 en validación · 12 pendientes.**
+**24 tareas · 12 hechas · 1 en validación · 11 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-012, tres veladoras interactivas. La prueba de T-006 en
+**Siguiente paso en Godot** — T-013, puerta y victoria. La prueba de T-006 en
 la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 
 ## Estado y orden de trabajo
@@ -26,7 +26,7 @@ la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 | Supervivencia | T-010 | HUD bilingüe y mira | Hecha |
 | Supervivencia | T-024 | Dispersión y movimiento orgánico de la horda | Hecha |
 | Partida completa | T-011 | Morir y reiniciar | Hecha |
-| Partida completa | T-012 | Tres veladoras interactivas | Pendiente |
+| Partida completa | T-012 | Tres veladoras interactivas | Hecha |
 | Partida completa | T-013 | Puerta y victoria | Pendiente |
 | Arte | T-016 | Dirección artística y paleta | Pendiente |
 | Arte | T-017 | Modelo y texturas del zombi | Pendiente |
@@ -477,13 +477,32 @@ fuera del ejecutor de GdUnit, desde la raíz del juego se ejecuta
 
 ---
 
-### T-012 — Veladoras · 3 h
-**Depende de:** T-003 · **Archivos:** `entities/candle/`
-- [ ] Tres veladoras interactuables con `E` mirándolas de cerca
-- [ ] Al mirar una veladora al alcance aparece una indicación de interacción en el idioma activo.
-- [ ] Al encenderse cambian visiblemente (luz + material) y emiten `lit(index: int)`
-- [ ] Encender una ya encendida no hace nada
-- [ ] **Se encienden en cualquier orden** — el puzzle de orden es del juego #2
+### T-012 — Veladoras · Hecha
+
+**Depende de** T-003. Una veladora en el centro del altar, otra sobre la tumba
+central de la cripta a la derecha y la tercera en el barandal del coro, al que
+se sube por la rampa de la torre izquierda.
+
+- [x] Mirar una veladora apagada a menos de 2 m y pulsar E la enciende.
+- [x] La indicación y el contador se muestran en español e inglés.
+- [x] El vaso cambia de material, aparece la llama y se ilumina la superficie.
+      Cada veladora emite `lit(index: int)` una sola vez.
+- [x] Repetir E no altera el progreso. Se admiten los seis órdenes de encendido.
+- [x] Al reiniciar se apagan las tres y el contador regresa a 0/3.
+
+**Comprobación en Godot 4.7.2** — Se validaron las rutas desde la entrada con
+la malla de navegación. Para las capturas se aplazó la primera oleada y se
+posicionó al jugador frente a cada veladora. Se simuló E en la ventana del
+juego y se capturó la misma vista antes y después de la interacción.
+
+[Mapa de ubicaciones](validation/t012/mapa.png) ·
+[Altar](validation/t012/altar.png) · [Cripta](validation/t012/cripta.png) ·
+[Coro](validation/t012/coro.png)
+
+Pasaron las 107 pruebas de GdUnit4, incluidas las 11 de
+`./run_tests.sh tests/test_candle.gd`. Se comprobaron además cinco reinicios
+con `"$GODOT" --headless --fixed-fps 60 --script res://tests/check_restart.gd`.
+La apertura de la puerta queda para T-013.
 
 ---
 

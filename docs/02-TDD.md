@@ -39,12 +39,12 @@ llamadas hacia abajo, composición sobre herencia, datos en `Resource`.
 
 | Escena | Nodo raíz | Responsabilidad única |
 |---|---|---|
-| `entities/player/player.tscn` | `CharacterBody3D` | Moverse y apuntar |
+| `entities/player/player.tscn` | `CharacterBody3D` | Moverse, apuntar e interactuar |
 | `entities/zombie/zombie.tscn` | `CharacterBody3D` | Perseguir al objetivo y golpear al contacto |
-| `entities/candle/candle.tscn` | `Node3D` | Encenderse al interactuar y avisar |
+| `entities/candle/candle.tscn` | `Area3D` | Encenderse al interactuar y avisar |
 | `scenes/chapel.tscn` | `Node3D` | El mapa y nada más |
 | `scenes/game.tscn` | `Node` | Orquesta oleadas, las veladoras y el fin de partida |
-| `ui/hud.tscn` | `Control` | Mostrar vida, munición y oleada |
+| `ui/hud.tscn` | `Control` | Mostrar vida, munición, oleada, progreso e indicación de interacción |
 | `ui/defeat_screen.tscn` | `Control` | Mostrar la derrota y solicitar un reinicio con la partida en pausa |
 
 ### Componentes reutilizables
@@ -78,6 +78,15 @@ Nada de números de balance dentro de los `.gd`.
 Cada zombi lleva un `NavigationAgent3D` con `target_position` apuntando al
 jugador, actualizado por un `Timer` de ~0.2 s, **no en `_process`**. Actualizar
 la ruta cada frame es el error clásico y se nota con diez enemigos en pantalla.
+
+### Veladoras
+
+La cámara del jugador comprueba los primeros 2 m de la mirada con
+`InteractionRay`. La capa 4 (`interactables`) contiene las veladoras. Una
+pared o un zombi puede bloquear la vista. El cambio de disponibilidad se
+comunica al HUD con `candle_prompt_changed`. La acción `interact` (E) llama a
+`Candle.ignite()`. Cada instancia emite `lit(index)` una sola vez y `Game`
+actualiza el contador. Los índices identifican el lugar, sin imponer un orden.
 
 ### Disparo
 

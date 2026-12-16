@@ -1,5 +1,5 @@
 class_name Game extends Node
-## Coordina las oleadas, el HUD y el fin de la partida.
+## Coordina las oleadas, las veladoras, el HUD y el fin de la partida.
 ##
 ## Ciclo de una oleada:
 ## 1. PauseTimer termina → empieza la oleada N con waves.zombie_count(N) zombis.
@@ -27,7 +27,9 @@ const LOOK_HEIGHTS: Array[float] = [0.3, 1.6]
 
 ## Número de la oleada en curso; 0 antes de la primera.
 var wave_number: int = 0
+var candles_lit: int = 0
 
+@onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
 @onready var defeat_screen: DefeatScreen = $DefeatScreen
@@ -47,8 +49,15 @@ func _ready() -> void:
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
 	player.health.died.connect(_on_player_died)
 	defeat_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
+	for child: Node in _candles.get_children():
+		(child as Candle).lit.connect(_on_candle_lit)
 	_connect_hud()
 	_start_pause(waves.first_wave_delay_seconds)
+
+
+func _on_candle_lit(_index: int) -> void:
+	candles_lit += 1
+	hud.show_candles(candles_lit, _candles.get_child_count())
 
 
 func _on_player_died() -> void:
@@ -74,6 +83,8 @@ func _restart() -> void:
 ## las señales al HUD. Los valores iniciales se pasan a mano porque Health y
 ## Weapon no emiten en su _ready (ver components/health/health.gd).
 func _connect_hud() -> void:
+	player.candle_prompt_changed.connect(hud.show_candle_prompt)
+	hud.show_candles(candles_lit, _candles.get_child_count())
 	player.health.health_changed.connect(hud.show_health)
 	player.weapon.ammo_changed.connect(hud.show_ammo)
 	wave_started.connect(hud.show_wave)

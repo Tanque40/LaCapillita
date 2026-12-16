@@ -1,0 +1,27 @@
+class_name Candle extends Area3D
+## La identidad de cada veladora es fija, independientemente del orden de encendido.
+signal lit(index: int)
+
+@export var index: int
+@export var painted_material: Material
+@export var glowing_glass: Material
+
+var is_lit: bool = false
+
+@onready var _glass: MeshInstance3D = $Votive/Glass
+@onready var _fire: Node3D = $Fire
+
+
+func _ready() -> void:
+	_glass.material_override = painted_material
+	($Votive/Ornaments as MeshInstance3D).material_override = painted_material
+
+
+func ignite() -> void:
+	if is_lit:
+		return
+	is_lit = true
+	# El GLB se comparte entre las tres instancias. Solo cambia este vaso.
+	_glass.material_override = glowing_glass
+	_fire.show()
+	lit.emit(index)

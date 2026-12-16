@@ -6,6 +6,8 @@ class_name Player extends CharacterBody3D
 ## y está cubierto por pruebas. Lo que no se puede verificar automáticamente,
 ## que es si se SIENTE bien, se ajusta jugando y tocando los @export de abajo.
 
+signal candle_prompt_changed(available: bool)
+
 ## Cuántos grados puede subir o bajar la cámara desde la horizontal.
 ## 89 y no 90: a 90 exactos la cámara puede voltearse por error de redondeo.
 const PITCH_LIMIT_DEGREES: float = 89.0
@@ -26,7 +28,10 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 @onready var camera: Camera3D = $Camera3D
 @onready var weapon: Weapon = $Weapon
 @onready var health: Health = $Health
+@onready var _interaction_ray: RayCast3D = $Camera3D/InteractionRay
 
+var _interact_requested: bool = false
+var _can_light: bool = false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -39,6 +44,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion := event as InputEventMouseMotion
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			look_by(motion.relative * mouse_sensitivity)
+	elif event.is_action_pressed("interact"):
+		_interact_requested = true
 	elif event.is_action_pressed("ui_cancel"):
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	elif event is InputEventMouseButton and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
@@ -91,11 +98,25 @@ func _physics_process(delta: float) -> void:
 	velocity.z = result.z
 
 	move_and_slide()
+	_check_interaction()
 
 	# El arma no lee el input: es un componente y el jugador lo acciona.
 	# La cadencia ya limita el ritmo, así que mantener pulsado es seguro.
 	if Input.is_action_pressed("shoot"):
 		weapon.try_fire()
+
+
+func _check_interaction() -> void:
+	# Consultar una sola vez tras movernos. Una pared o un zombi tapa la veladora.
+	_interaction_ray.force_raycast_update()
+	var candle := _interaction_ray.get_collider() as Candle
+	if _interact_requested and candle != null:
+		candle.ignite()
+	_interact_requested = false
+	var available: bool = candle != null and not candle.is_lit
+	if available != _can_light:
+		_can_light = available
+		candle_prompt_changed.emit(available)
 
 
 func _capture_mouse() -> void:

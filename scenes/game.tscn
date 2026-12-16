@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scenes/game.gd" id="1_game"]
 [ext_resource type="Resource" path="res://resources/waves.tres" id="2_waves"]
@@ -7,6 +7,14 @@
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://ui/defeat_screen.tscn" id="7_defeat"]
+[ext_resource type="PackedScene" path="res://entities/candle/candle.tscn" id="8_candle"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.33, 0.19, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="Shelf"]
+material = SubResource("Wood")
+size = Vector3(0.64, 0.065, 0.54)
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
@@ -17,6 +25,25 @@ zombie_scene = ExtResource("3_zombie")
 
 [node name="Player" parent="." instance=ExtResource("5_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 11.5)
+
+[node name="LoftShelf" type="MeshInstance3D" parent="."]
+position = Vector3(2.6, 4.5325, 9.075)
+mesh = SubResource("Shelf")
+
+[node name="Candles" type="Node3D" parent="."]
+
+[node name="Altar" parent="Candles" instance=ExtResource("8_candle")]
+position = Vector3(0, 1.1, -11.83)
+index = 1
+
+[node name="Crypt" parent="Candles" instance=ExtResource("8_candle")]
+position = Vector3(7.4, 0.7, -0.95)
+rotation = Vector3(0, -1.5707963, 0)
+index = 2
+
+[node name="Loft" parent="Candles" instance=ExtResource("8_candle")]
+position = Vector3(2.6, 4.565, 9.075)
+index = 3
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

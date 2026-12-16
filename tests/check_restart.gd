@@ -27,6 +27,7 @@ func _run() -> void:
 		var previous_zombie: WeakRef = weakref(zombie)
 		game.player.position += Vector3.RIGHT
 		game.player.look_by(Vector2(0.4, 0.2))
+		(game.get_node("Candles/Altar") as Candle).ignite()
 		game.player.weapon.ammo = 0
 		game.player.health.apply_damage(game.player.health.current)
 		var frozen: Vector3 = zombie.position
@@ -65,6 +66,11 @@ func _is_new_game(game: Game, spawn: Vector3) -> bool:
 		return false
 	if game.wave_number != 0 or game.zombies_alive() != 0 or game.zombies_left_to_spawn() != 0:
 		return false
+	if game.candles_lit != 0:
+		return false
+	for child: Node in game.get_node("Candles").get_children():
+		if (child as Candle).is_lit:
+			return false
 	var player: Player = game.player
 	return (
 		player.health.current == player.health.max_health

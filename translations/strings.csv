@@ -7,3 +7,5 @@ HUD_WAVE,Wave %d,Oleada %d
 UI_DEFEAT,You died,Moriste
 UI_DEFEAT_WAVE,Wave reached  ·  %d,Oleada alcanzada  ·  %d
 UI_RETRY,Try again,Reintentar
+HUD_CANDLES,Candles %d/%d,Veladoras %d/%d
+HUD_LIGHT_CANDLE,[E]  Light candle,[E]  Encender veladora

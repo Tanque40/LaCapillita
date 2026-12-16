@@ -1,7 +1,7 @@
 class_name HUD extends Control
-## Vida, munición, número de oleada y la mira.
+## Vida, munición, número de oleada, veladoras y mira.
 ##
-## No conoce al jugador ni a la partida: expone tres métodos y quien los monta
+## No conoce al jugador ni a la partida: expone métodos y quien los monta
 ## (Game) los conecta a las señales de Health, Weapon y la propia partida. Así
 ## se actualiza solo cuando algo cambia, nunca leyendo valores cada frame.
 ##
@@ -12,6 +12,8 @@ class_name HUD extends Control
 @onready var _health_label: Label = $HealthLabel
 @onready var _ammo_label: Label = $AmmoLabel
 @onready var _wave_label: Label = $WaveLabel
+@onready var _candle_label: Label = $CandleLabel
+@onready var _candle_prompt: Label = $CandlePrompt
 
 
 func _ready() -> void:
@@ -30,3 +32,11 @@ func show_ammo(current: int, maximum: int) -> void:
 func show_wave(wave_number: int) -> void:
 	_wave_label.text = tr("HUD_WAVE") % [wave_number]
 	_wave_label.show()
+
+
+func show_candles(current: int, total: int) -> void:
+	_candle_label.text = tr("HUD_CANDLES") % [current, total]
+
+
+func show_candle_prompt(available: bool) -> void:
+	_candle_prompt.visible = available

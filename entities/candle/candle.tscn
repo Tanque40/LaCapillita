@@ -1,0 +1,53 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://entities/candle/candle.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://entities/candle/votive.glb" id="2_votive"]
+[ext_resource type="Shader" path="res://entities/candle/flame.gdshader" id="3_flame"]
+[ext_resource type="Shader" path="res://entities/candle/enamel.gdshader" id="4_enamel"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("4_enamel")
+
+[sub_resource type="StandardMaterial3D" id="Glass_lit"]
+albedo_color = Color(0.95, 0.21, 0.04, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.042, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="CylinderShape3D" id="Candle_area"]
+height = 0.52
+radius = 0.205
+
+[sub_resource type="ShaderMaterial" id="Flame_material"]
+shader = ExtResource("3_flame")
+
+[sub_resource type="QuadMesh" id="Flame_quad"]
+material = SubResource("Flame_material")
+size = Vector2(0.65, 0.65)
+
+[node name="Candle" type="Area3D"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+painted_material = SubResource("Enamel")
+glowing_glass = SubResource("Glass_lit")
+
+[node name="Votive" parent="." instance=ExtResource("2_votive")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.26, 0)
+shape = SubResource("Candle_area")
+
+[node name="Fire" type="Node3D" parent="."]
+visible = false
+position = Vector3(0, 0.46, 0)
+
+[node name="Flame" type="MeshInstance3D" parent="Fire"]
+cast_shadow = 0
+mesh = SubResource("Flame_quad")
+
+[node name="Glow" type="OmniLight3D" parent="Fire"]
+light_color = Color(1, 0.62, 0.22, 1)
+light_energy = 0.64
+omni_range = 3.2

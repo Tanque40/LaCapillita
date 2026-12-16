@@ -1,0 +1,151 @@
+## Interacción desde la cámara en la escena real, con la primera oleada aplazada.
+extends GdUnitTestSuite
+
+const GAME_SCENE: PackedScene = preload("res://scenes/game.tscn")
+const APPROACHES: Array[Vector3] = [
+	Vector3(0, 0.02, -10.92), Vector3(6.47, 0.02, -0.95), Vector3(2.6, 3.52, 10.0)
+]
+
+var _locale: String
+var _game: Game
+var _prompt: Label
+var _counter: Label
+var _events: Array[int] = []
+
+
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("es")
+	_events.clear()
+	_game = auto_free(GAME_SCENE.instantiate())
+	_game.waves = _game.waves.duplicate()
+	_game.waves.first_wave_delay_seconds = 120.0
+	add_child(_game)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_prompt = _game.hud.get_node("CandlePrompt")
+	_counter = _game.hud.get_node("CandleLabel")
+	for child: Node in _game.get_node("Candles").get_children():
+		(child as Candle).lit.connect(_record)
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
+
+func _record(index: int) -> void:
+	_events.append(index)
+
+
+func _candle(i: int) -> Candle:
+	return _game.get_node("Candles").get_child(i) as Candle
+
+
+func _settle() -> void:
+	for frame: int in 3:
+		await get_tree().physics_frame
+
+
+func _look_at(i: int, from: Vector3) -> void:
+	_game.player.position = from
+	_game.player.velocity = Vector3.ZERO
+	_game.player.camera.look_at(_candle(i).global_position + Vector3.UP * 0.24)
+	await _settle()
+
+
+func _press_e() -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_E
+		key.pressed = down
+		get_viewport().push_input(key)
+	await _settle()
+
+
+func test_each_candle_changes_independently_once_with_e() -> void:
+	assert_int(_game.get_node("Candles").get_child_count()).is_equal(3)
+	assert_str(_counter.text).is_equal("Veladoras 0/3")
+	for i: int in 3:
+		var candle := _candle(i)
+		var light := candle.get_node("Fire/Glow") as OmniLight3D
+		var glass := candle.get_node("Votive/Glass") as MeshInstance3D
+		var original: Material = glass.material_override
+		assert_bool(candle.is_lit).is_false()
+		assert_bool(light.is_visible_in_tree()).is_false()
+		await _look_at(i, APPROACHES[i])
+		assert_bool(_prompt.visible).is_true()
+		await _press_e()
+		assert_bool(candle.is_lit).is_true()
+		assert_bool(light.is_visible_in_tree()).is_true()
+		assert_bool(glass.material_override != original).is_true()
+		assert_bool(_prompt.visible).is_false()
+		await _press_e()
+		assert_int(_events.size()).is_equal(i + 1)
+		assert_str(_counter.text).is_equal("Veladoras %d/3" % [i + 1])
+	assert_array(_events).is_equal([1, 2, 3])
+
+
+func test_any_order_works(order: Array, test_parameters: Array = [
+	[[0, 1, 2]], [[0, 2, 1]], [[1, 0, 2]], [[1, 2, 0]], [[2, 0, 1]], [[2, 1, 0]]
+]) -> void:
+	var expected: Array[int] = []
+	for i: int in order:
+		await _look_at(i, APPROACHES[i])
+		await _press_e()
+		expected.append(i + 1)
+	assert_array(_events).is_equal(expected)
+	assert_int(_game.candles_lit).is_equal(3)
+
+
+func test_distance_and_aim_are_required_and_early_input_expires() -> void:
+	await _look_at(0, Vector3(0, 0.02, -8))
+	assert_bool(_prompt.visible).is_false()
+	await _press_e()
+	await _look_at(0, APPROACHES[0])
+	assert_bool(_prompt.visible).is_true()
+	_game.player.camera.rotate_y(PI)
+	await _settle()
+	assert_bool(_prompt.visible).is_false()
+	await _press_e()
+	assert_array(_events).is_empty()
+
+
+func test_a_wall_blocks_interaction() -> void:
+	var wall := StaticBody3D.new()
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1, 2, 0.05)
+	collision.shape = box
+	wall.add_child(collision)
+	wall.position = Vector3(0, 1.5, -11.41)
+	_game.add_child(wall)
+	await _look_at(0, APPROACHES[0])
+	assert_bool(_prompt.visible).is_false()
+	await _press_e()
+	assert_array(_events).is_empty()
+
+
+func test_prompt_and_counter_are_localized() -> void:
+	await _look_at(0, APPROACHES[0])
+	assert_bool(_prompt.visible).is_true()
+	assert_str(_prompt.tr(_prompt.text)).is_equal("[E]  Encender veladora")
+	TranslationServer.set_locale("en")
+	assert_str(_prompt.tr(_prompt.text)).is_equal("[E]  Light candle")
+	await _press_e()
+	assert_str(_counter.text).is_equal("Candles 1/3")
+
+
+func test_all_three_approaches_have_routes_from_spawn() -> void:
+	var map: RID = _game.player.get_world_3d().navigation_map
+	# El servidor sincroniza la región de navegación de forma asíncrona.
+	var region := _game.get_node("Chapel/NavigationRegion3D") as NavigationRegion3D
+	for frame: int in 60:
+		await get_tree().physics_frame
+		if NavigationServer3D.map_get_closest_point_owner(map, _game.player.position) == region.get_rid():
+			break
+	for target: Vector3 in APPROACHES:
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(
+			map, _game.player.global_position, target, true
+		)
+		assert_bool(path.is_empty()).is_false()
+		if not path.is_empty():
+			assert_float(path[-1].distance_to(target)).is_less(0.5)
