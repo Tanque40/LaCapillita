@@ -97,7 +97,7 @@ func test_each_candle_changes_independently_once() -> void:
 		assert_bool(_prompt.visible).is_false()
 		await _activate(i)
 		assert_int(_events.size()).is_equal(i + 1)
-		assert_str(_counter.text.get_slice("\n", 0)).is_equal("Veladoras %d/3" % [i + 1])
+		assert_str(_counter.text).is_equal("Veladoras %d/3" % [i + 1])
 	assert_array(_events).is_equal([1, 2, 3])
 
 
@@ -211,7 +211,7 @@ func test_empty_player_needs_a_new_click_and_can_still_escape() -> void:
 	for i: int in 2:
 		await _look_at(i, APPROACHES[i])
 		await _press_e()
-	assert_str(_counter.text).is_equal("Veladoras 2/3\nMira arriba frente al coro")
+	assert_str(_counter.text).is_equal("Veladoras 2/3")
 	_game.player.weapon.ammo = 0
 	Input.action_press("shoot")
 	await _settle()
@@ -225,6 +225,8 @@ func test_empty_player_needs_a_new_click_and_can_still_escape() -> void:
 	assert_array(_events).is_equal([1, 2, 3])
 	await get_tree().create_timer(_game.exit_door.opening_seconds + 0.1).timeout
 	assert_bool(_game.exit_door.is_open).is_true()
+	assert_str(_counter.text).is_equal("Veladoras 3/3")
+	assert_bool((_game.hud.get_node("EscapeMessage") as Label).visible).is_true()
 	_game.player.position = Vector3(0, 0.01, 13.25)
 	_game.player.rotation.y = PI
 	Input.action_press("move_forward")
@@ -237,11 +239,11 @@ func test_empty_player_needs_a_new_click_and_can_still_escape() -> void:
 	assert_str((_game.end_screen.get_node("%Title") as Label).text).is_equal("UI_VICTORY")
 
 
-func test_english_hint_names_the_location_only() -> void:
+func test_english_counter_shows_only_progress() -> void:
 	TranslationServer.set_locale("en")
 	for i: int in 2:
 		await _look_at(i, APPROACHES[i])
 		await _press_e()
-	assert_str(_counter.text).is_equal("Candles 2/3\nLook up in front of the choir loft")
+	assert_str(_counter.text).is_equal("Candles 2/3")
 	await _look_at(2, APPROACHES[2])
 	assert_bool(_prompt.visible).is_false()

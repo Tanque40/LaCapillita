@@ -89,9 +89,9 @@ y los zombis pueden tapar la vista. El altar y la cripta conservan la acción
 
 La colgante usa `requires_shot`. Se enciende al confirmar un disparo con el
 centro de la mira sobre ella. Si el contador estaba en cero, una pulsación
-nueva produce una chispa exclusiva del objetivo. La pista de ubicación solo
-aparece si queda pendiente la colgante. Cada instancia emite `lit(index)`
-una vez y `WinCondition` cuenta los índices sin imponer un orden.
+nueva produce una chispa exclusiva del objetivo. El HUD muestra solo el progreso en
+el contador de veladoras. Cada instancia emite `lit(index)` una vez y
+`WinCondition` cuenta los índices sin imponer un orden.
 
 ### Disparo
 

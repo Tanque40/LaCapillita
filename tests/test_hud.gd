@@ -50,8 +50,6 @@ func test_escape_message_appears_with_the_last_candle_in_both_languages() -> voi
 	assert_str(message.tr(message.text)).is_equal("ahora puedes escapar...")
 	TranslationServer.set_locale("en")
 	assert_str(message.tr(message.text)).is_equal("now you can escape...")
-	hud.show_exit()
-	assert_bool(message.visible).is_true()
 	hud.show_candles(0, 3)
 	assert_bool(message.visible).is_false()
 

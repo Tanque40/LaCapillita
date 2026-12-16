@@ -517,8 +517,8 @@ cuando empieza la partida.
 - [x] Al encender la tercera veladora, suenan campanas y se abren las dos
       hojas de madera durante dos segundos. Abajo aparece «ahora puedes escapar...»
       o «now you can escape...». Al terminar la apertura se libera el paso y
-      el HUD indica arriba por dónde salir. El aviso inferior permanece hasta
-      que termina la partida.
+      el contador permanece en 3/3. El aviso inferior se mantiene hasta que
+      termina la partida.
 - [x] El jugador puede seguir recibiendo daño hasta cruzar la puerta. Al
       cruzarla se detienen las oleadas y aparece la pantalla de victoria.
 - [x] R y el botón **Volver a jugar** inician una partida nueva.
@@ -556,8 +556,8 @@ la vista más cercana y también se puede completar la partida desde la nave.
       queda fuera de los 2 m de alcance, incluso junto al barandal.
 - [x] Un disparo con la mira sobre la veladora enciende la llama y produce
       destellos. Cada veladora suma una sola vez en los seis órdenes posibles.
-- [x] Si solo falta la colgante, el HUD da una pista de ubicación en ambos
-      idiomas. La acción se descubre jugando. No se muestra el botón.
+- [x] En ambos idiomas, el contador solo muestra el progreso. El jugador
+      descubre la ubicación y la acción de la colgante sin pistas en pantalla.
 - [x] Si la munición ya está en cero, una nueva pulsación sobre la veladora
       activa una chispa. No repone munición ni afecta a los enemigos.
 - [x] El jugador puede cruzar la puerta, ganar y reiniciar en ambos casos.

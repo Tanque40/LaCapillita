@@ -35,7 +35,6 @@ var _goal: WinCondition
 var _finished: bool = false
 
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
-@onready var _loft_candle: Candle = $Candles/Loft
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
@@ -57,7 +56,6 @@ func _ready() -> void:
 	player.health.died.connect(_finish)
 	end_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
 	_goal = WinCondition.new(_candles.get_child_count())
-	exit_door.opened.connect(hud.show_exit)
 	exit_door.crossed.connect(_on_exit_crossed)
 	for child: Node in _candles.get_children():
 		(child as Candle).lit.connect(_on_candle_lit)
@@ -68,8 +66,6 @@ func _ready() -> void:
 func _on_candle_lit(index: int) -> void:
 	_goal.light(index)
 	hud.show_candles(candles_lit, _goal.required)
-	if candles_lit == _goal.required - 1 and not _loft_candle.is_lit:
-		hud.show_loft_hint()
 	if _goal.can_open():
 		exit_door.open()
 
