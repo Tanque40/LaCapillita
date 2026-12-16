@@ -29,6 +29,9 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Input.action_release("move_forward")
+	Input.action_release("shoot")
+	get_tree().paused = false
 	TranslationServer.set_locale(_locale)
 
 
@@ -61,7 +64,21 @@ func _press_e() -> void:
 	await _settle()
 
 
-func test_each_candle_changes_independently_once_with_e() -> void:
+func _click() -> void:
+	Input.action_press("shoot")
+	await _settle()
+	Input.action_release("shoot")
+	await _settle()
+
+
+func _activate(i: int) -> void:
+	if i == 2:
+		await _click()
+	else:
+		await _press_e()
+
+
+func test_each_candle_changes_independently_once() -> void:
 	assert_int(_game.get_node("Candles").get_child_count()).is_equal(3)
 	assert_str(_counter.text).is_equal("Veladoras 0/3")
 	for i: int in 3:
@@ -72,15 +89,15 @@ func test_each_candle_changes_independently_once_with_e() -> void:
 		assert_bool(candle.is_lit).is_false()
 		assert_bool(light.is_visible_in_tree()).is_false()
 		await _look_at(i, APPROACHES[i])
-		assert_bool(_prompt.visible).is_true()
-		await _press_e()
+		assert_bool(_prompt.visible).is_equal(i != 2)
+		await _activate(i)
 		assert_bool(candle.is_lit).is_true()
 		assert_bool(light.is_visible_in_tree()).is_true()
 		assert_bool(glass.material_override != original).is_true()
 		assert_bool(_prompt.visible).is_false()
-		await _press_e()
+		await _activate(i)
 		assert_int(_events.size()).is_equal(i + 1)
-		assert_str(_counter.text).is_equal("Veladoras %d/3" % [i + 1])
+		assert_str(_counter.text.get_slice("\n", 0)).is_equal("Veladoras %d/3" % [i + 1])
 	assert_array(_events).is_equal([1, 2, 3])
 
 
@@ -90,7 +107,7 @@ func test_any_order_works(order: Array, test_parameters: Array = [
 	var expected: Array[int] = []
 	for i: int in order:
 		await _look_at(i, APPROACHES[i])
-		await _press_e()
+		await _activate(i)
 		expected.append(i + 1)
 	assert_array(_events).is_equal(expected)
 	assert_int(_game.candles_lit).is_equal(3)
@@ -149,3 +166,82 @@ func test_all_three_approaches_have_routes_from_spawn() -> void:
 		assert_bool(path.is_empty()).is_false()
 		if not path.is_empty():
 			assert_float(path[-1].distance_to(target)).is_less(0.5)
+
+
+func test_hanging_candle_is_out_of_reach_and_does_not_reveal_the_action() -> void:
+	# Al empujar contra el barandal se alcanza el punto más cercano del coro.
+	await _look_at(2, APPROACHES[2])
+	Input.action_press("move_forward")
+	for frame: int in int(0.4 * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
+	await _look_at(2, _game.player.position)
+	var ray := _game.player.get_node("Camera3D/InteractionRay") as RayCast3D
+	assert_object(ray.get_collider()).is_same(_candle(2))
+	assert_float(ray.global_position.distance_to(ray.get_collision_point())).is_greater(2.0)
+	assert_bool(_prompt.visible).is_false()
+	await _press_e()
+	assert_bool(_candle(2).is_lit).is_false()
+	var before: int = _game.player.weapon.ammo
+	await _click()
+	assert_int(_game.player.weapon.ammo).is_equal(before - 1)
+	assert_array(_events).is_equal([3])
+	_game.player.weapon.refill()
+	await _click()
+	assert_array(_events).is_equal([3])
+
+
+func test_only_the_hanging_candle_responds_to_a_click() -> void:
+	await _look_at(0, APPROACHES[0])
+	await _click()
+	assert_bool(_candle(0).is_lit).is_false()
+	assert_bool(_prompt.visible).is_true()
+	await _look_at(2, APPROACHES[2])
+	await _click()
+	assert_bool(_candle(2).is_lit).is_false()
+
+
+func test_hanging_candle_is_blocked_by_the_tray_from_directly_below() -> void:
+	await _look_at(2, Vector3(2.6, 0.02, 7.25))
+	await _click()
+	assert_bool(_candle(2).is_lit).is_false()
+
+
+func test_empty_player_needs_a_new_click_and_can_still_escape() -> void:
+	for i: int in 2:
+		await _look_at(i, APPROACHES[i])
+		await _press_e()
+	assert_str(_counter.text).is_equal("Veladoras 2/3\nMira arriba frente al coro")
+	_game.player.weapon.ammo = 0
+	Input.action_press("shoot")
+	await _settle()
+	await _look_at(2, APPROACHES[2])
+	assert_bool(_prompt.visible).is_false()
+	assert_bool(_candle(2).is_lit).is_false()
+	Input.action_release("shoot")
+	await _settle()
+	await _click()
+	assert_int(_game.player.weapon.ammo).is_equal(0)
+	assert_array(_events).is_equal([1, 2, 3])
+	await get_tree().create_timer(_game.exit_door.opening_seconds + 0.1).timeout
+	assert_bool(_game.exit_door.is_open).is_true()
+	_game.player.position = Vector3(0, 0.01, 13.25)
+	_game.player.rotation.y = PI
+	Input.action_press("move_forward")
+	for frame: int in Engine.physics_ticks_per_second:
+		await get_tree().physics_frame
+		if get_tree().paused:
+			break
+	Input.action_release("move_forward")
+	assert_bool(_game.end_screen.visible).is_true()
+	assert_str((_game.end_screen.get_node("%Title") as Label).text).is_equal("UI_VICTORY")
+
+
+func test_english_hint_names_the_location_only() -> void:
+	TranslationServer.set_locale("en")
+	for i: int in 2:
+		await _look_at(i, APPROACHES[i])
+		await _press_e()
+	assert_str(_counter.text).is_equal("Candles 2/3\nLook up in front of the choir loft")
+	await _look_at(2, APPROACHES[2])
+	assert_bool(_prompt.visible).is_false()

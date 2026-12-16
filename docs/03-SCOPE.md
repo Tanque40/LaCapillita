@@ -18,7 +18,7 @@ después revisamos la presentación y el balance, y finalmente publicamos.
 | Base | Godot, pruebas, traducciones, movimiento en primera persona y vida | T-001, T-002, T-004 |
 | Mapa | Una capilla con nave de 12 × 28 m, coro de madera y campanario con rampas. Bautisterio, confesionario y cripta son nichos abiertos | T-003 |
 | Supervivencia | Una escopeta, un tipo de zombi, persecución en grupo, daño, oleadas progresivas y HUD | T-005 a T-010, T-024 |
-| Partida completa | Derrota, reinicio, tres veladoras en cualquier orden, puerta y victoria | T-011 a T-013 |
+| Partida completa | Derrota, reinicio, tres veladoras en cualquier orden (dos al alcance de E y una colgante), puerta y victoria | T-011 a T-013, T-025 |
 | Arte | Terror mexicano de estilo PS1, un zombi animado, modelo de primera persona, materiales, decoración e iluminación | T-016 a T-021 |
 | Sonido y efectos | Respuesta visual y sonora de las acciones y ambiente de la capilla | T-014, T-022 |
 | Validación y publicación | Balance, pruebas externas, rendimiento, exportaciones y página bilingüe | T-023, T-015 |

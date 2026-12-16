@@ -35,6 +35,7 @@ var _goal: WinCondition
 var _finished: bool = false
 
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
+@onready var _loft_candle: Candle = $Candles/Loft
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
@@ -67,6 +68,8 @@ func _ready() -> void:
 func _on_candle_lit(index: int) -> void:
 	_goal.light(index)
 	hud.show_candles(candles_lit, _goal.required)
+	if candles_lit == _goal.required - 1 and not _loft_candle.is_lit:
+		hud.show_loft_hint()
 	if _goal.can_open():
 		exit_door.open()
 

@@ -82,12 +82,16 @@ la ruta cada frame es el error clásico y se nota con diez enemigos en pantalla.
 
 ### Veladoras
 
-La cámara del jugador comprueba los primeros 2 m de la mirada con
-`InteractionRay`. La capa 4 (`interactables`) contiene las veladoras. Una
-pared o un zombi puede bloquear la vista. El cambio de disponibilidad se
-comunica al HUD con `candle_prompt_changed`. La acción `interact` (E) llama a
-`Candle.ignite()`. Cada instancia emite `lit(index)` una sola vez y `Game`
-actualiza el contador con `WinCondition`. Los índices identifican el lugar, sin imponer un orden.
+El jugador consulta `InteractionRay` una vez por paso de física. La capa 4
+(`interactables`) contiene las veladoras. Las paredes, la bandeja del soporte
+y los zombis pueden tapar la vista. El altar y la cripta conservan la acción
+`interact` (E) y el alcance inicial de 2 m. Solo estas veladoras muestran E.
+
+La colgante usa `requires_shot`. Se enciende al confirmar un disparo con el
+centro de la mira sobre ella. Si el contador estaba en cero, una pulsación
+nueva produce una chispa exclusiva del objetivo. La pista de ubicación solo
+aparece si queda pendiente la colgante. Cada instancia emite `lit(index)`
+una vez y `WinCondition` cuenta los índices sin imponer un orden.
 
 ### Disparo
 

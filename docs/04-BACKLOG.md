@@ -1,14 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 13 hechas · 1 en validación · 11 pendientes.**
+**25 tareas · 14 hechas · 1 en validación · 10 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-025, probar el encendido a distancia de una
-veladora. La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-016, dirección artística y paleta. La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -28,7 +27,7 @@ veladora. La prueba de T-006 en la laptop con Windows sigue abierta.
 | Partida completa | T-011 | Morir y reiniciar | Hecha |
 | Partida completa | T-012 | Tres veladoras interactivas | Hecha |
 | Partida completa | T-013 | Puerta y victoria | Hecha |
-| Partida completa | T-025 | Probar el encendido a distancia de una veladora | Pendiente |
+| Partida completa | T-025 | Veladora colgante frente al coro | Hecha |
 | Arte | T-016 | Dirección artística y paleta | Pendiente |
 | Arte | T-017 | Modelo y texturas del zombi | Pendiente |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Pendiente |
@@ -480,6 +479,9 @@ fuera del ejecutor de GdUnit, desde la raíz del juego se ejecuta
 
 ### T-012 — Veladoras · Hecha
 
+> Este registro muestra la versión inicial. T-025 sustituyó la veladora del
+> barandal por la que cuelga de la viga frente al coro.
+
 **Depende de** T-003. Una veladora en el centro del altar, otra sobre la tumba
 central de la cripta a la derecha y la tercera en el barandal del coro, al que
 se sube por la rampa de la torre izquierda.
@@ -544,21 +546,48 @@ la puerta cerrada, las veladoras apagadas, el HUD y los valores iniciales.
 
 ---
 
-### T-025 — Probar una veladora fuera del alcance de E
+### T-025 — Veladora colgante frente al coro · Hecha
 
-**Depende de** T-013. Probar justo después de cerrar el ciclo de victoria.
-Comparar la partida actual con una variante en la que sea necesario encender
-al menos una veladora mediante un disparo dentro del juego.
+**Depende de** T-013. Se conserva la variante colgante. La veladora queda
+suspendida a 5,1 m del suelo de la nave, frente al barandal. El coro ofrece
+la vista más cercana y también se puede completar la partida desde la nave.
 
-- [ ] Colocar una veladora visible fuera del alcance de E desde cualquier
-      superficie accesible. Conservar la interacción de cerca en las otras dos.
-- [ ] Hacer comprensible la nueva interacción en español e inglés y comprobar
-      que cada veladora suma una sola vez, sin imponer un orden.
-- [ ] Verificar que siempre sea posible terminar la partida, incluso si el
-      jugador llega sin munición. Probar la puerta, la victoria y el reinicio.
-- [ ] Comparar ambas variantes en Godot. Registrar la ruta, si se sigue usando
-      el coro, la duración y si se entiende el objetivo sin ayuda. Decidir cuál
-      conservar antes de integrar la variante en la versión final.
+- [x] E sigue funcionando en el altar y la cripta. La veladora colgante
+      queda fuera de los 2 m de alcance, incluso junto al barandal.
+- [x] Un disparo con la mira sobre la veladora enciende la llama y produce
+      destellos. Cada veladora suma una sola vez en los seis órdenes posibles.
+- [x] Si solo falta la colgante, el HUD da una pista de ubicación en ambos
+      idiomas. La acción se descubre jugando. No se muestra el botón.
+- [x] Si la munición ya está en cero, una nueva pulsación sobre la veladora
+      activa una chispa. No repone munición ni afecta a los enemigos.
+- [x] El jugador puede cruzar la puerta, ganar y reiniciar en ambos casos.
+
+**Comparación en Godot 4.7.2** — Pasaron las 118 pruebas de GdUnit4, incluidas
+las 16 de veladoras. Se simuló el movimiento del jugador desde la
+entrada, sin teletransportarlo. Los tiempos miden recorridos automatizados con
+giros inmediatos y el objetivo conocido de antemano.
+
+| Variante | Ruta hasta salir | Oleadas | Duración |
+|---|---|---|---|
+| T-012 | Altar, cripta, torre y barandal del coro | Aplazadas | 24,9 s |
+| T-025 | Altar, cripta, torre y vista desde el coro | Aplazadas | 24,9 s |
+| T-025 | Altar, colgante desde el altar y cripta | Activas | 12,7 s |
+
+La última ruta se completó también con el contador puesto en cero antes de
+encender la colgante. Otras rutas acabaron en derrota al encontrarse con la
+horda. La subida al coro es opcional. Queda para la prueba externa de T-023
+comprobar si se descubre el objetivo sin ayuda y valorar la duración real.
+
+[Ubicación](validation/t025/ubicacion.png) ·
+[Antes](validation/t025/antes.png) · [Encendido](validation/t025/impacto.png) ·
+[Animación](validation/t025/encendido.gif) ·
+[Demostración desde el coro](validation/t025/encendido.mp4) ·
+[Partida con enemigos y reinicio](validation/t025/partida.mp4)
+
+**Cómo repetirlo** — Ejecutar `./run_tests.sh tests/test_candle.gd`. En una
+partida, encender las dos veladoras de abajo con E, subir por la torre y
+acercarse al barandal. Probar E y después la acción de disparo sobre la
+colgante. Cruzar la salida bajo el coro y reiniciar con R.
 
 ---
 
@@ -683,6 +712,7 @@ Probar en una sesión con caché de sombreadores nueva y repetir con la caché y
       Registrar la prueba de 60 FPS en la RTX 2060 junto a T-006.
 - [ ] Completar una partida, perder y reiniciar en español e inglés.
 - [ ] Observar a una persona externa jugar sin ayuda y registrar dónde se confunde.
+      Comprobar si descubre cómo encender la veladora colgante y si visita el coro.
 - [ ] Corregir los fallos detectados, repetir los casos y ejecutar `./run_tests.sh`.
 
 ---

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/game.gd" id="1_game"]
 [ext_resource type="Resource" path="res://resources/waves.tres" id="2_waves"]
@@ -8,13 +8,19 @@
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="7_end"]
 [ext_resource type="PackedScene" path="res://entities/candle/candle.tscn" id="8_candle"]
+[ext_resource type="PackedScene" path="res://entities/candle/hanger/hanger.glb" id="9_hanger"]
 
-[sub_resource type="StandardMaterial3D" id="Wood"]
-albedo_color = Color(0.33, 0.19, 0.1, 1)
+[sub_resource type="CylinderShape3D" id="Tray"]
+height = 0.14
+radius = 0.45
 
-[sub_resource type="BoxMesh" id="Shelf"]
-material = SubResource("Wood")
-size = Vector3(0.64, 0.065, 0.54)
+[sub_resource type="StandardMaterial3D" id="Gold"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="Ember"]
+material = SubResource("Gold")
+size = Vector3(0.022, 0.052, 0.022)
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
@@ -25,10 +31,6 @@ zombie_scene = ExtResource("3_zombie")
 
 [node name="Player" parent="." instance=ExtResource("5_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 11.5)
-
-[node name="LoftShelf" type="MeshInstance3D" parent="."]
-position = Vector3(2.6, 4.5325, 9.075)
-mesh = SubResource("Shelf")
 
 [node name="Candles" type="Node3D" parent="."]
 
@@ -42,8 +44,36 @@ rotation = Vector3(0, -1.5707963, 0)
 index = 2
 
 [node name="Loft" parent="Candles" instance=ExtResource("8_candle")]
-position = Vector3(2.6, 4.565, 9.075)
+position = Vector3(2.6, 5.1, 7)
+scale = Vector3(1.35, 1.35, 1.35)
 index = 3
+requires_shot = true
+
+[node name="Hanger" type="StaticBody3D" parent="Candles/Loft"]
+scale = Vector3(0.7407407, 0.7407407, 0.7407407)
+
+[node name="Model" parent="Candles/Loft/Hanger" instance=ExtResource("9_hanger")]
+
+[node name="Tray" type="CollisionShape3D" parent="Candles/Loft/Hanger"]
+position = Vector3(0, -0.07, 0)
+shape = SubResource("Tray")
+
+[node name="Sparks" type="CPUParticles3D" parent="Candles/Loft"]
+position = Vector3(0, 0.4, 0)
+emitting = false
+amount = 36
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.94
+mesh = SubResource("Ember")
+direction = Vector3(0, 1, 0)
+spread = 85.0
+gravity = Vector3(0, -3.5, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 1.8
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+scale_amount_min = 0.4
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 
@@ -75,3 +105,5 @@ one_shot = true
 [node name="HUD" parent="." instance=ExtResource("6_hud")]
 
 [node name="EndScreen" parent="." instance=ExtResource("7_end")]
+
+[connection signal="lit" from="Candles/Loft" to="Candles/Loft/Sparks" method="restart" unbinds=1]

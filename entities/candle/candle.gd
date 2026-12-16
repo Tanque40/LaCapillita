@@ -3,6 +3,7 @@ class_name Candle extends Area3D
 signal lit(index: int)
 
 @export var index: int
+@export var requires_shot: bool = false
 @export var painted_material: Material
 @export var glowing_glass: Material
 

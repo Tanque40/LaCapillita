@@ -32,10 +32,14 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 
 var _interact_requested: bool = false
 var _can_light: bool = false
+var _reach: float
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 func _ready() -> void:
+	# Un mismo rayo conserva los obstáculos para ambos tipos de interacción.
+	_reach = _interaction_ray.target_position.length()
+	_interaction_ray.target_position = Vector3.FORWARD * weapon.stats.range_meters
 	_capture_mouse()
 
 
@@ -100,20 +104,34 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_check_interaction()
 
-	# El arma no lee el input: es un componente y el jugador lo acciona.
-	# La cadencia ya limita el ritmo, así que mantener pulsado es seguro.
-	if Input.is_action_pressed("shoot"):
-		weapon.try_fire()
+
+func _focused_candle() -> Candle:
+	_interaction_ray.force_raycast_update()
+	var candle := _interaction_ray.get_collider() as Candle
+	if candle == null or candle.is_lit:
+		return null
+	if not candle.requires_shot:
+		var hit: Vector3 = _interaction_ray.get_collision_point()
+		if camera.global_position.distance_to(hit) > _reach:
+			return null
+	return candle
 
 
 func _check_interaction() -> void:
-	# Consultar una sola vez tras movernos. Una pared o un zombi tapa la veladora.
-	_interaction_ray.force_raycast_update()
-	var candle := _interaction_ray.get_collider() as Candle
-	if _interact_requested and candle != null:
+	# Consultar la mira antes del disparo, por si desaparece un obstáculo.
+	var candle := _focused_candle()
+	var empty: bool = weapon.ammo == 0
+	var fired: bool = Input.is_action_pressed("shoot") and weapon.try_fire()
+	if candle != null and candle.requires_shot:
+		# Con el contador a cero, un clic nuevo envía una chispa solo a la veladora.
+		# No se concede munición ni se activa al mantener pulsado tras fallar.
+		if fired or (empty and Input.is_action_just_pressed("shoot")):
+			candle.ignite()
+	elif candle != null and _interact_requested:
 		candle.ignite()
 	_interact_requested = false
-	var available: bool = candle != null and not candle.is_lit
+	# Solo las veladoras de mano anuncian E. La colgante no revela la acción.
+	var available: bool = candle != null and not candle.requires_shot and not candle.is_lit
 	if available != _can_light:
 		_can_light = available
 		candle_prompt_changed.emit(available)
