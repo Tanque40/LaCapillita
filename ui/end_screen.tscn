@@ -1,10 +1,11 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://ui/defeat_screen.gd" id="1_ui"]
-[ext_resource type="Shader" path="res://ui/defeat_backdrop.gdshader" id="2_shade"]
+[ext_resource type="Script" path="res://ui/end_screen.gd" id="1_ui"]
+[ext_resource type="Shader" path="res://ui/end_backdrop.gdshader" id="2_shade"]
 [ext_resource type="Texture2D" path="res://ui/defeat_emblem.svg" id="3_emblem"]
 
 [sub_resource type="ShaderMaterial" id="Backdrop"]
+resource_local_to_scene = true
 shader = ExtResource("2_shade")
 
 [sub_resource type="SystemFont" id="Serif"]
@@ -34,7 +35,7 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 0.81, 0.51, 1)
 
-[node name="DefeatScreen" type="Control"]
+[node name="EndScreen" type="Control"]
 process_mode = 2
 visible = false
 layout_mode = 3
@@ -46,6 +47,7 @@ grow_vertical = 2
 script = ExtResource("1_ui")
 
 [node name="Backdrop" type="ColorRect" parent="."]
+unique_name_in_owner = true
 material = SubResource("Backdrop")
 layout_mode = 1
 anchors_preset = 15
@@ -68,6 +70,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Emblem" type="TextureRect" parent="Center/Content"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(270, 162)
 layout_mode = 2
 texture = ExtResource("3_emblem")
@@ -151,6 +154,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Action" type="Label" parent="Center/Content/Retry/Caption"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.903, 0.734, 1)
 theme_override_fonts/font = SubResource("CaptionFont")

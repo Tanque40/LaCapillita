@@ -27,12 +27,18 @@ const LOOK_HEIGHTS: Array[float] = [0.3, 1.6]
 
 ## Número de la oleada en curso; 0 antes de la primera.
 var wave_number: int = 0
-var candles_lit: int = 0
+var candles_lit: int:
+	get:
+		return _goal.count()
 
+var _goal: WinCondition
+var _finished: bool = false
+
+@onready var exit_door: ExitDoor = $Chapel/ExitDoor
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
-@onready var defeat_screen: DefeatScreen = $DefeatScreen
+@onready var end_screen: EndScreen = $EndScreen
 @onready var _spawn_points: Node3D = $SpawnPoints
 @onready var _zombies: Node3D = $Zombies
 @onready var _pause_timer: Timer = $PauseTimer
@@ -47,24 +53,48 @@ func _ready() -> void:
 	_pause_timer.timeout.connect(_start_next_wave)
 	_spawn_timer.wait_time = waves.spawn_interval_seconds
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
-	player.health.died.connect(_on_player_died)
-	defeat_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
+	player.health.died.connect(_finish)
+	end_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
+	_goal = WinCondition.new(_candles.get_child_count())
+	exit_door.opened.connect(hud.show_exit)
+	exit_door.crossed.connect(_on_exit_crossed)
 	for child: Node in _candles.get_children():
 		(child as Candle).lit.connect(_on_candle_lit)
 	_connect_hud()
 	_start_pause(waves.first_wave_delay_seconds)
 
 
-func _on_candle_lit(_index: int) -> void:
-	candles_lit += 1
-	hud.show_candles(candles_lit, _candles.get_child_count())
+func _on_candle_lit(index: int) -> void:
+	_goal.light(index)
+	hud.show_candles(candles_lit, _goal.required)
+	if _goal.can_open():
+		exit_door.open()
 
 
-func _on_player_died() -> void:
+func _on_exit_crossed() -> void:
+	if _finished:
+		return
+	_goal.cross(exit_door.is_open)
+	if _goal.won:
+		_finish()
+
+
+func _finish() -> void:
+	# Si dos señales llegan en el mismo paso de física, conservar el primer resultado.
+	if _finished:
+		return
+	_finished = true
 	get_tree().paused = true
 	hud.hide()
-	defeat_screen.show_defeat(wave_number)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_show_result()
+
+
+func _show_result() -> void:
+	if _goal.won:
+		end_screen.show_victory()
+	else:
+		end_screen.show_defeat(wave_number)
 
 
 ## La señal diferida deja terminar el evento de entrada antes de retirar
@@ -75,7 +105,7 @@ func _restart() -> void:
 	if error == OK:
 		tree.paused = false
 	else:
-		defeat_screen.show_defeat(wave_number)
+		_show_result()
 		push_error("Could not reload the game scene: %s" % error_string(error))
 
 
@@ -84,7 +114,7 @@ func _restart() -> void:
 ## Weapon no emiten en su _ready (ver components/health/health.gd).
 func _connect_hud() -> void:
 	player.candle_prompt_changed.connect(hud.show_candle_prompt)
-	hud.show_candles(candles_lit, _candles.get_child_count())
+	hud.show_candles(candles_lit, _goal.required)
 	player.health.health_changed.connect(hud.show_health)
 	player.weapon.ammo_changed.connect(hud.show_ammo)
 	wave_started.connect(hud.show_wave)

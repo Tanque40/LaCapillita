@@ -9,3 +9,7 @@ UI_DEFEAT_WAVE,Wave reached  ·  %d,Oleada alcanzada  ·  %d
 UI_RETRY,Try again,Reintentar
 HUD_CANDLES,Candles %d/%d,Veladoras %d/%d
 HUD_LIGHT_CANDLE,[E]  Light candle,[E]  Encender veladora
+UI_VICTORY,You escaped,Escapaste
+UI_VICTORY_RESULT,All three candles lit,Tres veladoras encendidas
+UI_PLAY_AGAIN,Play again,Volver a jugar
+HUD_EXIT,Exit beneath the choir loft,Sal por la puerta bajo el coro

@@ -1,5 +1,5 @@
-## Integración de T-011. Ejecutar con --headless --fixed-fps 60 --script
-## res://tests/check_restart.gd para probar cinco reemplazos de la escena real.
+## Integración de T-011 y T-013. Ejecutar con --headless --fixed-fps 60 --script
+## res://tests/check_restart.gd para probar cinco derrotas y cinco victorias.
 extends SceneTree
 
 
@@ -14,7 +14,8 @@ func _run() -> void:
 	await scene_changed
 	await process_frame
 	var orphans: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	for attempt: int in 5:
+	for attempt: int in 10:
+		var win: bool = attempt >= 5
 		var game: Game = current_scene as Game
 		var previous: WeakRef = weakref(game)
 		var spawn: Vector3 = game.player.position
@@ -25,23 +26,56 @@ func _run() -> void:
 			return
 		var zombie: Zombie = game.get_node("Zombies").get_child(0) as Zombie
 		var previous_zombie: WeakRef = weakref(zombie)
-		game.player.position += Vector3.RIGHT
-		game.player.look_by(Vector2(0.4, 0.2))
-		(game.get_node("Candles/Altar") as Candle).ignite()
 		game.player.weapon.ammo = 0
-		game.player.health.apply_damage(game.player.health.current)
+		if win:
+			for child: Node in game.get_node("Candles").get_children():
+				(child as Candle).ignite()
+			await create_timer(game.exit_door.opening_seconds + 0.1).timeout
+			if paused or not game.exit_door.is_open:
+				push_error("Opening the door must not end the game")
+				quit(1)
+				return
+			game.player.rotation.y = PI
+			Input.action_press("move_forward")
+			for tick: int in Engine.physics_ticks_per_second:
+				await physics_frame
+				if paused:
+					break
+			Input.action_release("move_forward")
+			if (game.end_screen.get_node("%Title") as Label).text != "UI_VICTORY":
+				push_error("Player did not reach the victory screen")
+				quit(1)
+				return
+		else:
+			game.player.position += Vector3.RIGHT
+			game.player.look_by(Vector2(0.4, 0.2))
+			(game.get_node("Candles/Altar") as Candle).ignite()
+			game.player.health.apply_damage(game.player.health.current)
 		var frozen: Vector3 = zombie.position
 		await create_timer(0.25).timeout
-		if not paused or not game.defeat_screen.visible or zombie.position != frozen:
-			push_error("The game did not freeze on defeat")
+		if not paused or not game.end_screen.visible or zombie.position != frozen:
+			push_error("The game did not freeze at the end")
 			quit(1)
 			return
 
-		for down: bool in [true, false]:
-			var key := InputEventKey.new()
-			key.physical_keycode = KEY_R
-			key.pressed = down
-			root.push_input(key)
+		var button: bool = win and attempt % 2 == 0
+		if button:
+			var retry := game.end_screen.get_node("%Retry") as Button
+			var motion := InputEventMouseMotion.new()
+			motion.position = retry.get_global_rect().get_center()
+			root.push_input(motion, true)
+			for down: bool in [true, false]:
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.position = motion.position
+				click.pressed = down
+				root.push_input(click, true)
+		else:
+			for down: bool in [true, false]:
+				var key := InputEventKey.new()
+				key.physical_keycode = KEY_R
+				key.pressed = down
+				root.push_input(key)
 		# Acotar la espera para que una entrada rota produzca un fallo.
 		for frame: int in 30:
 			await process_frame
@@ -57,16 +91,23 @@ func _run() -> void:
 			push_error("Orphan count changed on restart %d" % [attempt + 1])
 			quit(1)
 			return
-		print("Restart %d/5 passed" % [attempt + 1])
+		print("Restart %d/10 passed, win=%s, button=%s" % [attempt + 1, win, button])
+	# Con --fixed-fps avanza el juego más rápido que el mezclador de audio.
+	# Dejar que procese la última orden de parada antes de salir.
+	var deadline_ms: int = Time.get_ticks_msec() + 150
+	while Time.get_ticks_msec() < deadline_ms:
+		await process_frame
 	quit()
 
 
 func _is_new_game(game: Game, spawn: Vector3) -> bool:
-	if game == null or paused or not game.hud.visible or game.defeat_screen.visible:
+	if game == null or paused or not game.hud.visible or game.end_screen.visible:
 		return false
 	if game.wave_number != 0 or game.zombies_alive() != 0 or game.zombies_left_to_spawn() != 0:
 		return false
-	if game.candles_lit != 0:
+	if game.candles_lit != 0 or game.exit_door.is_open:
+		return false
+	if (game.exit_door.get_node("Barrier/CollisionShape3D") as CollisionShape3D).disabled:
 		return false
 	for child: Node in game.get_node("Candles").get_children():
 		if (child as Candle).is_lit:

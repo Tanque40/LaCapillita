@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/chapel.tscn" id="4_chapel"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="6_hud"]
-[ext_resource type="PackedScene" path="res://ui/defeat_screen.tscn" id="7_defeat"]
+[ext_resource type="PackedScene" path="res://ui/end_screen.tscn" id="7_end"]
 [ext_resource type="PackedScene" path="res://entities/candle/candle.tscn" id="8_candle"]
 
 [sub_resource type="StandardMaterial3D" id="Wood"]
@@ -74,4 +74,4 @@ one_shot = true
 
 [node name="HUD" parent="." instance=ExtResource("6_hud")]
 
-[node name="DefeatScreen" parent="." instance=ExtResource("7_defeat")]
+[node name="EndScreen" parent="." instance=ExtResource("7_end")]

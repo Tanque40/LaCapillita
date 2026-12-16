@@ -1,14 +1,14 @@
 # 04 — Backlog de La Capillita v1.0
 
-**24 tareas · 12 hechas · 1 en validación · 11 pendientes.**
+**25 tareas · 13 hechas · 1 en validación · 11 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-013, puerta y victoria. La prueba de T-006 en
-la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
+**Siguiente paso en Godot** — T-025, probar el encendido a distancia de una
+veladora. La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -27,7 +27,8 @@ la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 | Supervivencia | T-024 | Dispersión y movimiento orgánico de la horda | Hecha |
 | Partida completa | T-011 | Morir y reiniciar | Hecha |
 | Partida completa | T-012 | Tres veladoras interactivas | Hecha |
-| Partida completa | T-013 | Puerta y victoria | Pendiente |
+| Partida completa | T-013 | Puerta y victoria | Hecha |
+| Partida completa | T-025 | Probar el encendido a distancia de una veladora | Pendiente |
 | Arte | T-016 | Dirección artística y paleta | Pendiente |
 | Arte | T-017 | Modelo y texturas del zombi | Pendiente |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Pendiente |
@@ -502,17 +503,59 @@ juego y se capturó la misma vista antes y después de la interacción.
 Pasaron las 107 pruebas de GdUnit4, incluidas las 11 de
 `./run_tests.sh tests/test_candle.gd`. Se comprobaron además cinco reinicios
 con `"$GODOT" --headless --fixed-fps 60 --script res://tests/check_restart.gd`.
-La apertura de la puerta queda para T-013.
+La apertura de la puerta se valida en T-013.
 
 ---
 
-### T-013 — Puerta y victoria · 2 h
-**Depende de:** T-012 · **Archivos:** `scenes/game.gd`, `tests/test_win_condition.gd`
-- [ ] Con las tres encendidas, la puerta se abre de forma visible y audible
-- [ ] Cruzarla termina el nivel con pantalla de victoria
-- [ ] Desde la victoria se puede iniciar una partida nueva.
-- [ ] La lógica de la condición está probada sin instanciar escenas
-- [ ] Texto con claves, en los dos idiomas
+### T-013 — Puerta y victoria · Hecha
+
+**Depende de** T-012. La salida está bajo el coro, a espaldas del jugador
+cuando empieza la partida.
+
+- [x] Al encender la tercera veladora, suenan campanas y se abren las dos
+      hojas de madera durante dos segundos. Al terminar se libera el paso y
+      el HUD indica por dónde salir.
+- [x] El jugador puede seguir recibiendo daño hasta cruzar la puerta. Al
+      cruzarla se detienen las oleadas y aparece la pantalla de victoria.
+- [x] R y el botón **Volver a jugar** inician una partida nueva.
+- [x] La condición de victoria se prueba sin instanciar escenas. Se comprueban
+      también la colisión real, el sonido, el giro y el cruce en la capilla.
+- [x] Indicación de salida, título, resultado y botón en español e inglés.
+
+**Comprobación en Godot 4.7.2** — GdUnit4 completó 112 pruebas sin errores
+ni fallos. Para la grabación se aplazó la primera oleada y se activaron las
+veladoras desde el guion de prueba con la cámara apuntando a la entrada.
+El jugador avanzó hasta cruzar el umbral y se simuló un clic en el botón.
+
+[Video con sonido](validation/t013/salida.mp4) ·
+[Apertura](validation/t013/puerta.gif) ·
+[Puerta abierta](validation/t013/open.png) ·
+[Victoria](validation/t013/victory.png) ·
+[Reinicio](validation/t013/restart.png)
+
+**Cómo repetirlo** — Ejecutar `./run_tests.sh tests/test_win_condition.gd` y
+`"$GODOT" --headless --fixed-fps 60 --script res://tests/check_restart.gd`.
+La segunda prueba recarga la escena cinco veces tras perder y cinco tras ganar
+con enemigos activos. Verifica que se liberan los nodos anteriores y vuelven
+la puerta cerrada, las veladoras apagadas, el HUD y los valores iniciales.
+
+---
+
+### T-025 — Probar una veladora fuera del alcance de E
+
+**Depende de** T-013. Probar justo después de cerrar el ciclo de victoria.
+Comparar la partida actual con una variante en la que sea necesario encender
+al menos una veladora mediante un disparo dentro del juego.
+
+- [ ] Colocar una veladora visible fuera del alcance de E desde cualquier
+      superficie accesible. Conservar la interacción de cerca en las otras dos.
+- [ ] Hacer comprensible la nueva interacción en español e inglés y comprobar
+      que cada veladora suma una sola vez, sin imponer un orden.
+- [ ] Verificar que siempre sea posible terminar la partida, incluso si el
+      jugador llega sin munición. Probar la puerta, la victoria y el reinicio.
+- [ ] Comparar ambas variantes en Godot. Registrar la ruta, si se sigue usando
+      el coro, la duración y si se entiende el objetivo sin ayuda. Decidir cuál
+      conservar antes de integrar la variante en la versión final.
 
 ---
 

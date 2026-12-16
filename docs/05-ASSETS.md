@@ -40,7 +40,11 @@ burocracia: es lo que te evita retirar el juego de Steam.
 |---|---|---|---|---|---|
 | `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel 3D, blockout | Hecho por Claude en Blender vía MCP | Propio | Blockout | `scenes/chapel.tscn` |
 | `entities/candle/votive.glb` (+ `source/votive.blend`) | Veladora con medallón y cempasúchil | Modelo original en Blender | Propio | Integrado | `entities/candle/candle.tscn` |
-| `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/defeat_screen.tscn` |
+| `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/end_screen.tscn` |
+| `entities/exit_door/leaf.glb` (+ `source/leaf.blend`) | Hoja de madera y herrajes | Modelo original en Blender | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
+| `entities/exit_door/dawn.gdshader` | Amanecer en la sierra | Shader original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
+| `entities/exit_door/open.wav` | Campanadas y apertura de la puerta | Síntesis original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
+| `ui/victory_emblem.svg` | Tres veladoras y cempasúchil | Dibujo vectorial original con motivos del emblema de derrota | Propio | Integrado | `ui/end_screen.tscn` |
 
 ## Nomenclatura
 

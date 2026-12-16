@@ -324,6 +324,26 @@ que siguen dando a todo.
 
 ---
 
+## ADR-011 — Separar el desbloqueo de la puerta del final de partida
+
+**Estado** — Aceptada.
+
+**Contexto** — El jugador todavía puede perder mientras vuelve a la entrada
+con las tres veladoras encendidas. El reinicio de T-011 ya funcionaba en pausa.
+
+**Decisión** — `WinCondition` registra índices únicos y evalúa el cruce sin
+depender de la escena. En la capilla, una instancia de `ExitDoor` sustituye la
+puerta provisional del modelo importado. Conservamos la malla de navegación y
+desactivamos la puerta provisional y su colisión en la escena. La nueva salida
+libera el paso al terminar la animación y avisa cuando cruza el jugador.
+
+**Consecuencias** — `Game` conserva el primer resultado si coinciden derrota
+y victoria. Ambas comparten `EndScreen`, el manejo de entradas en pausa y la
+recarga completa. Si se sustituye el modelo de la capilla, hay que revisar el
+hueco bajo el coro y probar que el jugador atraviesa la puerta abierta.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

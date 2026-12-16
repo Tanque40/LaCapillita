@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
+[ext_resource type="PackedScene" path="res://entities/exit_door/exit_door.tscn" id="3_exit"]
 
 [sub_resource type="Environment" id="Environment_chapel"]
 background_mode = 1
@@ -19,6 +20,15 @@ environment = SubResource("Environment_chapel")
 navigation_mesh = ExtResource("2_navmesh")
 
 [node name="Blockout" parent="NavigationRegion3D" instance=ExtResource("1_blockout")]
+
+[node name="door" parent="NavigationRegion3D/Blockout"]
+visible = false
+
+[node name="CollisionShape3D" parent="NavigationRegion3D/Blockout/door/StaticBody3D"]
+disabled = true
+
+[node name="ExitDoor" parent="." instance=ExtResource("3_exit")]
+position = Vector3(0, 0, 14.25)
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -47,3 +57,5 @@ omni_range = 8.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 11.5)
+
+[editable path="NavigationRegion3D/Blockout"]

@@ -3,7 +3,7 @@
 extends GdUnitTestSuite
 
 const GAME: PackedScene = preload("res://scenes/game.tscn")
-const SCREEN: PackedScene = preload("res://ui/defeat_screen.tscn")
+const SCREEN: PackedScene = preload("res://ui/end_screen.tscn")
 
 var _previous_locale: String
 
@@ -25,7 +25,7 @@ func test_only_lethal_damage_pauses_the_game_and_replaces_the_hud() -> void:
 	game.player.health.apply_damage(game.player.health.current - 1)
 	assert_bool(get_tree().paused).is_false()
 	assert_bool(game.hud.visible).is_true()
-	assert_bool(game.defeat_screen.visible).is_false()
+	assert_bool(game.end_screen.visible).is_false()
 
 	game.player.health.apply_damage(1)
 	assert_bool(get_tree().paused).is_true()
@@ -33,14 +33,14 @@ func test_only_lethal_damage_pauses_the_game_and_replaces_the_hud() -> void:
 	assert_bool(game.get_node("SpawnTimer").can_process()).is_false()
 	assert_bool(game.get_node("PauseTimer").can_process()).is_false()
 	assert_bool(game.hud.visible).is_false()
-	assert_bool(game.defeat_screen.is_visible_in_tree()).is_true()
-	assert_bool(game.defeat_screen.can_process()).is_true()
-	var wave: Label = game.defeat_screen.get_node("%Wave") as Label
+	assert_bool(game.end_screen.is_visible_in_tree()).is_true()
+	assert_bool(game.end_screen.can_process()).is_true()
+	var wave: Label = game.end_screen.get_node("%Wave") as Label
 	assert_str(wave.text).is_equal(tr("UI_DEFEAT_WAVE") % [7])
 
 
 func test_defeat_is_localized_in_both_languages() -> void:
-	var screen: DefeatScreen = auto_free(SCREEN.instantiate())
+	var screen: EndScreen = auto_free(SCREEN.instantiate())
 	add_child(screen)
 	var wave: Label = screen.get_node("%Wave") as Label
 	TranslationServer.set_locale("es")
@@ -56,7 +56,7 @@ func test_defeat_is_localized_in_both_languages() -> void:
 
 
 func test_restart_requires_defeat_and_ignores_duplicate_input() -> void:
-	var screen: DefeatScreen = auto_free(SCREEN.instantiate())
+	var screen: EndScreen = auto_free(SCREEN.instantiate())
 	add_child(screen)
 	var requests: Array[bool] = []
 	screen.restart_requested.connect(func() -> void: requests.append(true))

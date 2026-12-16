@@ -40,3 +40,7 @@ func show_candles(current: int, total: int) -> void:
 
 func show_candle_prompt(available: bool) -> void:
 	_candle_prompt.visible = available
+
+
+func show_exit() -> void:
+	_candle_label.text = tr("HUD_EXIT")
