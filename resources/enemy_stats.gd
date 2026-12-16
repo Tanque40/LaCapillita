@@ -16,6 +16,14 @@ class_name EnemyStats extends Resource
 ## peor en los pasos estrechos.
 @export_range(0.0, 5.0, 0.1) var separation_speed: float = 2.5
 
+@export_group("Horde")
+## Variación individual en m/s respecto a la velocidad base.
+@export_range(0.0, 1.0, 0.05) var speed_variation: float = 0.2
+## Distancia entre centros que activa la separación en terreno despejado.
+@export_range(1.0, 3.0, 0.1) var open_spacing: float = 1.5
+## Velocidad lateral máxima en m/s al salir de una fila.
+@export_range(0.0, 2.0, 0.1) var spread_speed: float = 1.5
+
 @export_group("Attack")
 ## Vida que quita cada golpe. El jugador tiene 100: con 25 aguanta cuatro.
 @export var attack_damage: int = 25

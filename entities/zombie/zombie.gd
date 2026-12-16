@@ -35,6 +35,11 @@ class_name Zombie extends CharacterBody3D
 ## la escuchan para saber cuántos quedan.
 signal died
 
+## El ángulo áureo reparte las preferencias sin repetir parejas izquierda/derecha.
+const GOLDEN_ANGLE: float = 2.39996323
+const WORLD_MASK: int = 1
+const FLAT_FLOOR_MIN_Y: float = 0.99
+
 @export var stats: EnemyStats
 ## A quién persigue. Sin objetivo, se queda quieto.
 @export var target: Node3D
@@ -57,7 +62,13 @@ signal died
 @onready var _attack_timer: Timer = $AttackTimer
 @onready var _mesh: MeshInstance3D = $MeshInstance3D
 @onready var _flash_timer: Timer = $FlashTimer
-@onready var _separation_radius: float = (($SeparationArea/CollisionShape3D as CollisionShape3D).shape as SphereShape3D).radius
+@onready var _sensor: CollisionShape3D = $SeparationArea/CollisionShape3D
+
+var _speed: float
+var _side: float
+var _room: float = 0.0
+var _desired_room: float = 0.0
+var _tight_spacing: float
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Otros zombis dentro del área de separación. Se mantiene con las señales del
@@ -73,6 +84,18 @@ func _ready() -> void:
 	health.max_health = stats.max_health
 	health.reset()
 
+	# Al nacer basta el índice entre hermanos. Se guarda el resultado para
+	# que eliminar un vecino no cambie de lado a los demás.
+	_speed = maxf(0.0, stats.speed + randf_range(-stats.speed_variation, stats.speed_variation))
+	_side = cos(get_index() * GOLDEN_ANGLE)
+	_tight_spacing = (_sensor.shape as SphereShape3D).radius
+	# La forma original es compartida por todas las instancias.
+	var sensor_shape := SphereShape3D.new()
+	sensor_shape.radius = stats.open_spacing
+	_sensor.shape = sensor_shape
+
+	# El sondeo de espacio libre debe consultar el mundo durante la física.
+	_repath_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	_repath_timer.wait_time = stats.repath_seconds
 	_repath_timer.timeout.connect(_on_repath_timer_timeout)
 	_repath_timer.start()
@@ -98,11 +121,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 
+	# Suavizar la transición entre el paso estrecho y la zona abierta.
+	_room = move_toward(_room, _desired_room, delta / stats.repath_seconds)
 	var direction: Vector3 = _chase_direction()
 	# La separación se suma a la persecución y el total se recorta a la
 	# velocidad máxima: apartarse nunca hace al zombi más rápido.
-	var horizontal: Vector3 = direction * stats.speed + _separation_push()
-	horizontal = horizontal.limit_length(stats.speed)
+	var horizontal: Vector3 = direction * _speed + _separation_push(direction)
+	horizontal = horizontal.limit_length(_speed)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	move_and_slide()
@@ -126,15 +151,17 @@ func _chase_direction() -> Vector3:
 ## Empuje horizontal para alejarse de los vecinos: más fuerte cuanto más cerca,
 ## nulo en el borde del área. Solo cuenta a los que están a una altura parecida,
 ## para que un zombi en el coro no aparte a otro que pasa por debajo.
-func _separation_push() -> Vector3:
+func _separation_push(direction: Vector3) -> Vector3:
+	var spacing: float = lerpf(_tight_spacing, stats.open_spacing, _room)
 	var push: Vector3 = Vector3.ZERO
+	var crowding: float = 0.0
 	for other: Zombie in _neighbors:
 		var offset: Vector3 = global_position - other.global_position
 		if absf(offset.y) > 1.0:
 			continue
 		offset.y = 0.0
 		var distance: float = offset.length()
-		if distance >= _separation_radius:
+		if distance >= spacing:
 			continue
 		if distance < 0.001:
 			# Exactamente encima: no hay dirección de huida, así que cada uno
@@ -142,8 +169,32 @@ func _separation_push() -> Vector3:
 			var angle: float = float(get_instance_id() % 360) * TAU / 360.0
 			offset = Vector3(cos(angle), 0.0, sin(angle))
 			distance = 0.0
-		push += offset.normalized() * (1.0 - distance / _separation_radius)
-	return push.limit_length(1.0) * stats.separation_speed
+		var weight: float = 1.0 - distance / spacing
+		push += offset.normalized() * weight
+		crowding = maxf(crowding, weight)
+	# Solo se desvía si hay vecinos. Al abrirse la fila se apaga el empuje
+	# lateral, y al detenerse permanece la separación normal de contacto.
+	var lateral: Vector3 = direction.cross(Vector3.UP) * _side * stats.spread_speed
+	return push.limit_length(1.0) * stats.separation_speed + lateral * _room * sqrt(crowding)
+
+
+## Comprobar el lado elegido a la altura de la cintura. Si hay una pared
+## en ese lado o se está en una rampa, mantener la separación de T-006.
+func _side_clearance() -> float:
+	if stats.open_spacing <= _tight_spacing or _neighbors.is_empty():
+		return 0.0
+	if not is_on_floor() or get_floor_normal().y < FLAT_FLOOR_MIN_Y:
+		return 0.0
+	var forward: Vector3 = -global_basis.z
+	var origin: Vector3 = _sensor.global_position
+	var side: Vector3 = forward.cross(Vector3.UP) * signf(_side)
+	var end: Vector3 = origin + side * stats.open_spacing
+	var ray := PhysicsRayQueryParameters3D.create(origin, end, WORLD_MASK)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		return 1.0
+	var point: Vector3 = hit.position
+	return smoothstep(_tight_spacing, stats.open_spacing, origin.distance_to(point))
 
 
 func _on_separation_area_body_entered(body: Node3D) -> void:
@@ -159,6 +210,7 @@ func _on_separation_area_body_exited(body: Node3D) -> void:
 func _on_repath_timer_timeout() -> void:
 	if target != null:
 		_agent.target_position = target.global_position
+		_desired_room = _side_clearance()
 
 
 ## Golpea a la primera presa al alcance, si el enfriamiento lo permite. Lo

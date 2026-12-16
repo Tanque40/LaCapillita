@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**23 tareas · 9 hechas · 1 en validación · 13 pendientes.**
+**24 tareas · 10 hechas · 1 en validación · 13 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -24,6 +24,7 @@ la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 | Supervivencia | T-008 | Muerte del zombi | Hecha |
 | Supervivencia | T-009 | Oleadas progresivas | Hecha |
 | Supervivencia | T-010 | HUD bilingüe y mira | Hecha |
+| Supervivencia | T-024 | Dispersión y movimiento orgánico de la horda | Hecha |
 | Partida completa | T-011 | Morir y reiniciar | Pendiente |
 | Partida completa | T-012 | Tres veladoras interactivas | Pendiente |
 | Partida completa | T-013 | Puerta y victoria | Pendiente |
@@ -596,6 +597,51 @@ Probar en una sesión con caché de sombreadores nueva y repetir con la caché y
 - [ ] Completar una partida, perder y reiniciar en español e inglés.
 - [ ] Observar a una persona externa jugar sin ayuda y registrar dónde se confunde.
 - [ ] Corregir los fallos detectados, repetir los casos y ejecutar `./run_tests.sh`.
+
+---
+
+### T-024 — Dispersar la horda durante la persecución · ✅ HECHA
+**Depende de** la navegación de T-006. Se completó antes de T-011.
+
+Cada zombi conserva su preferencia lateral y su velocidad individual
+(2.8–3.2 m/s). Al recalcular la ruta comprueba el espacio disponible hacia
+su lado. Si hay vecinos y espacio libre, el radio de separación pasa
+gradualmente de 1 a 1.5 m. En las rampas y junto a las paredes vuelve a
+la distancia corta. Los ajustes viven en `resources/zombie.tres`.
+
+- [x] Asignar a cada zombi una preferencia lateral estable y una pequeña variación de velocidad.
+- [x] Aprovechar el ancho libre sin zigzags y aumentar la separación en espacios abiertos.
+- [x] Conservar el paso por puertas y rampas y la llegada al jugador.
+- [x] Añadir una prueba de regresión que mida la dispersión transversal.
+- [x] Comparar capturas cenitales de la misma escena antes y después.
+- [x] Medir el rendimiento con diez zombis y ejecutar la suite completa.
+
+**Verificación en Godot 4.7.2** — 93/93 pruebas superadas en la ejecución
+final. En una ejecución simultánea con otras simulaciones fallaron siete
+consultas de rutas en `test_chapel.gd`. Pasaron tanto al repetir esa suite
+por separado como al repetir todas las pruebas sin otras simulaciones.
+
+La prueba `test_a_line_spreads_across_the_loft_while_advancing` empieza
+con diez zombis en fila a la misma velocidad. Al cabo de un segundo todos
+deben haber avanzado más de un metro y al menos dos deben haberse apartado
+más de 30 cm hacia cada lado. La fila original permanecía en el eje central.
+
+Las capturas usan las velocidades del juego y una cámara cenital de prueba.
+El punto amarillo marca al jugador en el coro. Para cada comparación se
+mantuvieron la cámara, la posición de partida y el instante de simulación.
+El ancho mide la diferencia entre las coordenadas Z extremas de los centros.
+
+| Situación | Antes | Después |
+|---|---|---|
+| Fila inicial en el coro, 1 s | [0 m](validation/t024/before_line_120.png) | [1.33 m](validation/t024/after_line_120.png) |
+| Desde los puntos de `dev_chapel.tscn`, 12 s | [1.33 m](validation/t024/before_loft_1440.png) | [1.84 m](validation/t024/after_loft_1440.png) |
+
+En 20 recorridos con semillas distintas, los diez zombis llegaron a menos
+de 3 m del jugador en el coro en 13–14 segundos.
+
+En el M5 Pro con Metal y Forward+ a 1440 × 660, la mediana de FPS de los
+segundos 2 a 20 fue de 76 antes y 75 después. La primera lectura fue de
+45 y 38 FPS, respectivamente. La prueba de T-006 en Windows sigue abierta.
 
 ---
 

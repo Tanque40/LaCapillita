@@ -61,6 +61,7 @@ func test_repath_runs_on_a_timer_from_the_stats_resource() -> void:
 	var zombie: Zombie = _spawn_alone()
 	var timer: Timer = zombie.get_node("RepathTimer")
 	assert_float(timer.wait_time).is_equal_approx(STATS.repath_seconds, 0.0001)
+	assert_int(timer.process_callback).is_equal(Timer.TIMER_PROCESS_PHYSICS)
 	assert_bool(timer.one_shot).is_false()
 	assert_bool(timer.is_stopped()).is_false()
 
@@ -155,6 +156,42 @@ func test_a_horde_does_not_merge_into_one() -> void:
 	assert_float(closest).override_failure_message(
 		"Dos zombis quedaron a %.2f m: se están fundiendo" % closest
 	).is_greater(MIN_HORDE_GAP)
+
+
+## Una fila exacta hace que los empujes longitudinales se cancelen. Medimos
+## el ancho mientras avanzan por el coro, antes de que rodeen al jugador.
+func test_a_line_spreads_across_the_loft_while_advancing() -> void:
+	var chapel: Node3D = auto_free(CHAPEL_SCENE.instantiate())
+	add_child(chapel)
+	var goal := Marker3D.new()
+	chapel.add_child(goal)
+	goal.position = Vector3(4.8, 3.5, 11.5)
+	# Con velocidades iguales tiene que abrirse por la dirección elegida.
+	var uniform_stats: EnemyStats = STATS.duplicate()
+	uniform_stats.speed_variation = 0.0
+	var horde: Array[Zombie] = []
+	for i: int in 10:
+		var zombie: Zombie = ZOMBIE_SCENE.instantiate()
+		zombie.target = goal
+		zombie.stats = uniform_stats
+		zombie.position = Vector3(1.95 - 0.82 * i, 3.55, goal.position.z)
+		chapel.add_child(zombie)
+		horde.append(zombie)
+
+	for tick: int in Engine.physics_ticks_per_second:
+		await get_tree().physics_frame
+
+	var left: int = 0
+	var right: int = 0
+	for i: int in horde.size():
+		var position: Vector3 = horde[i].position
+		if position.z < goal.position.z - 0.3:
+			left += 1
+		if position.z > goal.position.z + 0.3:
+			right += 1
+		assert_float(position.x - (1.95 - 0.82 * i)).is_greater(1.0)
+	assert_int(left).is_greater_equal(2)
+	assert_int(right).is_greater_equal(2)
 
 
 ## El riesgo grande de T-006: subir las rampas del campanario hasta el coro.
