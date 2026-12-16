@@ -513,8 +513,10 @@ La apertura de la puerta se valida en T-013.
 cuando empieza la partida.
 
 - [x] Al encender la tercera veladora, suenan campanas y se abren las dos
-      hojas de madera durante dos segundos. Al terminar se libera el paso y
-      el HUD indica por dónde salir.
+      hojas de madera durante dos segundos. Abajo aparece «ahora puedes escapar...»
+      o «now you can escape...». Al terminar la apertura se libera el paso y
+      el HUD indica arriba por dónde salir. El aviso inferior permanece hasta
+      que termina la partida.
 - [x] El jugador puede seguir recibiendo daño hasta cruzar la puerta. Al
       cruzarla se detienen las oleadas y aparece la pantalla de victoria.
 - [x] R y el botón **Volver a jugar** inician una partida nueva.
@@ -529,7 +531,8 @@ El jugador avanzó hasta cruzar el umbral y se simuló un clic en el botón.
 
 [Video con sonido](validation/t013/salida.mp4) ·
 [Apertura](validation/t013/puerta.gif) ·
-[Puerta abierta](validation/t013/open.png) ·
+[Aviso en español](validation/t013/escape_es.png) ·
+[Aviso en inglés](validation/t013/escape_en.png) ·
 [Victoria](validation/t013/victory.png) ·
 [Reinicio](validation/t013/restart.png)
 

@@ -38,6 +38,24 @@ func test_every_hud_key_exists_in_both_languages() -> void:
 		assert_str(spanish).is_not_equal(english)
 
 
+func test_escape_message_appears_with_the_last_candle_in_both_languages() -> void:
+	var hud := _spawn_hud()
+	var message := hud.get_node("EscapeMessage") as Label
+	assert_bool(message.visible).is_false()
+	hud.show_candles(2, 3)
+	assert_bool(message.visible).is_false()
+	hud.show_candles(3, 3)
+	assert_bool(message.visible).is_true()
+	TranslationServer.set_locale("es")
+	assert_str(message.tr(message.text)).is_equal("ahora puedes escapar...")
+	TranslationServer.set_locale("en")
+	assert_str(message.tr(message.text)).is_equal("now you can escape...")
+	hud.show_exit()
+	assert_bool(message.visible).is_true()
+	hud.show_candles(0, 3)
+	assert_bool(message.visible).is_false()
+
+
 func test_it_shows_the_numbers_in_english() -> void:
 	TranslationServer.set_locale("en")
 	var hud: HUD = _spawn_hud()

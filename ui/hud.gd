@@ -14,6 +14,7 @@ class_name HUD extends Control
 @onready var _wave_label: Label = $WaveLabel
 @onready var _candle_label: Label = $CandleLabel
 @onready var _candle_prompt: Label = $CandlePrompt
+@onready var _escape_message: Label = $EscapeMessage
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func show_wave(wave_number: int) -> void:
 
 func show_candles(current: int, total: int) -> void:
 	_candle_label.text = tr("HUD_CANDLES") % [current, total]
+	_escape_message.visible = total > 0 and current == total
 
 
 func show_candle_prompt(available: bool) -> void:
