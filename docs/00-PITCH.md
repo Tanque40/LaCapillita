@@ -6,32 +6,30 @@ código, el estilo y el game feel se reutilizan casi enteros.
 
 ---
 
-# Juego #1 — "Chapel" (nombre de trabajo)
+# Juego #1 — La Capillita
 
-**No tiene pitch porque no es un producto.** Es un ejercicio con fecha de
-entrega. Su único objetivo es que recorras el pipeline completo una vez,
-publicación incluida, y que la tecnología del juego #2 quede sin riesgo.
+El objetivo es completar y publicar un primer juego gratuito en itch.io y
+aprender qué podemos reutilizar en el segundo proyecto.
 
-**Qué es:** una sola habitación — el interior de una capilla — donde aguantas
-oleadas de zombis con una escopeta hasta que enciendes tres veladoras y se abre
-la puerta. Cinco minutos de duración. **Publicar el 13 de diciembre de 2026**
-(50 h estimadas a 5 h por semana; el desglose está en `03-SCOPE.md`).
+El jugador resiste oleadas de zombis dentro de una capilla, enciende tres
+veladoras y escapa por la puerta. Buscamos partidas de unos cinco minutos,
+con una estética de terror mexicano de pocos polígonos. El alcance de la
+versión 1.0 está en [03-SCOPE.md](03-SCOPE.md).
 
 **Qué se prueba con él, que es lo que de verdad importa:**
 
 | Sistema | Por qué está aquí |
 |---|---|
 | `CharacterBody3D` + mouselook | Si el movimiento en primera persona se siente mal, no hay juego |
-| Disparo por raycast + recarga | El núcleo del género |
+| Disparo por raycast y munición por oleada | El núcleo del género |
 | Enemigo con `NavigationAgent3D` | Lo que más gente subestima y lo que más rompe |
 | Oleadas que escalan | El loop de Zombies en miniatura |
 | Tres interactuables → condición de victoria | Ensayo a escala del mecanismo central del juego #2 |
 | Localización inglés/español | Gratis ahora, carísima después (ADR-006) |
 | Exportar y publicar en itch.io | La parte que nadie practica y todos sufren |
 
-**Se considera un éxito si está publicado**, no si es bueno. Que sea feo está
-permitido y hasta es preferible: si te pones a pulirlo, dejó de cumplir su
-función.
+El juego estará terminado cuando una persona pueda descargarlo, entender el
+objetivo y completar la partida sin ayuda, en español o en inglés.
 
 El puzzle de **orden** en las veladoras es del juego #2. Aquí se encienden en
 cualquier orden: lo que se ensaya es el mecanismo (interactuable → estado →

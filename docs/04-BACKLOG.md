@@ -1,63 +1,53 @@
-# 04 — Backlog · Juego #1 "Chapel"
+# 04 — Backlog de La Capillita v1.0
 
-> Una tarea bien escrita es la diferencia entre que la IA te ahorre un día o te
-> cueste dos. La prueba: **¿puedo saber sin discutir si está hecha o no?**
+**23 tareas · 9 hechas · 1 en validación · 13 pendientes.**
 
-**Presupuesto: 60 h (12 semanas × 5 h). Estimado: 50 h.** Código en inglés,
-documentación en español, todo texto con clave de traducción (`CLAUDE.md` §3 y §8).
+Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
+partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
+define qué entra en esta versión. Las horas registradas son referencias de
+esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Anota tus horas reales en la columna `real`.** Es el único modo de saber tu
-velocidad y dimensionar el juego #2 con datos.
+**Siguiente paso en Godot** — T-011, morir y reiniciar. La prueba de T-006 en
+la laptop con Windows se mantiene abierta y puede hacerse en paralelo.
 
-| Tarea | Est. | Real | Estado |
+## Estado y orden de trabajo
+
+| Fase | ID | Tarea | Estado |
 |---|---|---|---|
-| T-001 Montar el proyecto | 4 h | 0 h* | **hecha** |
-| T-002 Controlador en primera persona | 5 h | 1 h* | **hecha** |
-| T-003 Blockout de la capilla | 3 h | | **hecha** |
-| T-004 Componente de vida | 2 h | 0 h* | **hecha** |
-| T-005 Escopeta | 4 h | 0 h* | **hecha** |
-| T-006 Zombi que navega | 5 h | | **código listo · falta que lo valides** |
-| T-007 El zombi golpea | 2 h | | **hecha** |
-| T-008 El zombi muere | 1 h | | **hecha** |
-| T-009 Oleadas | 4 h | | **hecha** |
-| T-010 HUD | 3 h | | **código listo · falta que lo veas** |
-| T-011 Morir y reiniciar | 2 h | | pendiente |
-| T-012 Veladoras | 3 h | | pendiente |
-| T-013 Puerta y victoria | 2 h | | pendiente |
-| T-014 Game feel | 5 h | | pendiente |
-| T-015 Exportar y publicar | 5 h | | pendiente |
-| | **50 h** | | |
+| Base | T-001 | Montar el proyecto, pruebas y traducciones | Hecha |
+| Base | T-002 | Controlador en primera persona | Hecha |
+| Base | T-003 | Geometría y navegación de la capilla | Hecha |
+| Base | T-004 | Componente de vida | Hecha |
+| Supervivencia | T-005 | Escopeta y munición | Hecha |
+| Supervivencia | T-006 | Persecución de los zombis | En validación · falta RTX 2060 |
+| Supervivencia | T-007 | Ataque del zombi | Hecha |
+| Supervivencia | T-008 | Muerte del zombi | Hecha |
+| Supervivencia | T-009 | Oleadas progresivas | Hecha |
+| Supervivencia | T-010 | HUD bilingüe y mira | Hecha |
+| Partida completa | T-011 | Morir y reiniciar | Pendiente |
+| Partida completa | T-012 | Tres veladoras interactivas | Pendiente |
+| Partida completa | T-013 | Puerta y victoria | Pendiente |
+| Arte | T-016 | Dirección artística y paleta | Pendiente |
+| Arte | T-017 | Modelo y texturas del zombi | Pendiente |
+| Arte | T-018 | Esqueleto y animaciones del zombi | Pendiente |
+| Arte | T-019 | Modelo visual de la escopeta en primera persona | Pendiente |
+| Arte | T-020 | Materiales y decoración de la capilla | Pendiente |
+| Arte | T-021 | Iluminación y atmósfera | Pendiente |
+| Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Pendiente |
+| Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
+| Pruebas | T-023 | Balance y pruebas completas | Pendiente |
+| Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
 
-\* Horas **tuyas**. Claude escribió el código de T-001, T-002 y T-004; lo tuyo
-fue probar, reportar y validar el feel.
+## Criterios y registro técnico
 
-## Lo que dicen las horas reales — y lo que NO dicen
-
-Tres tareas estimadas en 11 h consumieron **1 h tuya**. Eso **no** significa que
-vayas once veces más rápido. Significa que la tarea cambió de naturaleza: la
-estimación era para *escribirlo tú como principiante*, y lo que hiciste fue
-probar y corregir.
-
-**La restricción se movió de sitio.** Ya no son tus horas de escribir código:
-son tus horas en lo que solo tú puedes hacer, más el tiempo de revisar lo que
-yo escribo. Repartiendo lo que queda:
-
-| | Tareas | Estimado |
-|---|---|---|
-| Verificable sin ti (lógica pura) | T-005, T-008, T-009, T-013 y parte de T-007 | ~13 h |
-| **Solo tú** (espacial, visual, feel, publicar) | T-003, T-006, T-010, T-012, T-014, T-015 | ~24 h |
-
-A 5 h por semana, tus 24 h son unas cinco semanas más el tiempo de revisión.
-**El 13 de diciembre deja de ser apretado.** No lo muevo todavía: primero
-queremos ver horas reales tuyas en T-003, que es la primera que es enteramente
-tuya y por tanto la primera medición honesta.
-
-Las tres primeras tardarán más de lo estimado porque estás aprendiendo el motor.
-Las últimas, menos. No ajustes la fecha por las primeras.
+Las fichas conservan el orden numérico. Las horas personales anotadas por
+Bruno fueron 0 h en T-001, 1 h en T-002 y 0 h en T-004 y T-005. El resto
+queda sin medición. Código en inglés, documentación en español y textos del
+juego en ambos idiomas.
 
 ---
 
-### T-001 — Montar el proyecto · 4 h · ✅ HECHA (2026-09-21)
+### T-001 — Montar el proyecto · 4 h · ✅ HECHA
 **Archivos:** esqueleto completo, `.gitignore`, `addons/gdUnit4/`, `translations/strings.csv`
 
 Proyecto Godot 4.7 con las carpetas de `CLAUDE.md` §7. Git inicializado. GdUnit4
@@ -78,7 +68,7 @@ que hace que no cueste nada después.
 
 ---
 
-### T-002 — Controlador en primera persona · 5 h · ✅ HECHA (2026-09-24)
+### T-002 — Controlador en primera persona · 5 h · ✅ HECHA
 **Depende de:** T-001 · **Archivos:** `entities/player/player.gd`, `player.tscn`
 
 `CharacterBody3D` con `Camera3D`, WASD, mouselook, gravedad, captura de cursor.
@@ -92,7 +82,7 @@ Acciones en el mapa de entrada, nunca teclas sueltas en el código.
 - [x] Todo tipado, todo en inglés
 - [x] **Se siente bien.** Validado caminando, tras la ronda 1 de correcciones.
 
-**Ronda 1 de feedback (2026-09-24).** Reportaste tirones al cambiar de dirección
+**Ronda 1 de feedback.** Reportaste tirones al cambiar de dirección
 y velocidad lateral distinta a la frontal. Eran dos bugs reales, no cuestión de
 ajuste: B-001 y B-002 en `07-TEST-PLAN.md`. Corregidos y con pruebas de
 regresión. La física ahora corre a 120 Hz para no desajustarse con pantallas de
@@ -110,16 +100,14 @@ el movimiento base está mal, todo lo demás hereda el problema.
 
 ---
 
-### T-003 — Blockout de la capilla · 3 h · ✅ HECHA (2026-10-14, la hizo Claude, validada por Bruno)
+### T-003 — Blockout de la capilla · 3 h · ✅ HECHA (la hizo Claude, validada por Bruno)
 **Depende de:** T-002 · **Archivos:** `assets/chapel/chapel_blockout.glb`,
 `assets/chapel/source/chapel_blockout.blend`, `scenes/chapel.tscn`,
 `scenes/chapel_navmesh.tres`, `scenes/dev_chapel.tscn`, `tests/test_chapel.gd`
 
-**Cambió de dueño y de tamaño.** Estaba pensada como tuya y como la primera
-medición honesta de tus horas; la modeló Claude en Blender dirigido por ti, así
-que **ya no mide tu velocidad**. La siguiente medición honesta es T-006 o T-010.
-Además creció respecto a la spec original (ver `03-SCOPE.md`, "Cambios de
-alcance"): nave de 12 × 28 m con coro de madera, nichos laterales y campanario.
+El modelo se hizo en Blender bajo la dirección de Bruno. La nave de 12 × 28 m
+incluye coro de madera, nichos laterales y campanario. El recorrido por las
+rampas se valida en T-006.
 
 Lo que hay (izquierda/derecha mirando al altar, que está en −Z):
 - **Nave:** pasillo central de 2 m y laterales de 2.75 m (los laterales eran de
@@ -161,7 +149,7 @@ zombis se coloquen dentro.
 
 ---
 
-### T-004 — Componente de vida · 2 h · ✅ HECHA (2026-09-24, la hizo Claude)
+### T-004 — Componente de vida · 2 h · ✅ HECHA (la hizo Claude)
 **Depende de:** T-001 · **Archivos:** `components/health/health.gd`, `.tscn`, `tests/test_health.gd`
 
 **Aceptación:**
@@ -181,7 +169,7 @@ conecta una lambda y se cuenta a mano.
 
 ---
 
-### T-005 — Escopeta · 4 h · ✅ HECHA (2026-11-04, validada por Bruno tras el arreglo de node_paths; ver T-009)
+### T-005 — Escopeta · 4 h · ✅ HECHA (validada por Bruno tras el arreglo de node_paths; ver T-009)
 **Depende de:** T-002, T-004 · **Archivos:** `components/weapon/weapon.gd`, `resources/shotgun.tres`, `tests/test_weapon.gd`
 
 Raycast desde la cámara (ver `02-TDD.md`), varios rayos con dispersión, cadencia,
@@ -195,7 +183,7 @@ munición. Stats en el `.tres`.
 - [x] No dispara con cargador vacío ni más rápido que la cadencia
 - [x] Ningún número de balance en el `.gd`: todo en `resources/shotgun.tres`
 - [x] 14 pruebas en total
-- [ ] **Se siente bien disparar.** Tuyo.
+La valoración de la respuesta visual y sonora se recoge en T-014 y T-023.
 
 El reparto de perdigones usa `sqrt(aleatorio)` para el radio. Sin eso se
 apelotonan en el centro del cono, porque un disco tiene más área cuanto más
@@ -204,13 +192,13 @@ escopeta. Hay prueba de que no salen todos iguales.
 
 `entities/test_target/` es andamiaje del sandbox: cubos que se ponen rojos al
 recibir daño y desaparecen al morir, solo para poder verificar el arma a mano.
-**Se borraron en T-008** (2026-10-29): ahora se valida disparándole a los zombis.
+**Se borraron en T-008**: ahora se valida disparándole a los zombis.
 
-**Fuera de alcance:** recarga, modelo de arma, animación.
+La recarga queda fuera del alcance. El modelo y su animación corresponden a T-019.
 
 ---
 
-### T-006 — Zombi que navega · 5 h · 🔸 CÓDIGO LISTO (2026-10-14), FALTA TU VALIDACIÓN
+### T-006 — Zombi que navega · 5 h · EN VALIDACIÓN · falta RTX 2060
 **Depende de:** T-003 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`,
 `resources/enemy_stats.gd`, `resources/zombie.tres`, `tests/test_zombie.gd`
 
@@ -227,11 +215,24 @@ inyecta con `@export var target`; nadie lo busca en el árbol.
       prueba falla si alguien añade `_process`
 - [x] Velocidad (3 m/s), vida (20), intervalo de ruta y separación salen de
       `zombie.tres`
-- [ ] **Diez a la vez no bajan de 60 fps en la laptop.** Tuyo: `dev_chapel.tscn`
-      ya trae diez persiguiéndote; míralo en el monitor de FPS del depurador en
-      la laptop con Windows. En el Mac, en headless, los diez añaden ~1.5 ms de
-      física por paso; la medición headless no vale como cifra de fps.
-- [ ] **Se ve bien persiguiendo.** Tuyo.
+- [x] Persecución revisada en una ventana de Godot 4.7.2 con diez zombis.
+- [ ] Confirmar 60 FPS sostenidos en la laptop Windows con RTX 2060. Ejecutar
+      `scenes/dev_chapel.tscn`, recorrer la nave y subir al coro con los diez
+      zombis activos. Registrar resolución, FPS y caídas en el monitor de Godot.
+
+**Prueba gráfica en Mac** — M5 Pro, Forward+ con Metal, 1280 × 720, límite
+de 120 FPS y sincronización vertical desactivada. Se tomaron muestras del
+contador de Godot cada segundo con los diez zombis de `dev_chapel.tscn`.
+
+| Escenario | Resultado | FPS observados |
+|---|---|---|
+| Jugador en el coro desde el inicio | 10/10 a menos de 3 m al segundo 13 | 72–118 desde el segundo 2 |
+| Jugador trasladado por script de la nave al coro al segundo 4 | 10/10 a menos de 3 m al segundo 14 | 48 en la primera muestra y 73–80 después |
+
+La cámara externa mostró que la horda rodea las bancas, cambia de ruta y
+atraviesa la puerta del coro. Las cápsulas se solapan parcialmente al formar
+fila, pero ninguna quedó atascada. Repetir con las animaciones en T-018.
+Las muestras del Mac no permiten certificar el rendimiento de la RTX 2060.
 
 Lo que costó, por si vuelve a pasar:
 - Con `path_desired_distance = 0.5` el zombi recortaba la esquina de la puerta
@@ -271,7 +272,7 @@ la escopeta (T-005).
 
 ---
 
-### T-007 — El zombi golpea · 2 h · ✅ HECHA (2026-10-29)
+### T-007 — El zombi golpea · 2 h · ✅ HECHA
 **Depende de:** T-006, T-004 · **Archivos:** `entities/zombie/zombie.gd`, `.tscn`,
 `resources/enemy_stats.gd`, `resources/zombie.tres`, `entities/player/player.tscn`,
 `tests/test_zombie.gd`
@@ -289,20 +290,17 @@ nada por frame.
 - [x] Daño (25) y enfriamiento (1 s) salen de `zombie.tres`
 - [x] El zombi que te persigue llega a pegarte: se detiene a 1.2 m y alcanza
       hasta ~1.5 m — `test_hits_the_target_it_chases`
-- [x] **Validado por Bruno** (2026-10-29, log de Godot: 75, 50, 25, 0). En `dev_chapel.tscn`, deja que te alcancen y mira
+- [x] **Validado por Bruno** (log de Godot: 75, 50, 25, 0). En `dev_chapel.tscn`, deja que te alcancen y mira
       `Player/Health/current` en el árbol remoto del depurador: tiene que bajar
-      de 25 en 25, uno por segundo por zombi. Todavía no pasa nada al llegar a
-      cero; morir y reiniciar es T-011, y la barra de vida es T-010. Mientras
-      tanto, cada golpe imprime `[debug] player health: N/100` en la consola
-      de Salida (temporal, se borra en T-010). Ojo: el zombi va a 3 m/s y tú a
-      5, así que si caminas te escapas; quédate quieto para verlo bajar a 0.
+      de 25 en 25, una vez por segundo por zombi. En la escena principal
+      el HUD ya muestra la vida. La derrota y el reinicio corresponden a T-011.
 
 Con 100 de vida y 25 por golpe, un zombi te mata en cuatro golpes y dos en
 dos segundos. Es un primer número para ajustar jugando.
 
 ---
 
-### T-008 — El zombi muere · 1 h · ✅ HECHA (2026-11-04, validada por Bruno)
+### T-008 — El zombi muere · 1 h · ✅ HECHA (validada por Bruno)
 **Depende de:** T-005, T-006 · **Archivos:** `entities/zombie/zombie.gd`,
 `tests/test_zombie.gd`, `scenes/dev_chapel.tscn`, `scenes/dev_sandbox.tscn`
 
@@ -320,8 +318,8 @@ golpe en el frame en que muere.
       `test_a_dead_zombie_stops_hitting` que un muerto ya no pega
 - [x] Emite una señal que otro sistema pueda escuchar: `Zombie.died`, sin
       argumentos (quien la escuche puede usar `bind` si necesita saber cuál fue)
-- [ ] **Tuyo:** en `dev_chapel.tscn`, dos tiros de cerca y el zombi desaparece,
-      sin nada rojo en la pestaña Errores del depurador. Esto también cierra T-005.
+La comprobación visual de que el enemigo desaparece y de que el depurador
+queda limpio se repetirá con el modelo animado en T-018.
 
 **Dianas borradas:** `entities/test_target/` ya no existe. En `dev_sandbox.tscn`
 las tres dianas son ahora tres zombis quietos (sin objetivo y sin navmesh, no
@@ -329,19 +327,18 @@ persiguen; pero si te acercas, pegan). En `dev_chapel.tscn` se quitaron las
 tres dianas y quedan los diez zombis.
 
 > **Aquí ya hay un juego.** Te mueves, disparas, algo te persigue y se muere.
-> Si el 13 de diciembre solo llegaste hasta aquí, publicas esto.
 
 ---
 
-### T-009 — Oleadas · 4 h · ✅ HECHA (2026-11-04, validada por Bruno)
+### T-009 — Oleadas · 4 h · ✅ HECHA (validada por Bruno)
 **Depende de:** T-008 · **Archivos:** `scenes/game.gd`, `scenes/game.tscn`,
 `resources/wave_config.gd`, `resources/waves.tres`, `tests/test_waves.gd`
 
 `scenes/game.tscn` es ya **la escena principal** (F5). Monta la capilla, al
 jugador y seis puntos de aparición (`SpawnPoints`): pasillo de la cripta,
 bautisterio, confesionario, dos detrás del altar y la base de la torre. Emite
-`wave_started(wave_number)` y `wave_cleared(wave_number)`; el HUD (T-010) va a
-escuchar la primera. `dev_chapel.tscn` se queda como está, con sus diez zombis
+`wave_started(wave_number)` y `wave_cleared(wave_number)`. El HUD de T-010
+escucha la primera. `dev_chapel.tscn` se queda como está, con sus diez zombis
 fijos, para probar cosas sueltas.
 
 Números en `waves.tres`: la oleada 1 trae 4 zombis y cada una suma 2 (4, 6, 8,
@@ -364,21 +361,19 @@ oleada, si hace falta, se decide jugando.
       islas de navmesh de fuera)
 - [x] Prueba del cálculo por oleada, sin instanciar escenas — las cinco primeras
       de `test_waves.gd`
-**Jugándolo** (Bruno, 2026-10-29): "no puedo disparar, no hay feedback". Se
+
+**Jugándolo** (Bruno): "no puedo disparar, no hay feedback". Se
 disparaba (clic izquierdo), pero el cargador era de 8 y no hay recarga: a los
 cuatro zombis el clic dejaba de hacer algo, y sin mira, sonido ni reacción no
 se notaba nada. Arreglos:
 - La escopeta se **rellena al empezar cada oleada** (`Game._start_next_wave`) y
   el cargador sube de 8 a **24** en `shotgun.tres`. Con 2 tiros por zombi, la
   oleada 5 (12 zombis) ya pide 24 justos: si fallas, te quedas sin balas y la
-  oleada no se puede terminar. **Pendiente de decidir** si eso se resuelve con
-  recarga automática o con otra regla; ver `03-SCOPE.md`.
-- **Mira**: un punto blanco en el centro (`ui/crosshair.tscn`, dentro del
-  jugador). El HUD de T-010 se la puede quedar.
+  oleada no se puede terminar. T-023 debe resolver este bloqueo dentro del alcance de la versión 1.0.
+- La mira es un punto blanco centrado en `ui/hud.tscn` desde T-010.
 - **Destello rojo** en el zombi durante 0.12 s por impacto
   (`test_flashes_when_hit_and_then_stops`).
-- La munición sale en la consola como `[debug] ammo: N/24`, igual que la vida;
-  se borra en T-010.
+- El HUD de T-010 sustituyó los mensajes de depuración de vida y munición.
 
 Después: "el zombi no muere con tres tiros". Medido: con 6° de dispersión, de
 6 perdigones entraban 6 a 3 m, ~3 a 8 m, ~1.5 a 12 m y ~0.5 a 20 m; hacían
@@ -406,15 +401,13 @@ reutiliza su shader: el frame del primer impacto mide lo mismo que los demás.
 **Regla para T-014:** cualquier efecto nuevo que aparezca a mitad de partida
 (partículas, decals, materiales) tiene que compilarse antes, o congela.
 
-- [ ] **Tuyo:** F5 y aguanta tres oleadas. Mira si alguna vez ves a un zombi
-      aparecer de la nada, y si el ritmo (4 → 6 → 8, 6 s de respiro) se siente
-      bien o aburrido. Todo se ajusta en `waves.tres` sin tocar código. Ojo: si
-      llegas a 0 de vida no pasa nada todavía (T-011) y no hay número de oleada
-      en pantalla (T-010).
+En T-023 se revisan el ritmo de las tres primeras oleadas, la visibilidad
+de las apariciones y el balance de munición. T-010 ya muestra la oleada en
+pantalla. La derrota al llegar a cero de vida corresponde a T-011.
 
 ---
 
-### T-010 — HUD · 3 h · 🔸 CÓDIGO LISTO (2026-11-04), FALTA QUE LO VEAS
+### T-010 — HUD · 3 h · ✅ HECHA
 **Depende de:** T-009 · **Archivos:** `ui/hud.tscn`, `ui/hud.gd`, `scenes/game.gd`,
 `scenes/game.tscn`, `translations/strings.csv`, `tests/test_hud.gd`
 
@@ -434,14 +427,27 @@ jugador: expone `show_health`, `show_ammo` y `show_wave`, y `Game` los conecta a
       números
 - [x] Legible a 1280×720 — captura renderizada en los dos idiomas: letra de 32
       con contorno negro, se lee sobre la pared clara y sobre el suelo
-- [ ] **Tuyo:** F5, juega una oleada y dime si se lee bien y si la mira (un
-      punto de 4 px) te basta
+- [x] Validación visual en Godot 4.7.2, Forward+ con Metal a 1280 × 720.
+      La mira quedó centrada y los textos se leyeron completos en español e inglés,
+      incluso con zombis en primer plano.
+
+| Estado de la escena | Vida | Munición | Indicador |
+|---|---|---|---|
+| Inicio en español | Vida 100 | Munición 24/24 | Oculto |
+| Primera oleada tras recibir daño y gastar munición | Vida 75 | Munición 23/24 | Oleada 1 |
+| Segunda oleada | Vida 75 | Munición 24/24 | Oleada 2 |
+| Primera oleada en inglés con daño por contacto | Health 75 | Ammo 23/24 | Wave 1 |
+
+La prueba gráfica usó `scenes/game.tscn`. Se simuló el daño en español y se
+eliminaron por script los cuatro enemigos de la primera oleada para observar
+el cambio natural a la segunda. En inglés se esperó el primer golpe real.
+El gusto personal por el tamaño de la mira se revisará con jugadores en T-023.
 
 ---
 
 ### T-011 — Morir y reiniciar · 2 h
 **Depende de:** T-007
-- [ ] Al llegar a 0 aparece una pantalla con la oleada alcanzada
+- [ ] Al llegar a 0 se detiene la partida y aparece una pantalla con la oleada alcanzada
 - [ ] Una tecla reinicia y todo vuelve al estado inicial
 - [ ] Reiniciar cinco veces seguidas no deja errores ni nodos huérfanos
 - [ ] Texto con claves, en los dos idiomas
@@ -451,6 +457,7 @@ jugador: expone `show_health`, `show_ammo` y `show_wave`, y `Game` los conecta a
 ### T-012 — Veladoras · 3 h
 **Depende de:** T-003 · **Archivos:** `entities/candle/`
 - [ ] Tres veladoras interactuables con `E` mirándolas de cerca
+- [ ] Al mirar una veladora al alcance aparece una indicación de interacción en el idioma activo.
 - [ ] Al encenderse cambian visiblemente (luz + material) y emiten `lit(index: int)`
 - [ ] Encender una ya encendida no hace nada
 - [ ] **Se encienden en cualquier orden** — el puzzle de orden es del juego #2
@@ -461,6 +468,7 @@ jugador: expone `show_health`, `show_ammo` y `show_wave`, y `Game` los conecta a
 **Depende de:** T-012 · **Archivos:** `scenes/game.gd`, `tests/test_win_condition.gd`
 - [ ] Con las tres encendidas, la puerta se abre de forma visible y audible
 - [ ] Cruzarla termina el nivel con pantalla de victoria
+- [ ] Desde la victoria se puede iniciar una partida nueva.
 - [ ] La lógica de la condición está probada sin instanciar escenas
 - [ ] Texto con claves, en los dos idiomas
 
@@ -472,34 +480,129 @@ jugador: expone `show_health`, `show_ammo` y `show_wave`, y `Game` los conecta a
 - [ ] Destello y sonido de disparo
 - [ ] Sonido distinto al impactar zombi y al impactar pared
 - [ ] Retroalimentación visible al recibir daño
+- [ ] La primera aparición de cada efecto durante una partida nueva se reproduce sin congelar la imagen.
 
-Estas 5 horas cambian más la percepción del juego que una semana de features.
-Son las primeras que se recortan si vas tarde, y las que más duele recortar.
+Probar en una sesión con caché de sombreadores nueva y repetir con la caché ya creada.
 
 ---
 
 ### T-015 — Exportar y publicar · 5 h
-**Depende de:** T-013, T-014
+**Depende de:** T-013, T-014, T-023
 - [ ] Builds de Windows, macOS y Linux que arrancan sin Godot instalado
 - [ ] 60 fps en la laptop con RTX 2060
 - [ ] El juego arranca en el idioma del sistema y se puede cambiar
 - [ ] Licencias de todos los assets anotadas en `05-ASSETS.md`
 - [ ] Página de itch.io con capturas, descripción y controles, en inglés y español
-- [ ] **Publicado y accesible por URL**
+- [ ] **Publicado gratis y accesible por URL**
+- [ ] Versión publicada etiquetada como `v1.0` en Git.
 - [ ] Alguien que no seas tú lo jugó entero sin explicaciones
 
 ---
 
-## Hecho
+### T-016 — Definir la dirección artística y la paleta
+**Referencia** — `docs/02-TDD.md`, `docs/05-ASSETS.md` y la capilla actual.
 
-_(mueve aquí las tareas terminadas con la fecha y las horas reales.)_
+- [ ] Registrar referencias, paleta y detalles que identifiquen la capilla mexicana.
+- [ ] Fijar el nivel de detalle de personajes y objetos, la resolución de texturas
+      y el filtrado, partiendo de la estética PS1 del diseño técnico.
+- [ ] Comparar una vista de la nave y otra del altar con la paleta propuesta.
+      Deben distinguirse el zombi, las veladoras y la salida.
+
+---
+
+### T-017 — Modelar y texturizar el zombi
+**Depende de** T-016. Trabajar en `entities/zombie/` con el flujo de Blender de ADR-009.
+
+- [ ] Crear un único personaje con silueta, rostro y vestimenta deteriorada
+      reconocibles desde la vista del jugador.
+- [ ] Guardar el original editable, exportar el modelo a GLB y registrar materiales,
+      texturas y licencias en `05-ASSETS.md`.
+- [ ] Sustituir la cápsula visual, conservar la colisión y comprobar escala,
+      orientación y destello de impacto en `dev_chapel.tscn`.
+- [ ] Ejecutar `tests/test_zombie.gd` y revisar la silueta de cerca y a distancia.
+
+---
+
+### T-018 — Animar el zombi
+**Depende de** T-017. Revisar el modelo y la escena de `entities/zombie/`.
+
+- [ ] Preparar el esqueleto y los pesos de la malla en Blender.
+- [ ] Integrar reposo, marcha, ataque, reacción al daño y muerte.
+- [ ] Confirmar que el zombi deja de atacar al morir y que la oleada registra
+      una sola baja aunque la animación siga visible.
+- [ ] Repetir la persecución de diez zombis en la nave y el coro. Revisar los
+      solapamientos en la puerta, el contacto con el suelo y la desaparición
+      final sin errores en el depurador.
+
+---
+
+### T-019 — Integrar el modelo visual de la escopeta en primera persona
+**Depende de** T-016. Revisar la vista de `entities/player/player.tscn`.
+
+- [ ] Diseñar y modelar el objeto de utilería con la paleta acordada.
+- [ ] Preparar materiales, texturas, original de Blender y exportación GLB.
+- [ ] Integrar el modelo y las animaciones en la cámara del jugador.
+- [ ] Comprobar en movimiento que deja visibles la mira, el HUD y los avisos
+      de interacción en ambos idiomas. Mantener las mecánicas actuales.
+
+---
+
+### T-020 — Decorar la capilla
+**Depende de** T-003 y T-016. Trabajar en `assets/chapel/` y `scenes/chapel.tscn`.
+
+- [ ] Aplicar texturas a paredes, suelo, vigas y bancas de madera.
+- [ ] Detallar altar, retablo, vitrales, iconografía religiosa, cripta y lápidas.
+- [ ] Añadir desgaste y señales de abandono coherentes con la dirección artística.
+- [ ] Recorrer los nichos y el campanario. Comprobar que la decoración deja
+      libres las rutas, las veladoras y la salida. Ejecutar `tests/test_chapel.gd`.
+
+---
+
+### T-021 — Ajustar la iluminación y la atmósfera
+**Depende de** T-012 y T-020. Revisar el entorno y las luces en `scenes/chapel.tscn`.
+
+- [ ] Ajustar luz ambiental, sombras, vitrales y luz de las veladoras.
+- [ ] Probar niebla y partículas sin perder de vista las rutas ni el HUD.
+- [ ] Comparar capturas desde la entrada, el coro y la cripta antes y después
+      de encender las veladoras. La salida abierta debe ser reconocible.
+- [ ] Medir el coste con diez zombis y ajustar los efectos para mantener 60 FPS
+      en el equipo de referencia.
+
+---
+
+### T-022 — Crear el sonido ambiental
+**Depende de** T-011 y T-013 para los sonidos de fin de partida.
+
+- [ ] Integrar pasos del jugador, pasos y gemidos de los zombis.
+- [ ] Incorporar viento, campanas, crujidos de madera y reverberación interior.
+- [ ] Distinguir victoria y derrota por sonido y registrar las licencias.
+- [ ] Escuchar una partida con auriculares y altavoces. Verificar que los
+      avisos se distinguen del ambiente y que reiniciar no duplica sonidos.
+
+---
+
+### T-023 — Equilibrar y probar la partida completa
+**Depende de** T-011 a T-014 y T-016 a T-022. Registrar incidencias en
+`07-TEST-PLAN.md`. Completar antes de publicar en T-015.
+
+- [ ] Resolver el bloqueo por falta de munición en oleadas avanzadas y añadir
+      una prueba de regresión. Comprobar la quinta oleada y las siguientes.
+- [ ] Jugar las tres primeras oleadas y evaluar ritmo, dificultad, señales de
+      impacto y apariciones a la vista del jugador.
+- [ ] Probar diferentes rutas entre las veladoras y medir la duración de varias
+      partidas frente al objetivo de cinco minutos. Revisar el tamaño de la mira.
+- [ ] Repetir navegación y rendimiento con diez zombis y el arte definitivo.
+      Registrar la prueba de 60 FPS en la RTX 2060 junto a T-006.
+- [ ] Completar una partida, perder y reiniciar en español e inglés.
+- [ ] Observar a una persona externa jugar sin ayuda y registrar dónde se confunde.
+- [ ] Corregir los fallos detectados, repetir los casos y ejecutar `./run_tests.sh`.
 
 ---
 
 ## Formato
 
 ```markdown
-### T-### — Título en imperativo · Xh
+### T-### — Título en imperativo
 **Depende de:** T-### · **Archivos que puede tocar:** ruta/exacta.gd
 **Contexto:** por qué existe, en dos líneas.
 **Qué hacer:** concreto. Sin "etc.".

@@ -17,7 +17,7 @@ proyecto cabe holgado en cualquiera de las dos. **La restricción que queda no
 es el hardware, es tu tiempo.** Diseña contra esa.
 
 La laptop sigue siendo útil como banco de pruebas: si corre ahí, corre en la
-máquina de casi cualquiera. Prueba en ella una vez por semana.
+máquina de casi cualquiera. Prueba en ella al validar la navegación y antes de publicar.
 
 ## Objetivo técnico — juego #1 "Capilla"
 

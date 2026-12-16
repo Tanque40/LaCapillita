@@ -224,8 +224,9 @@ Una tarea no está hecha si su texto solo existe en un idioma.
 - Prefiero simple y aburrido a preparado para escalar a algo que quizá nunca pase.
 - Cuando propongas opciones, di cuál elegirías tú y por qué.
 - No me des código que no puedas explicar línea por línea si te pregunto.
-- **Recuérdame el alcance y el reloj.** Si lo que pido no está en
-  `docs/03-SCOPE.md`, o no cabe en las horas que quedan, dilo antes de empezar.
+- **Trabajamos sin fechas de entrega.** Guíate por `docs/03-SCOPE.md` y los
+  criterios de aceptación de `docs/04-BACKLOG.md`. Si una petición amplía el
+  alcance, indícalo antes de empezar. La prioridad es terminar La Capillita.
 
 ## 12. Ventaja que hay que aprovechar
 
