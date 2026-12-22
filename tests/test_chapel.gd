@@ -95,3 +95,14 @@ func test_loft_is_reachable_through_the_tower() -> void:
 func test_belfry_is_reachable() -> void:
 	var chapel: Node3D = await _spawn()
 	_assert_reachable(chapel, Vector3(-7.4, 7.0, 13.2), "lo alto del campanario")
+
+
+## El hueco de una banca deja pasar un disparo. El tablón aún lo detiene.
+func test_pew_has_a_gap_below_the_backrest() -> void:
+	var chapel: Node3D = await _spawn()
+	var space: PhysicsDirectSpaceState3D = chapel.get_world_3d().direct_space_state
+	var gap := Vector3(-2.125, 0.60, 6.1)
+	var slat := Vector3(-2.125, 0.79, 6.1)
+	var ray := Vector3.FORWARD * 1.2
+	assert_bool(space.intersect_ray(PhysicsRayQueryParameters3D.create(gap, gap + ray)).is_empty()).is_true()
+	assert_bool(space.intersect_ray(PhysicsRayQueryParameters3D.create(slat, slat + ray)).is_empty()).is_false()

@@ -1,0 +1,19 @@
+shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+
+varying vec3 local;
+uniform float density = 56.0;
+
+void vertex() {
+	local = VERTEX;
+}
+
+void fragment() {
+	vec3 cell = floor(local * density);
+	float grit = fract(dot(fract(cell * 0.1031), fract(cell.yzx * 0.137)) * 71.17);
+	vec3 paint = COLOR.rgb * (0.80 + 0.28 * grit);
+	float gilt = step(0.84, COLOR.r) * step(0.32, COLOR.g) * (1.0 - step(0.45, COLOR.b));
+	ALBEDO = paint * 0.75;
+	ROUGHNESS = 1.0;
+	EMISSION = paint * (0.083 + 0.49 * gilt);
+}

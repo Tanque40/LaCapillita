@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://entities/exit_door/exit_door.gd" id="1_exit"]
 [ext_resource type="PackedScene" path="res://entities/exit_door/leaf.glb" id="2_leaf"]
 [ext_resource type="Shader" path="res://entities/exit_door/dawn.gdshader" id="3_dawn"]
 [ext_resource type="AudioStream" path="res://entities/exit_door/open.wav" id="4_bell"]
+[ext_resource type="Material" path="res://assets/chapel/pigment.tres" id="5_paint"]
 
 [sub_resource type="BoxShape3D" id="Barrier"]
 size = Vector3(3, 4, 0.26)
@@ -29,11 +30,17 @@ position = Vector3(-1.5, 0, 0)
 
 [node name="Leaf" parent="Left" instance=ExtResource("2_leaf")]
 
+[node name="DoorLeaf" parent="Left/Leaf"]
+material_override = ExtResource("5_paint")
+
 [node name="Right" type="Node3D" parent="."]
 position = Vector3(1.5, 0, 0)
 
 [node name="Leaf" parent="Right" instance=ExtResource("2_leaf")]
 scale = Vector3(-1, 1, 1)
+
+[node name="DoorLeaf" parent="Right/Leaf"]
+material_override = ExtResource("5_paint")
 
 [node name="Barrier" type="StaticBody3D" parent="."]
 
@@ -67,7 +74,7 @@ mesh = SubResource("View")
 [node name="Lamp" type="OmniLight3D" parent="."]
 position = Vector3(0, 2.5, -2.1)
 light_color = Color(1, 0.81, 0.55, 1)
-light_energy = 3.1
+light_energy = 2.0
 omni_range = 4.4
 
 [node name="Sunlight" type="OmniLight3D" parent="."]
@@ -78,3 +85,6 @@ omni_range = 6.0
 
 [node name="Chime" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_bell")
+
+[editable path="Right/Leaf"]
+[editable path="Left/Leaf"]

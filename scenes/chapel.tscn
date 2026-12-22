@@ -1,17 +1,58 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
 [ext_resource type="PackedScene" path="res://entities/exit_door/exit_door.tscn" id="3_exit"]
+[ext_resource type="Script" path="res://scenes/chapel.gd" id="4_script"]
+[ext_resource type="PackedScene" path="res://assets/chapel/furnishings.glb" id="5_furnishings"]
+[ext_resource type="Shader" path="res://assets/chapel/limewash.gdshader" id="6_lime"]
+[ext_resource type="Material" path="res://assets/chapel/pigment.tres" id="7_paint"]
+
+[sub_resource type="ShaderMaterial" id="Lime"]
+shader = ExtResource("6_lime")
+shader_parameter/finish = 0
+
+[sub_resource type="ShaderMaterial" id="Tile"]
+shader = ExtResource("6_lime")
+shader_parameter/finish = 1
+
+[sub_resource type="ShaderMaterial" id="Wood"]
+shader = ExtResource("6_lime")
+shader_parameter/finish = 2
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("6_lime")
+shader_parameter/finish = 3
+
+[sub_resource type="ShaderMaterial" id="Stone"]
+shader = ExtResource("6_lime")
+shader_parameter/finish = 4
 
 [sub_resource type="Environment" id="Environment_chapel"]
 background_mode = 1
 background_color = Color(0.05, 0.05, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.55, 0.5, 0.45, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.65, 0.395, 0.61, 1)
+ambient_light_energy = 0.48
 
 [node name="Chapel" type="Node3D"]
+script = ExtResource("4_script")
+lime = SubResource("Lime")
+tile = SubResource("Tile")
+wood = SubResource("Wood")
+glass = SubResource("Glass")
+stone = SubResource("Stone")
+paint = ExtResource("7_paint")
+
+[node name="Furnishings" parent="." instance=ExtResource("5_furnishings")]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-47, -118, 0)
+light_color = Color(1, 0.76, 0.47, 1)
+light_energy = 2.65
+shadow_enabled = true
+shadow_blur = 0.35
+directional_shadow_max_distance = 38.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_chapel")
@@ -35,14 +76,14 @@ position = Vector3(0, 0, 14.25)
 [node name="NaveLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 light_color = Color(1, 0.85, 0.65, 1)
-light_energy = 2.0
+light_energy = 0.32
 omni_range = 16.0
 shadow_enabled = true
 
 [node name="AltarLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10)
 light_color = Color(1, 0.7, 0.4, 1)
-light_energy = 1.5
+light_energy = 0.63
 omni_range = 9.0
 
 [node name="LoftLight" type="OmniLight3D" parent="Lights"]

@@ -5,17 +5,53 @@
 
 ## Presupuesto artístico
 
-Sé brutal aquí. El arte es lo que mata los proyectos en solitario.
+### Cal y tinta
 
-- Estilo elegido:
-- Por qué ese estilo es **barato** para ti:
-- Qué compro hecho:
-- Qué hago yo:
-- Qué genero:
+La referencia elegida es [Cal y tinta](validation/t016/concept.png). Partimos
+de la arquitectura rural de *La hora de la cal* y del contraste de grabado de
+*Estampa de ánimas*. La lámina se generó con la herramienta de imágenes de
+OpenAI a partir de las propuestas del proyecto. Sirve de guía visual. Los
+modelos del juego se construyeron en Blender y los materiales en Godot.
 
-Estrategias que funcionan en solitario: low-poly plano, silueta fuerte con
-paleta limitada, pixel art, monocromo con un color de acento, todo en gris con
-iluminación como protagonista.
+El dinero del pueblo se ve en dos lugares. La puerta de dos hojas y el
+retablo repiten la madera de cedro anaranjado oscuro, las molduras con filo
+de oro y el sol radial de la veladora. La altura disponible bajo el coro
+obliga a rebajar el arco de la puerta. En el resto de la nave se ven las
+reparaciones pendientes, el tabique bajo la cal, el zócalo rojo, el barro y
+ocho bancas de tablones estrechos. Tres tienen el respaldo astillado.
+
+| Muestra de referencia | Uso |
+|---|---|
+| `#170E16` y `#311324` | Negro y ciruela cálido en huecos y sombras |
+| `#760721` y `#870922` | Vidrio borgoña y esmalte de la veladora |
+| `#9C431F` | Cedro oscuro de altar y portada |
+| `#FFBD43` y `#FFE389` | Oro iluminado, rayos y filigrana |
+| `#FF8508` y `#FFC121` | Cempasúchil intacto tras la mecha |
+| `#EEE1CB` y `#CFB79B` | Ramos secos, pétalos y bordado envejecido |
+
+El vaso conserva el borgoña al arder. La cruz, el corazón y las guías
+florales recuerdan un exvoto. El aro de luz y las motas nacen con la llama.
+La bandeja colgante usa esmalte granate. Evitar azules y turquesa en estos
+materiales. Los ramos blancos a los lados pierden pétalos y el cempasúchil
+del altar conserva su color. Los pétalos del piso forman parte del decorado.
+
+Para el zombi se toma como referencia a un campesino del norte de México,
+con sombrero de palma, camisa roja de trabajo remangada, cinturón y botas.
+Párpados caídos, ojeras, barba crecida y cabeza ladeada sugieren agotamiento.
+El ojo negro tiene iris borgoña y un único punto luminoso de oro.
+
+#### Comparación en Godot
+
+Las capturas usan cámara de inspección a 1280 × 720 sin interfaz. El encuadre
+de la nave incluye un campesino colocado para evaluar la silueta. Repetir en
+`scenes/game.tscn` desde la entrada, a un paso de la mesa y bajo el coro.
+
+| Comprobación | Capturas |
+|---|---|
+| Separación entre zombi, pasillo y retablo | [Nave](validation/t016/nave.png) · [Altar](validation/t016/altar.png) |
+| La aureola aparece solo al encender la mecha | [Apagada](validation/t016/off.png) · [Encendida](validation/t016/lit.png) · [Colgante](validation/t016/loft.png) |
+| Contraste del altar con el abandono de la nave | [Ramos secos](validation/t016/flowers.png) · [Bancas](validation/t016/pews.png) |
+| Las hojas separan el sol y despejan la salida | [Cerrada](validation/t016/door.png) · [Abierta](validation/t016/open.png) |
 
 ## Fuentes
 
@@ -38,11 +74,14 @@ burocracia: es lo que te evita retirar el juego de Steam.
 
 | Asset | Tipo | Fuente | Licencia | Estado | Usado en |
 |---|---|---|---|---|---|
-| `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel 3D, blockout | Hecho por Claude en Blender vía MCP | Propio | Blockout | `scenes/chapel.tscn` |
-| `entities/candle/votive.glb` (+ `source/votive.blend`) | Veladora con medallón y cempasúchil | Modelo original en Blender | Propio | Integrado | `entities/candle/candle.tscn` |
+| `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel base y colisiones | Hecho por Claude en Blender vía MCP | Propio | Base de navegación | `scenes/chapel.tscn` |
+| `assets/chapel/furnishings.glb` (+ `source/furnishings.blend`) | Bancas, portal, retablo, flores y máscara de sombras | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
+| `assets/chapel/limewash.gdshader`, `pigment.gdshader` | Cal, tabique, losetas, madera, vidrio y pigmentos | Shaders originales | Propio | Integrados | `scenes/chapel.tscn`, puerta |
+| `entities/candle/enamel.gdshader`, `flame.gdshader` | Vidrio, oro, llama y aureola | Shaders originales | Propio | Integrados | Veladoras |
+| `entities/candle/votive.glb` (+ `source/votive.blend`) | Veladora borgoña, filigrana, corazón y cempasúchil | Modelo original en Blender | Propio | Integrado | `entities/candle/candle.tscn` |
 | `entities/candle/hanger/hanger.glb` (+ `source/hanger.blend`) | Bandeja con cadenas y aureola de latón | Modelo original en Blender | Propio | Integrado | `scenes/game.tscn` |
 | `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/end_screen.tscn` |
-| `entities/exit_door/leaf.glb` (+ `source/leaf.blend`) | Hoja de madera y herrajes | Modelo original en Blender | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
+| `entities/exit_door/leaf.glb` (+ `source/leaf.blend`) | Hoja de cedro, relieve solar y filos dorados | Modelo original en Blender | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
 | `entities/exit_door/dawn.gdshader` | Amanecer en la sierra | Shader original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
 | `entities/exit_door/open.wav` | Campanadas y apertura de la puerta | Síntesis original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
 | `ui/victory_emblem.svg` | Tres veladoras y cempasúchil | Dibujo vectorial original con motivos del emblema de derrota | Propio | Integrado | `ui/end_screen.tscn` |
@@ -84,7 +123,15 @@ pero ata el proyecto a tu instalación de Blender — decide una y anótalo.
 con +Y arriba, así que el +Y de Blender acaba siendo el −Z de Godot: modela con
 el "frente" del nivel hacia +Y.
 
-Presupuesto por asset:
-- Props: _____ tris, texturas _____ px
-- Personajes: _____ tris
-- Huesos por personaje: _____
+### Presupuesto por asset
+
+- Estética PS1, siluetas angulares y color por vértice. Para mapas de
+  imagen, usar 64 × 64 en objetos pequeños y hasta 128 × 128 en personajes
+  y texturas repetibles, con filtro de vecino más cercano. Los materiales
+  nuevos usan grano procedural y colores de malla, sin mapas externos.
+- Hasta 500 triángulos por banca, 2 500 por hoja, 5 100 por veladora con
+  sus adornos y 35 000 para el conjunto fijo de mobiliario. Revisar primero
+  los ramos secos si se necesita simplificar.
+- Hasta 3 000 triángulos por campesino. Para T-018 partir de un máximo de
+  24 huesos por personaje y comprobar la horda antes de aumentarlo.
+- El rendimiento de referencia en RTX 2060 sigue por medir.

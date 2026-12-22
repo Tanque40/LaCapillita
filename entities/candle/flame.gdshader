@@ -19,5 +19,19 @@ void fragment() {
 	float halo = pow(max(0.0, 1.0 - length(p) * 2.25), 3.0);
 	ALBEDO = vec3(1.0, 0.31, 0.035) * halo * (0.95 + 0.1 * flicker)
 		+ vec3(2.4, 0.85, 0.06) * flame + vec3(1.5, 2.2, 1.1) * core;
+	// Aureola punteada de la estampa, ligada al estado de la mecha.
+	vec2 offset = UV - vec2(0.5, 0.49);
+	float radius = length(offset);
+	float angle = atan(offset.y, offset.x);
+	float ring = 1.0 - smoothstep(0.002, 0.007, abs(radius - 0.238));
+	float beads = pow(abs(cos(angle * 18.0)), 14.0);
+	float spark = 0.0;
+	for (int i = 0; i < 12; i++) {
+		float id = float(i);
+		float t = fract(TIME * 0.29 + id * 0.38197);
+		vec2 mote = vec2(0.36 * sin(id * 36.5 + t), 0.21 - 0.6 * t);
+		spark += (1.0 - smoothstep(0.002, 0.015, length(offset - mote))) * sin(t * 3.14159);
+	}
+	ALBEDO += vec3(1.6, 0.75, 0.08) * (ring * (0.7 + beads) + spark);
 	ALPHA = 1.0;
 }

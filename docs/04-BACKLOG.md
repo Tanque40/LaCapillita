@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 14 hechas · 1 en validación · 10 pendientes.**
+**25 tareas · 15 hechas · 1 en validación · 1 en curso · 8 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-016, dirección artística y paleta. La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-017, modelo del campesino. La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -28,11 +28,11 @@ esfuerzo y se conservan para aprender de las estimaciones anteriores.
 | Partida completa | T-012 | Tres veladoras interactivas | Hecha |
 | Partida completa | T-013 | Puerta y victoria | Hecha |
 | Partida completa | T-025 | Veladora colgante frente al coro | Hecha |
-| Arte | T-016 | Dirección artística y paleta | Pendiente |
+| Arte | T-016 | Dirección artística y paleta | Hecha |
 | Arte | T-017 | Modelo y texturas del zombi | Pendiente |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Pendiente |
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Pendiente |
-| Arte | T-020 | Materiales y decoración de la capilla | Pendiente |
+| Arte | T-020 | Materiales y decoración de la capilla | En curso |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Pendiente |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
@@ -616,14 +616,18 @@ Probar en una sesión con caché de sombreadores nueva y repetir con la caché y
 
 ---
 
-### T-016 — Definir la dirección artística y la paleta
+### T-016 — Definir la dirección artística y la paleta · ✅ HECHA
 **Referencia** — `docs/02-TDD.md`, `docs/05-ASSETS.md` y la capilla actual.
 
-- [ ] Registrar referencias, paleta y detalles que identifiquen la capilla mexicana.
-- [ ] Fijar el nivel de detalle de personajes y objetos, la resolución de texturas
+- [x] Registrar referencias, paleta y detalles que identifiquen la capilla mexicana.
+- [x] Fijar el nivel de detalle de personajes y objetos, la resolución de texturas
       y el filtrado, partiendo de la estética PS1 del diseño técnico.
-- [ ] Comparar una vista de la nave y otra del altar con la paleta propuesta.
+- [x] Comparar una vista de la nave y otra del altar con la paleta propuesta.
       Deben distinguirse el zombi, las veladoras y la salida.
+
+**Cal y tinta** queda elegida. Ver [paleta, criterios y capturas en Godot](05-ASSETS.md#cal-y-tinta).
+La implementación incluye las tres veladoras, la puerta, la primera pasada
+de luz lateral y los elementos de T-020 solicitados junto con la dirección.
 
 ---
 
@@ -667,9 +671,10 @@ Probar en una sesión con caché de sombreadores nueva y repetir con la caché y
 ### T-020 — Decorar la capilla
 **Depende de** T-003 y T-016. Trabajar en `assets/chapel/` y `scenes/chapel.tscn`.
 
-- [ ] Aplicar texturas a paredes, suelo, vigas y bancas de madera.
-- [ ] Detallar altar, retablo, vitrales, iconografía religiosa, cripta y lápidas.
-- [ ] Añadir desgaste y señales de abandono coherentes con la dirección artística.
+- [x] Aplicar texturas a paredes, suelo, vigas y bancas de madera.
+- [x] Detallar altar, retablo, portal, ramos secos, pétalos, cempasúchil y bancas.
+- [ ] Completar vitrales, iconografía de los nichos, cripta y lápidas.
+- [x] Añadir desgaste y señales de abandono coherentes con la dirección artística.
 - [ ] Recorrer los nichos y el campanario. Comprobar que la decoración deja
       libres las rutas, las veladoras y la salida. Ejecutar `tests/test_chapel.gd`.
 
