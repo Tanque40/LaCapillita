@@ -48,11 +48,6 @@ const FLAT_FLOOR_MIN_Y: float = 0.99
 ## Cuánto dura el destello al recibir un impacto. Es lo único que dice que le
 ## diste hasta que haya sonido y partículas (T-014).
 @export var hit_flash_seconds: float = 0.12
-## Material del destello. Tiene que usar las MISMAS opciones que la piel (solo
-## color, sin emisión ni nada más) para que Godot reutilice el shader que ya
-## compiló: con emisión, el primer impacto de la partida congelaba el juego
-## ~0.8 s compilando un shader nuevo.
-@export var hit_flash_material: StandardMaterial3D
 
 @onready var health: Health = $Health
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
@@ -60,7 +55,7 @@ const FLAT_FLOOR_MIN_Y: float = 0.99
 @onready var _separation_area: Area3D = $SeparationArea
 @onready var _attack_area: Area3D = $AttackArea
 @onready var _attack_timer: Timer = $AttackTimer
-@onready var _mesh: MeshInstance3D = $MeshInstance3D
+@onready var _mesh: MeshInstance3D = $Model/Farmhand
 @onready var _flash_timer: Timer = $FlashTimer
 @onready var _sensor: CollisionShape3D = $SeparationArea/CollisionShape3D
 
@@ -238,20 +233,20 @@ func _on_attack_area_body_exited(body: Node3D) -> void:
 		_prey.erase(prey)
 
 
-## Destello al recibir daño: un material encima del normal durante
+## Destello al recibir daño: un parámetro por instancia durante
 ## hit_flash_seconds. Los seis perdigones de un tiro llegan en el mismo frame y
 ## solo reinician el mismo destello.
 func is_flashing() -> bool:
-	return _mesh.material_override != null
+	return not _flash_timer.is_stopped()
 
 
 func _on_health_changed(_current_health: int, _maximum: int) -> void:
-	_mesh.material_override = hit_flash_material
+	_mesh.set_instance_shader_parameter(&"hit", true)
 	_flash_timer.start()
 
 
 func _on_flash_timer_timeout() -> void:
-	_mesh.material_override = null
+	_mesh.set_instance_shader_parameter(&"hit", false)
 
 
 ## Apaga todo lo que podría seguir actuando en lo que queda del frame (un golpe

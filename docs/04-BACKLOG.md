@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 15 hechas · 1 en validación · 1 en curso · 8 pendientes.**
+**25 tareas · 16 hechas · 1 en validación · 1 en curso · 7 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-017, modelo del campesino. La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-018, esqueleto y animaciones del campesino. La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -29,7 +29,7 @@ esfuerzo y se conservan para aprender de las estimaciones anteriores.
 | Partida completa | T-013 | Puerta y victoria | Hecha |
 | Partida completa | T-025 | Veladora colgante frente al coro | Hecha |
 | Arte | T-016 | Dirección artística y paleta | Hecha |
-| Arte | T-017 | Modelo y texturas del zombi | Pendiente |
+| Arte | T-017 | Modelo y texturas del zombi | Hecha |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Pendiente |
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Pendiente |
 | Arte | T-020 | Materiales y decoración de la capilla | En curso |
@@ -631,16 +631,27 @@ de luz lateral y los elementos de T-020 solicitados junto con la dirección.
 
 ---
 
-### T-017 — Modelar y texturizar el zombi
+### T-017 — Modelar y texturizar el zombi · ✅ HECHA
 **Depende de** T-016. Trabajar en `entities/zombie/` con el flujo de Blender de ADR-009.
 
-- [ ] Crear un único personaje con silueta, rostro y vestimenta deteriorada
+- [x] Crear un único personaje con silueta, rostro y vestimenta deteriorada
       reconocibles desde la vista del jugador.
-- [ ] Guardar el original editable, exportar el modelo a GLB y registrar materiales,
+- [x] Guardar el original editable, exportar el modelo a GLB y registrar materiales,
       texturas y licencias en `05-ASSETS.md`.
-- [ ] Sustituir la cápsula visual, conservar la colisión y comprobar escala,
+- [x] Sustituir la cápsula visual, conservar la colisión y comprobar escala,
       orientación y destello de impacto en `dev_chapel.tscn`.
-- [ ] Ejecutar `tests/test_zombie.gd` y revisar la silueta de cerca y a distancia.
+- [x] Ejecutar `tests/test_zombie.gd` y revisar la silueta de cerca y a distancia.
+
+**Validación en Godot 4.7.2** — Revisamos la [mirada](validation/t017/face.png)
+en la nave y la [persecución](validation/t017/horde.png) en
+`scenes/dev_chapel.tscn` con los diez agentes. Aplicar una unidad de daño a
+uno deja el [destello](validation/t017/flash.png) solo en esa instancia. Para
+la captura se prolongó el destello en memoria. En partida sigue durando
+0.12 s. Se conserva la cápsula física y la orientación hacia −Z.
+
+La suite completa pasó las 119 pruebas, incluida la de disparar por el hueco
+de la banca. La malla se desplaza con el agente. El rig y las animaciones
+quedan para T-018.
 
 ---
 
