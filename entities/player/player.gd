@@ -31,6 +31,7 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 @onready var _shotgun: ShotgunView = $Camera3D/ShotgunView
 @onready var _interaction_ray: RayCast3D = $Camera3D/InteractionRay
 
+var _capture_click := false
 var _interact_requested: bool = false
 var _can_light: bool = false
 var _reach: float
@@ -41,7 +42,8 @@ func _ready() -> void:
 	# Un mismo rayo conserva los obstáculos para ambos tipos de interacción.
 	_reach = _interaction_ray.target_position.length()
 	_interaction_ray.target_position = Vector3.FORWARD * weapon.stats.range_meters
-	_capture_mouse()
+	if not OS.has_feature("web"):
+		_capture_mouse()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,8 +55,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_interact_requested = true
 	elif event.is_action_pressed("ui_cancel"):
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	elif event is InputEventMouseButton and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-		_capture_mouse()
+	elif event is InputEventMouseButton:
+		var click := event as InputEventMouseButton
+		if click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if not click.pressed:
+			_capture_click = false
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not OS.has_feature("web"):
+			_capture_click = true
+			_capture_mouse()
 
 
 ## Gira el cuerpo en horizontal y la cámara en vertical, en radianes.
@@ -126,11 +135,11 @@ func _check_interaction() -> void:
 	# Consultar la mira antes del disparo, por si desaparece un obstáculo.
 	var candle := _focused_candle()
 	var empty: bool = weapon.ammo == 0
-	var fired: bool = Input.is_action_pressed("shoot") and weapon.try_fire()
+	var fired: bool = not _capture_click and Input.is_action_pressed("shoot") and weapon.try_fire()
 	if candle != null and candle.requires_shot:
 		# Con el contador a cero, un clic nuevo envía una chispa solo a la veladora.
 		# No se concede munición ni se activa al mantener pulsado tras fallar.
-		if fired or (empty and Input.is_action_just_pressed("shoot")):
+		if fired or (empty and not _capture_click and Input.is_action_just_pressed("shoot")):
 			candle.ignite()
 	elif candle != null and _interact_requested:
 		candle.ignite()

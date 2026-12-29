@@ -14,6 +14,10 @@ extends Node3D
 
 
 func _ready() -> void:
+	if not Engine.is_editor_hint() and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		var world := $WorldEnvironment as WorldEnvironment
+		world.environment.ambient_light_energy = 0.54
+		($Sun as DirectionalLight3D).light_energy = 1.30
 	for child: Node in _blockout.get_children():
 		if child is MeshInstance3D:
 			_dress(child as MeshInstance3D)

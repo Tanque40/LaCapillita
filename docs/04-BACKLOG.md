@@ -1,14 +1,14 @@
 # 04 — Backlog de La Capillita v1.0
 
-**26 tareas · 20 hechas · 1 en validación · 1 en curso · 4 pendientes.**
+**27 tareas · 21 hechas · 1 en validación · 1 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-033, preparar la exportación web y los
-controles del navegador. Verificar el color y el fogonazo en Compatibility.
+**Siguiente paso en Godot** — Retomar T-020, completar la decoración de
+la capilla y recorrer los nichos y el campanario.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -39,6 +39,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
+| Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
 | Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
 
@@ -877,6 +878,27 @@ para T-034.
 
 [Comparador local con 36 capturas](validation/t032/index.html) ·
 [Resultados, datos y procedimiento](validation/t032/README.md)
+
+---
+
+### T-033 — Preparar la exportación web y los controles del navegador · ✅ HECHA
+**Depende de** T-032. Se eligió Compatibility ajustado para Web y se
+conservó Forward+ en escritorio.
+
+- [x] Instalar las plantillas web de Godot 4.7.2, ajustar luz, materiales
+      y fogonazo y generar el ZIP con `index.html` en la raíz.
+- [x] Capturar el ratón y habilitar el audio con un clic sin gastar munición.
+      Traducir las pantallas de inicio y reanudación al español e inglés.
+- [x] Probar pantalla completa, pérdida y recuperación del foco, mira y HUD.
+
+**Prueba** — ZIP servido por HTTP local en Chrome. Movimiento, apuntado,
+interacción, combate, derrota y reinicio. Una segunda exportación de prueba
+verificó las tres veladoras, la campanada, el cruce y la victoria. En escritorio
+pasaron las 128 pruebas, diez reinicios y la comprobación de captura del ratón.
+
+[Partida en Chrome](validation/t033/browser.mp4) ·
+[Prueba de salida](validation/t033/route.mp4) ·
+[Procedimiento y resultados](validation/t033/README.md)
 
 ---
 

@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game.tscn" id="1_game"]
+
+[sub_resource type="GDScript" id="Script"]
+script/source = "extends Node
+
+@onready var game: Game = $Game
+
+func _ready() -> void:
+	game._pause_timer.stop()
+	var player := game.player
+	var spots: Array[Vector3] = [Vector3(0, 0.02, -10.92), Vector3(6.47, 0.02, -0.95), Vector3(2.6, 3.52, 10.0)]
+	for i: int in 3:
+		var candle := game._candles.get_child(i) as Candle
+		player.position = spots[i]
+		player.velocity = Vector3.ZERO
+		player.camera.look_at(candle.global_position + Vector3.UP * 0.24)
+		await candle.lit
+		print('CANDLES ', game.candles_lit, ' AMMO ', player.weapon.ammo)
+		if i < 2:
+			await get_tree().create_timer(0.65).timeout
+	await get_tree().create_timer(0.25).timeout
+	print('CHIME ', game.exit_door._sound.playing)
+	player.camera.rotation = Vector3.ZERO
+	player.rotation.y = PI
+	player.position = Vector3(0, 0.03, 9.4)
+	await game.exit_door.opened
+	print('OPEN ', game.exit_door.is_open)
+"
+
+[node name="Route" type="Node"]
+script = SubResource("Script")
+
+[node name="Game" parent="." instance=ExtResource("1_game")]

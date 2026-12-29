@@ -33,6 +33,7 @@ var candles_lit: int:
 
 var _goal: WinCondition
 var _finished: bool = false
+var _session: WebSession
 
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
 @onready var _candles: Node3D = $Candles
@@ -60,6 +61,9 @@ func _ready() -> void:
 	for child: Node in _candles.get_children():
 		(child as Candle).lit.connect(_on_candle_lit)
 	_connect_hud()
+	if OS.has_feature("web"):
+		_session = (preload("res://ui/web_session.tscn") as PackedScene).instantiate() as WebSession
+		add_child(_session)
 	_start_pause(waves.first_wave_delay_seconds)
 
 
@@ -83,6 +87,8 @@ func _finish() -> void:
 	if _finished:
 		return
 	_finished = true
+	if _session != null:
+		_session.finish()
 	get_tree().paused = true
 	hud.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -97,7 +103,7 @@ func _show_result() -> void:
 
 
 ## La señal diferida deja terminar el evento de entrada antes de retirar
-## la escena. La nueva partida vuelve a capturar el ratón en Player._ready.
+## la escena. En Web se vuelve a pedir el clic de entrada.
 func _restart() -> void:
 	var tree: SceneTree = get_tree()
 	var error: Error = tree.reload_current_scene()

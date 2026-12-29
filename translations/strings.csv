@@ -13,3 +13,6 @@ UI_VICTORY,You escaped,Escapaste
 UI_VICTORY_RESULT,All three candles lit,Tres veladoras encendidas
 UI_PLAY_AGAIN,Play again,Volver a jugar
 HUD_ESCAPE_READY,now you can escape...,ahora puedes escapar...
+WEB_START,Click to play,Haz clic para jugar
+WEB_RESUME,Click to resume,Haz clic para continuar
+WEB_KEYS,F  ·  Fullscreen      Esc  ·  Release mouse,F  ·  Pantalla completa      Esc  ·  Soltar ratón

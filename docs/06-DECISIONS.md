@@ -407,6 +407,27 @@ el orden de las superficies y la vista junto a la puerta y el altar.
 
 ---
 
+## ADR-015 — Usar Compatibility ajustado en la versión web
+
+**Estado** — Aceptada.
+
+**Contexto** — La comparación T-032 mostró una pérdida de detalle en las
+sombras y un rectángulo naranja sobre la escopeta en Compatibility.
+
+**Decisión** — Usar el ajuste de Web en `project.godot`. En Compatibility,
+la capilla usa luz ambiental 0.54 y sol 1.30. Se aplica la curva de color
+del ensayo a la cal, los pigmentos, la escopeta, las veladoras y los zombis.
+La intensidad del fogonazo multiplica el color aditivo para que, en reposo,
+su aporte sea cero. Forward+ conserva los valores originales.
+
+**Consecuencias** — El preset Web exporta en un solo hilo. La partida
+empieza al confirmar la captura del puntero y soltar el clic. Si el navegador
+libera el puntero, se pausa hasta el siguiente clic. La pantalla de fin
+mantiene el control del reinicio. Se validó en Chrome y se reservó la
+prueba en otros navegadores y en itch.io para T-034.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

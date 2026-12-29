@@ -184,3 +184,25 @@ func test_empty_shotgun_stays_at_rest() -> void:
 	assert_bool(player.weapon.try_fire()).is_false()
 	assert_float(view._shot).is_equal(ShotgunView.RETURN_TIME)
 	assert_int(player.weapon.ammo).is_equal(0)
+
+
+func test_recapturing_the_mouse_does_not_fire() -> void:
+	var player := _spawn()
+	var initial := player.weapon.ammo
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	player._unhandled_input(click)
+	Input.action_press("shoot")
+	player._check_interaction()
+	player._check_interaction()
+	Input.action_release("shoot")
+	assert_int(player.weapon.ammo).is_equal(initial)
+
+	click.pressed = false
+	player._unhandled_input(click)
+	Input.action_press("shoot")
+	player._check_interaction()
+	Input.action_release("shoot")
+	assert_int(player.weapon.ammo).is_equal(initial - 1)

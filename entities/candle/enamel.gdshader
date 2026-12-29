@@ -17,4 +17,9 @@ void fragment() {
 	if (lit) {
 		EMISSION += vec3(0.163,0.003,0.011) * (0.25 + height + 0.06 * sin(TIME * 6.0));
 	}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Cal y tinta. Curva de color validada en la comparación de T-032.
+	ALBEDO = sqrt(max(ALBEDO, vec3(0.0)));
+	EMISSION = sqrt(max(EMISSION, vec3(0.0)));
+#endif
 }

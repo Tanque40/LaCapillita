@@ -27,4 +27,9 @@ void fragment() {
 		ALBEDO *= mix(vec3(1.0), vec3(1.4, 0.13, 0.36), stain);
 		EMISSION += vec3(0.17, 0.0, 0.019) * grain * stain;
 	}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Cal y tinta. Curva de color validada en la comparación de T-032.
+	ALBEDO = sqrt(max(ALBEDO, vec3(0.0)));
+	EMISSION = sqrt(max(EMISSION, vec3(0.0)));
+#endif
 }

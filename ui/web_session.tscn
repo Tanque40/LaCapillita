@@ -1,0 +1,65 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/web_session.gd" id="1_web"]
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 46.0
+content_margin_top = 24.0
+content_margin_right = 46.0
+content_margin_bottom = 24.0
+bg_color = Color(0.09, 0.033, 0.065, 0.94)
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.62, 0.24, 1)
+
+[sub_resource type="SystemFont" id="Serif"]
+font_names = PackedStringArray("Baskerville", "Georgia", "Liberation Serif", "DejaVu Serif", "Times New Roman")
+font_weight = 700
+
+[node name="WebSession" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_web")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.055, 0.008, 0.034, 0.42)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Stack" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Title" type="Label" parent="Center/Card/Stack"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("Serif")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 0.81, 0.45, 1)
+text = "GAME_TITLE"
+horizontal_alignment = 1
+
+[node name="Action" type="Label" parent="Center/Card/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.92, 0.79, 1)
+text = "WEB_START"
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Center/Card/Stack"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.88, 0.73, 0.61, 1)
+text = "WEB_KEYS"
+horizontal_alignment = 1

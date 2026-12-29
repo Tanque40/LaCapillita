@@ -66,4 +66,9 @@ void fragment() {
 	}
 	ALBEDO = base * (0.82 + grit * 0.28);
 	ROUGHNESS = 1.0;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Cal y tinta. Curva de color validada en la comparación de T-032.
+	ALBEDO = sqrt(max(ALBEDO, vec3(0.0)));
+	EMISSION = sqrt(max(EMISSION, vec3(0.0)));
+#endif
 }

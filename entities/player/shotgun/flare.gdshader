@@ -17,5 +17,12 @@ void fragment() {
 	float edge = 0.35 + 0.40 * rays + 0.13 * sin(13.0 * a);
 	float flame = 1.0 - smoothstep(edge - 0.06, edge, r);
 	ALBEDO = mix(vec3(1.4, 0.27, 0.025), vec3(2.5, 1.8, 0.72), 1.0 - smoothstep(0.12, 0.48, r));
-	ALPHA = heat * max(flame, 0.45 * (1.0 - smoothstep(0.1, 0.96, r)));
+	float intensity = heat * max(flame, 0.45 * (1.0 - smoothstep(0.1, 0.96, r)));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// El plano aditivo en reposo debe aportar cero incluso si se ignora el alfa.
+	ALBEDO *= intensity;
+	ALPHA = 1.0;
+#else
+	ALPHA = intensity;
+#endif
 }

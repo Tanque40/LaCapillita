@@ -98,6 +98,11 @@ La prueba es local. Quedan abiertas la medición en Windows y las de navegador.
 
 ## Repetir desde la raíz del proyecto
 
+Para repetir el ensayo histórico usa el código de la T-032 (commit local
+`2c18801`). Desde la [T-033](../t033/README.md) la ejecución normal de
+Compatibility ya incluye los ajustes del ensayo. El modo `pilot` volvería
+a aplicar la curva de color y las capturas reemplazarían las referencias.
+
 Con Godot 4.7.2 y los recursos importados, definir `GODOT` con la ruta del
 ejecutable. Los comandos reemplazan las capturas y los CSV de esta carpeta.
 Los parámetros de arranque dejan intacto `project.godot`.

@@ -39,4 +39,9 @@ void fragment() {
 	}
 	ALBEDO = paint * 0.27;
 	EMISSION = paint * key * 0.87 + glint + heat * vec3(1.0, 0.43, 0.09) * (paint + 0.055);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Cal y tinta. Curva de color validada en la comparación de T-032.
+	ALBEDO = sqrt(max(ALBEDO, vec3(0.0)));
+	EMISSION = sqrt(max(EMISSION, vec3(0.0)));
+#endif
 }
