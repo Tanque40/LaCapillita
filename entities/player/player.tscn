@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://components/weapon/weapon.tscn" id="2_weapon"]
@@ -10,6 +10,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/shotgun.wav" id="7_shot"]
 [ext_resource type="AudioStream" path="res://assets/audio/flesh.wav" id="8_flesh"]
 [ext_resource type="AudioStream" path="res://assets/audio/masonry.wav" id="9_masonry"]
+
+[ext_resource type="PackedScene" path="res://entities/player/shotgun/shotgun_view.tscn" id="10_view"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_feedback"]
 resource_local_to_scene = true
@@ -30,6 +32,9 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="ShotgunView" parent="Camera3D" node_paths=PackedStringArray("camera") instance=ExtResource("10_view")]
+camera = NodePath("..")
 
 [node name="InteractionRay" type="RayCast3D" parent="Camera3D"]
 enabled = false
@@ -77,3 +82,4 @@ stream = ExtResource("9_masonry")
 [connection signal="fired" from="Weapon" to="CombatFeedback" method="fire"]
 [connection signal="impacted" from="Weapon" to="CombatFeedback" method="impact"]
 [connection signal="wounded" from="Health" to="CombatFeedback" method="hurt"]
+[connection signal="fired" from="Weapon" to="Camera3D/ShotgunView" method="fire"]

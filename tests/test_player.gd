@@ -131,3 +131,56 @@ func test_the_shotgun_is_wired_to_the_camera_and_the_body() -> void:
 	var player: Player = _spawn()
 	assert_object(player.weapon.aim_source).is_same(player.camera)
 	assert_object(player.weapon.shooter).is_same(player)
+
+
+func test_shotgun_responds_only_to_confirmed_shots_and_settles() -> void:
+	var player := _spawn()
+	player.set_physics_process(false)
+	var view := player.get_node("Camera3D/ShotgunView") as ShotgunView
+	assert_object(view.camera).is_same(player.camera)
+	var aim := player.camera.global_transform
+	var ammo := player.weapon.ammo
+	assert_bool(player.weapon.try_fire()).is_true()
+	var muzzle := view._flare.position.x
+	var heat: float = view._flare.get_instance_shader_parameter(&"heat")
+	assert_float(heat).is_equal(1.0)
+	await get_tree().create_timer(0.08).timeout
+	assert_float(view.rotation_degrees.x).is_greater(view.tilt.x + 3.0)
+	assert_bool(player.camera.global_transform == aim).is_true()
+	assert_bool(player.weapon.try_fire()).is_false()
+	assert_float(view._flare.position.x).is_equal(muzzle)
+	assert_int(player.weapon.ammo).is_equal(ammo - 1)
+	await get_tree().create_timer(0.48).timeout
+	assert_vector(view.rotation_degrees).is_equal_approx(view.tilt, Vector3.ONE * 0.001)
+	heat = view._flare.get_instance_shader_parameter(&"heat")
+	assert_float(heat).is_equal(0.0)
+	player.weapon.refill()
+	assert_bool(player.weapon.try_fire()).is_true()
+	assert_float(view._flare.position.x).is_equal(-muzzle)
+
+
+func test_walking_moves_the_prop_and_stopping_restores_it() -> void:
+	var player := _spawn()
+	var view := player.get_node("Camera3D/ShotgunView") as ShotgunView
+	var aim := player.camera.transform
+	Input.action_press("move_forward")
+	var peak := 0.0
+	for tick: int in 30:
+		await get_tree().physics_frame
+		peak = maxf(peak, absf(view.position.x - view.rest.x))
+	Input.action_release("move_forward")
+	assert_float(peak).is_greater(0.008)
+	assert_bool(player.camera.transform == aim).is_true()
+	await get_tree().create_timer(0.36).timeout
+	assert_float(view.position.x).is_equal_approx(view.rest.x, 0.0001)
+	assert_float(view.position.z).is_equal_approx(view.rest.z, 0.0001)
+	assert_bool(player.camera.transform == aim).is_true()
+
+
+func test_empty_shotgun_stays_at_rest() -> void:
+	var player := _spawn()
+	player.weapon.ammo = 0
+	var view := player.get_node("Camera3D/ShotgunView") as ShotgunView
+	assert_bool(player.weapon.try_fire()).is_false()
+	assert_float(view._shot).is_equal(ShotgunView.RETURN_TIME)
+	assert_int(player.weapon.ammo).is_equal(0)

@@ -40,6 +40,13 @@ con sombrero de palma, camisa roja de trabajo remangada, cinturón y botas.
 Párpados caídos, ojeras, barba crecida y cabeza ladeada sugieren agotamiento.
 El ojo negro tiene iris borgoña y un único punto luminoso de oro.
 
+La escopeta de dos cañones lleva madera de nogal, acero oscurecido, una
+atadura borgoña y un sol de latón con esmalte en el centro. El guante de
+cuero y el puño de tela cruda acompañan el movimiento del arma. En Blender,
+los grupos de vértices permiten seleccionar cada parte. El color se pinta
+por cara. La coordenada U distingue metal (0.25), madera (0.50) y tela o
+cuero (0.75) para aplicar grano, vetas y desgaste en Godot.
+
 #### Comparación en Godot
 
 Las capturas usan cámara de inspección a 1280 × 720 sin interfaz. El encuadre
@@ -84,6 +91,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/end_screen.tscn` |
 | `entities/exit_door/leaf.glb` (+ `source/leaf.blend`) | Hoja de cedro, relieve solar y filos dorados | Modelo original en Blender | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
 | `entities/exit_door/dawn.gdshader` | Amanecer en la sierra | Shader original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
+| `entities/player/shotgun/shotgun.glb`, `source/shotgun.blend`, `finish.gdshader` y `flare.gdshader` | Escopeta y brazo de apoyo, 4 618 triángulos en una superficie y fogonazo en un plano | Blender y shaders originales | Propio | [Video en primera persona](validation/t019/shotgun.mp4) | `entities/player/shotgun/shotgun_view.tscn` |
 | `assets/audio/shotgun.wav`, `flesh.wav`, `masonry.wav` | Escopeta, impacto corporal y golpe contra la mampostería | Síntesis original de ruido filtrado, transitorios y reflexiones | Propio | Integrados, mono a 44.1 kHz | `entities/player/player.tscn` |
 | `entities/player/combat_feedback.gdshader`, `entities/zombie/impact_burst.gdshader` | Fogonazo, borde de daño, gotas borgoña y motas doradas | Shaders originales | Propio | Integrados | Jugador y zombi |
 | `entities/exit_door/open.wav` | Campanadas y apertura de la puerta | Síntesis original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |

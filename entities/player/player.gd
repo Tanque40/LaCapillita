@@ -28,6 +28,7 @@ const PITCH_LIMIT_DEGREES: float = 89.0
 @onready var camera: Camera3D = $Camera3D
 @onready var weapon: Weapon = $Weapon
 @onready var health: Health = $Health
+@onready var _shotgun: ShotgunView = $Camera3D/ShotgunView
 @onready var _interaction_ray: RayCast3D = $Camera3D/InteractionRay
 
 var _interact_requested: bool = false
@@ -59,6 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Gira el cuerpo en horizontal y la cámara en vertical, en radianes.
 ## Separada del input a propósito: así se puede probar sin ratón.
 func look_by(amount: Vector2) -> void:
+	_shotgun.turn(amount)
 	rotate_y(-amount.x)
 	var limit: float = deg_to_rad(PITCH_LIMIT_DEGREES)
 	camera.rotation.x = clampf(camera.rotation.x - amount.y, -limit, limit)
@@ -102,6 +104,9 @@ func _physics_process(delta: float) -> void:
 	velocity.z = result.z
 
 	move_and_slide()
+	var motion := get_real_velocity()
+	var pace := Vector2(motion.x, motion.z).length()
+	_shotgun.step(pace, clampf(pace / speed, 0.0, 1.0) if speed > 0.0 else 0.0, delta)
 	_check_interaction()
 
 

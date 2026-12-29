@@ -386,6 +386,27 @@ en `ImpactBurst.EYES`.
 
 ---
 
+## ADR-014 — Animar la escopeta dentro de la cámara
+
+**Estado** — Aceptada.
+
+**Contexto** — La animación de la marcha y el retroceso deben seguir la
+vista del jugador sin mover los rayos de la escopeta ni la interacción con
+las veladoras. Las paredes cercanas pueden tapar parte del modelo.
+
+**Decisión** — `ShotgunView` es hijo de `Camera3D`. Se balancea según la
+distancia horizontal recorrida y recibe los giros del jugador. Solo la señal
+`Weapon.fired` inicia el retroceso y alterna el fogonazo de cañón. El modelo
+y el fogonazo usan una franja de profundidad junto al plano cercano. El HUD
+se dibuja encima. La malla carece de colisión y no proyecta sombras.
+
+**Consecuencias** — La vista compensa el desplazamiento de cámara de T-014
+y se oculta al cambiar a otra cámara. Se mantienen cadencia, dispersión,
+daño, cartuchos y origen de los rayos. Al cambiar de renderizador, comprobar
+el orden de las superficies y la vista junto a la puerta y el altar.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

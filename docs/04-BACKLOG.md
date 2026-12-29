@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 18 hechas · 1 en validación · 1 en curso · 5 pendientes.**
+**25 tareas · 19 hechas · 1 en validación · 1 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-019, modelo de la escopeta. La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-020, decoración de la capilla. La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -31,7 +31,7 @@ esfuerzo y se conservan para aprender de las estimaciones anteriores.
 | Arte | T-016 | Dirección artística y paleta | Hecha |
 | Arte | T-017 | Modelo y texturas del zombi | Hecha |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Hecha |
-| Arte | T-019 | Modelo visual de la escopeta en primera persona | Pendiente |
+| Arte | T-019 | Modelo visual de la escopeta en primera persona | Hecha |
 | Arte | T-020 | Materiales y decoración de la capilla | En curso |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
@@ -731,14 +731,30 @@ quedan para T-018.
 
 ---
 
-### T-019 — Integrar el modelo visual de la escopeta en primera persona
-**Depende de** T-016. Revisar la vista de `entities/player/player.tscn`.
+### T-019 — Escopeta en primera persona · ✅ HECHA
+**Depende de** T-016. Integrada en `entities/player/player.tscn`.
 
-- [ ] Diseñar y modelar el objeto de utilería con la paleta acordada.
-- [ ] Preparar materiales, texturas, original de Blender y exportación GLB.
-- [ ] Integrar el modelo y las animaciones en la cámara del jugador.
-- [ ] Comprobar en movimiento que deja visibles la mira, el HUD y los avisos
-      de interacción en ambos idiomas. Mantener las mecánicas actuales.
+- [x] Modelar dos cañones, madera gastada, acero oscuro y un sol de latón.
+- [x] Guardar el original de Blender, la exportación GLB y el acabado
+      procedural con la paleta de Cal y tinta.
+- [x] Animar reposo, marcha, giro, fogonazo alternado y retroceso en cámara.
+- [x] Comprobar mira, HUD y avisos de interacción en español e inglés.
+      Conservar el comportamiento del arma y las veladoras.
+
+**[Video con audio en Godot](validation/t019/shotgun.mp4)** · 1280 × 720,
+60 cuadros/s, 17.9 s. Grabado en Forward+ con el jugador de `game.tscn`.
+Se detuvo el inicio automático de la oleada y se colocaron dos zombis para
+repetir las tomas. Los controles de marcha, interacción y disparo son los
+del juego. El primer disparo ocurre en movimiento. En el altar se enciende
+la veladora con E. Desde 0:09 se compara el retroceso a 0.25× y a velocidad
+normal. En el coro, el quinto disparo enciende la veladora colgante.
+
+**Validación** — Dos disparos por zombi, dos bajas, dos veladoras encendidas
+y 19 de 24 cartuchos restantes. Comprobar la mira al caminar hacia el altar
+y el texto de salida junto a la puerta en ambos idiomas. Se revisaron 16:9
+y 4:3. Pasaron las 127 pruebas de 14 suites con `./run_tests.sh`. Las nuevas
+pruebas en `tests/test_player.gd` cubren avance, parada, puntería, recuperación
+tras el disparo, alternancia de cañón y clics sin munición o en enfriamiento.
 
 ---
 

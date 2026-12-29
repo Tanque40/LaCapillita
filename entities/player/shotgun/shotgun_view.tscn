@@ -1,0 +1,33 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://entities/player/shotgun/shotgun_view.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://entities/player/shotgun/shotgun.glb" id="2_model"]
+[ext_resource type="Shader" path="res://entities/player/shotgun/finish.gdshader" id="3_finish"]
+[ext_resource type="Shader" path="res://entities/player/shotgun/flare.gdshader" id="4_flare"]
+
+[sub_resource type="ShaderMaterial" id="Finish"]
+shader = ExtResource("3_finish")
+
+[sub_resource type="ShaderMaterial" id="Flash"]
+shader = ExtResource("4_flare")
+
+[sub_resource type="QuadMesh" id="Quad"]
+material = SubResource("Flash")
+size = Vector2(0.32, 0.32)
+
+[node name="ShotgunView" type="Node3D"]
+process_physics_priority = 1
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Shotgun" parent="Model"]
+cast_shadow = 0
+material_override = SubResource("Finish")
+
+[node name="Flare" type="MeshInstance3D" parent="."]
+position = Vector3(0.029, 0.018, -0.568)
+cast_shadow = 0
+mesh = SubResource("Quad")
+
+[editable path="Model"]
