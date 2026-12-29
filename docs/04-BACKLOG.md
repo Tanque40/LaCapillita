@@ -1,13 +1,15 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 19 hechas · 1 en validación · 1 en curso · 4 pendientes.**
+**26 tareas · 20 hechas · 1 en validación · 1 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-020, decoración de la capilla. La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-033, preparar la exportación web y los
+controles del navegador. Verificar el color y el fogonazo en Compatibility.
+La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -30,6 +32,7 @@ esfuerzo y se conservan para aprender de las estimaciones anteriores.
 | Partida completa | T-025 | Veladora colgante frente al coro | Hecha |
 | Arte | T-016 | Dirección artística y paleta | Hecha |
 | Arte | T-017 | Modelo y texturas del zombi | Hecha |
+| Web | T-032 | Comparar Compatibility con Forward+ en la capilla | Hecha |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Hecha |
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Hecha |
 | Arte | T-020 | Materiales y decoración de la capilla | En curso |
@@ -854,6 +857,26 @@ de 3 m del jugador en el coro en 13–14 segundos.
 En el M5 Pro con Metal y Forward+ a 1440 × 660, la mediana de FPS de los
 segundos 2 a 20 fue de 76 antes y 75 después. La primera lectura fue de
 45 y 38 FPS, respectivamente. La prueba de T-006 en Windows sigue abierta.
+
+---
+
+### T-032 — Comparar Compatibility con Forward+ en la capilla · ✅ HECHA
+**Depende de** T-016 y T-017. Se conservó Forward+ en escritorio.
+
+- [x] Capturar la entrada, el coro y la cripta con las veladoras apagadas y
+      encendidas desde las mismas cámaras a 1280 × 720 en `scenes/game.tscn`.
+- [x] Revisar sombras, materiales, llama, ojos, disparo y salida abierta.
+      Comprobar los registros de sombreadores y el cruce a victoria.
+- [x] Medir tres veces con diez zombis por renderizador y decidir si avanzar.
+
+**Resultado** — Avanzar a T-033. Ambos alcanzaron el límite de 120 FPS en el
+M5 Pro. En Compatibility se pierde detalle en las sombras y aparece un
+rectángulo naranja en la escopeta en reposo. Se probaron ajustes de luz,
+materiales y fogonazo solo en memoria. El rendimiento en navegadores queda
+para T-034.
+
+[Comparador local con 36 capturas](validation/t032/index.html) ·
+[Resultados, datos y procedimiento](validation/t032/README.md)
 
 ---
 

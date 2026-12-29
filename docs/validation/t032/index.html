@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Capillita · Prueba de renderizado</title>
+<style>
+:root{color-scheme:dark;--ink:#170e16;--paper:#f7e7cf;--muted:#cbb09c;--gold:#ffcc75;--rule:#674441}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font:16px/1.48 system-ui,sans-serif;margin:0}
+main{max-width:1240px;margin:auto;padding:26px clamp(14px,3vw,40px) 42px}
+header,nav,.tools,.pair,.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:18px}
+h1,h2{font:normal clamp(30px,4vw,48px)/1 Georgia,serif;margin:0}
+h2{font-size:25px} .eyebrow{font:bold 12px/1.6 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+svg{width:52px;flex-shrink:0;color:var(--gold)}
+p,small{color:var(--muted);margin:0} small{font-size:14px}
+button,select{font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--rule);background:#271621;color:var(--paper);padding:8px 12px;border-radius:5px}
+button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#512130}
+button:hover,select:hover{border-color:var(--gold)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav{margin:20px 0 16px;gap:6px}
+.tools,.pair{justify-content:space-between}
+.tools{padding:0 0 15px}
+.tools label{display:flex;gap:10px;align-items:center}
+select:disabled{opacity:.55}
+#stage{position:relative;aspect-ratio:16/9;background:#0f090e;--cut:50%;isolation:isolate}
+#stage img{position:absolute;width:100%;height:100%;inset:0;user-select:none}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#bar{position:absolute;inset:0 auto 0 var(--cut);width:2px;background:var(--paper);transform:translateX(-50%);box-shadow:0 0 4px #170e16}
+#bar:after{content:"↔";display:grid;place-items:center;background:var(--paper);color:var(--ink);border-radius:50%;width:36px;height:36px;font-size:23px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 1px 8px #170e1666}
+#cut{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+#stage:focus-within{outline:2px solid var(--gold)}
+.pair{padding:8px 0 16px;gap:4px;align-items:baseline}.pair a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.note{padding:15px 0;border-block:1px solid var(--rule);margin-bottom:20px}
+.note p{max-width:80ch;margin-top:8px} strong{color:var(--paper)}
+@media(max-width:720px){.pair small{display:none}button,select{padding:7px;font-size:14px}.heading svg{width:34px}.tools{gap:8px}.tools label{font-size:14px}.pair a{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="heading">
+ <svg viewBox="-30 -30 60 60" fill="none" stroke="currentColor" aria-hidden="true">
+ <g id="rays"><path d="M0 -28V-14M0 14V28M-28 0H-14M14 0H28"/><path d="M0 -23V-15M0 15V23M-23 0H-15M15 0H23" transform="rotate(15)"/></g>
+ <use href="#rays" transform="rotate(30)"/><use href="#rays" transform="rotate(60)"/>
+ <circle r="11"/><path d="M0 -8V8M-5 -3H5" stroke-width="2.4"/></svg>
+ <div><div class="eyebrow">La Capillita · T-032</div><h1>Cal y tinta</h1></div>
+ </div>
+ <small>Godot 4.7.2 · M5 Pro · 1280 × 720</small>
+</header>
+<nav aria-label="Punto de vista" id="rooms"></nav>
+<div class="tools">
+<label>Comparar <select id="mode">
+<option value="forward_plus,gl_compatibility">Forward+ con Compatibility</option>
+<option value="gl_compatibility,pilot">Compatibility antes y después</option>
+<option value="forward_plus,pilot">Forward+ con la prueba ajustada</option>
+</select></label>
+<label>Veladoras <select id="light"><option value="off">Apagadas</option><option value="on">Encendidas</option></select></label>
+</div>
+<div id="stage">
+<img id="right" draggable="false" alt=""><img id="left" draggable="false" alt="">
+<div id="bar"></div>
+<input id="cut" type="range" min="0" max="100" value="50" aria-label="Porcentaje visible de la imagen izquierda">
+</div>
+<div class="pair"><a id="first" target="_blank" rel="noopener"></a><small>Arrastra la línea o usa las flechas</small><a id="second" target="_blank" rel="noopener"></a></div>
+<section class="note" aria-live="polite"><h2 id="name"></h2><p id="details"></p></section>
+<p><strong>Prueba local.</strong> La variante ajustada cambia la luz y los sombreadores solo en memoria. El juego de escritorio conserva Forward+. Queda por validar la exportación en navegadores.</p>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const modes={forward_plus:"Forward+",gl_compatibility:"Compatibility",pilot:"Compatibility ajustado"}
+const views={
+ entry:["Entrada","Mira al campesino a la izquierda del pasillo. En Compatibility se oscurecen el rostro y la ropa. La prueba recupera la silueta y la veta de la madera."],
+ loft:["Coro","Compara la veladora colgante con el retablo del fondo. Revisa la cadena, el halo y las sombras de las vigas sobre la cal."],
+ crypt:["Cripta","Observa el interior del nicho, el borde del vaso y las losetas. En la prueba ajustada el suelo sigue más anaranjado."],
+ altar:["Altar","Con las veladoras apagadas se distingue un rectángulo naranja sobre la escopeta en Compatibility. El ajuste lo elimina incluso con la llama encendida."],
+ exit:["Salida","Cambia el estado de las veladoras para abrir o cerrar la puerta. En los tres casos se distingue el umbral y se puede cruzar al abrirse."],
+ eyes:["Mirada","El punto de oro se conserva. En la vista original de Compatibility casi desaparecen el iris, las ojeras y los pliegues bajo el sombrero."],
+ impact:["Disparo","Tres cuadros después del disparo se ven los destellos oculares, la sangre y el fogonazo. El campesino conserva 8 de 20 puntos de vida."]
+}
+let room="entry", light="off"
+const buttons=[]
+for(const [key,[label]] of Object.entries(views)){
+ const button=document.createElement("button")
+ button.textContent=label
+ button.onclick=()=>{room=key;show()}
+ el("rooms").append(button)
+ buttons.push([key,button])
+}
+function show(){
+ const fixed=room==="eyes"||room==="impact"
+ el("light").disabled=fixed
+ el("light").value=fixed?"on":light
+ const base=fixed?room:room+"_"+light
+ const [a,b]=el("mode").value.split(",")
+ for(const [side,link,key] of [["left","first",a],["right","second",b]]){
+  const path=key+"_"+base+".png"
+  el(side).src=path
+  el(side).alt=views[room][0]+" · "+modes[key]
+  el(link).href=path
+  el(link).textContent=modes[key]+" ↗"
+ }
+ for (const [key,button] of buttons) button.setAttribute("aria-pressed",String(key===room))
+ el("name").textContent=views[room][0]
+ el("details").textContent=views[room][1]
+}
+el("mode").onchange=show
+el("light").onchange=()=>{light=el("light").value;show()}
+el("cut").oninput=()=>el("stage").style.setProperty("--cut",el("cut").value+"%")
+show()
+</script>
+</body>
+</html>
