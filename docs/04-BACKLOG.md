@@ -372,8 +372,8 @@ se notaba nada. Arreglos:
   oleada 5 (12 zombis) ya pide 24 justos: si fallas, te quedas sin balas y la
   oleada no se puede terminar. T-023 debe resolver este bloqueo dentro del alcance de la versión 1.0.
 - La mira es un punto blanco centrado en `ui/hud.tscn` desde T-010.
-- **Destello rojo** en el zombi durante 0.12 s por impacto
-  (`test_flashes_when_hit_and_then_stops`).
+- El destello rojo provisional duraba 0.12 s. T-018 lo sustituyó por una
+  reacción corporal según el punto de impacto.
 - El HUD de T-010 sustituyó los mensajes de depuración de vida y munición.
 
 Después: "el zombi no muere con tres tiros". Medido: con 6° de dispersión, de
@@ -396,9 +396,9 @@ del arma la montaban a mano y no podían verlo. Ahora lo vigilan
 ventana real: el primer destello congelaba un frame **786 ms**. El material
 rojo llevaba emisión, y eso es un shader distinto al de la piel que Godot
 compilaba la primera vez que se veía. Con caché de shaders ya no pasaba, así
-que un jugador nuevo lo habría sufrido siempre en su primer impacto. Ahora el
-destello es un material con las mismas opciones que la piel (solo color) y
-reutiliza su shader: el frame del primer impacto mide lo mismo que los demás.
+que un jugador nuevo lo habría sufrido siempre en su primer impacto. Se corrigió
+al reutilizar el shader de la piel para el destello. El primer impacto
+volvió a tardar lo mismo que los demás.
 **Regla para T-014:** cualquier efecto nuevo que aparezca a mitad de partida
 (partículas, decals, materiales) tiene que compilarse antes, o congela.
 
@@ -596,6 +596,11 @@ colgante. Cruzar la salida bajo el coro y reiniciar con R.
 - [ ] Sacudida de cámara al disparar
 - [ ] Destello y sonido de disparo
 - [ ] Sonido distinto al impactar zombi y al impactar pared
+- [ ] Probar un toque borgoña breve en el punto de impacto que conserve la
+      textura y las sombras. Evitar teñir todo el cuerpo.
+- [ ] Añadir una salpicadura pequeña de sangre oscura pixelada.
+- [ ] Intensificar un instante el punto dorado de los ojos al recibir un
+      disparo y soltar unas motas doradas. Apagar el brillo al morir.
 - [ ] Retroalimentación visible al recibir daño
 - [ ] La primera aparición de cada efecto durante una partida nueva se reproduce sin congelar la imagen.
 
@@ -644,10 +649,9 @@ de luz lateral y los elementos de T-020 solicitados junto con la dirección.
 
 **Validación en Godot 4.7.2** — Revisamos la [mirada](validation/t017/face.png)
 en la nave y la [persecución](validation/t017/horde.png) en
-`scenes/dev_chapel.tscn` con los diez agentes. Aplicar una unidad de daño a
-uno deja el [destello](validation/t017/flash.png) solo en esa instancia. Para
-la captura se prolongó el destello en memoria. En partida sigue durando
-0.12 s. Se conserva la cápsula física y la orientación hacia −Z.
+`scenes/dev_chapel.tscn` con los diez agentes. El [destello de la versión inicial](validation/t017/flash.png)
+solo afectaba al zombi herido. Se prolongó para la captura y se retiró en
+T-018. Se conserva la cápsula física y la orientación hacia −Z.
 
 La suite completa pasó las 119 pruebas, incluida la de disparar por el hueco
 de la banca. La malla se desplaza con el agente. El rig y las animaciones
@@ -665,11 +669,26 @@ quedan para T-018.
 - [x] Repetir la persecución de diez zombis en la nave y el coro. Revisar los
       solapamientos en la puerta, el contacto con el suelo y la desaparición
       final sin errores en el depurador.
+- [x] Sustituir el destello rojo sólido por tres reacciones corporales y
+      conservar el paso al recibir un disparo en movimiento.
 
-**[Video de validación en Godot](validation/t018/farmhand.mp4)** · 1280 × 720,
+**[Impactos de escopeta en Godot](validation/t018/impacts.mp4)** · 1280 × 720,
+30 cuadros/s, 20.7 s, sin audio.
+
+- Los primeros cinco segundos muestran tres impactos a velocidad normal.
+  La cámara lenta (0.25×) permite comparar los dos costados y el centro.
+  Al final se ve un impacto durante la marcha y un segundo disparo letal.
+- Cada zombi alcanzado reacciona una vez por disparo según el centro de los
+  perdigones que recibió. En reposo flexiona las rodillas. En marcha conserva
+  el paso. El torso, la cabeza y el sombrero recuperan la postura en 0.57 s.
+- Pasaron las 121 pruebas de las 13 suites con `./run_tests.sh`, incluidas
+  las de diez zombis, selección de lado, ataque y prioridad de la muerte.
+  Los efectos de color, partículas y sonido siguen pendientes en T-014.
+
+**[Validación inicial de marcha, ataque y muerte](validation/t018/farmhand.mp4)** · 1280 × 720,
 30 cuadros/s, 31.7 s. Grabación sin audio en Forward+ con cámaras de prueba.
 
-- El GLB contiene 15 huesos y cinco clips. El agente mueve el cuerpo y la
+- El GLB inicial tenía 15 huesos y cinco clips. El agente mueve el cuerpo y la
   distancia recorrida ajusta la cadencia de la marcha de dos metros por ciclo.
   El golpe conserva el daño al contacto y el intervalo de T-007.
 - Del inicio al segundo 10 se ven reposo, marcha, ataque, reacción al primer

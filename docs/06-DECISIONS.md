@@ -344,6 +344,26 @@ hueco bajo el coro y probar que el jugador atraviesa la puerta abierta.
 
 ---
 
+## ADR-012 — Una reacción corporal por zombi y disparo
+
+**Estado** — Aceptada.
+
+**Contexto** — Varios perdigones de una descarga pueden alcanzar al mismo
+zombi. Reproducir un clip de cuerpo entero durante la persecución detiene la
+marcha visual mientras el agente continúa avanzando.
+
+**Decisión** — `Weapon` agrupa los impactos por componente `Health` y aplica
+el daño total con la posición media de esos impactos. Si sobrevive, `Health`
+emite `wounded`. El zombi elige el clip según el lado en su espacio local.
+Para daño sin posición usa el clip central.
+
+**Consecuencias** — Cada blanco recibe una actualización de vida por descarga.
+`HitReaction` usa `SkeletonModifier3D` para superponer la reacción al movimiento
+del torso y los brazos. Solo mezcla las piernas en reposo. El ataque mantiene
+su ritmo y la muerte cancela la reacción de inmediato.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

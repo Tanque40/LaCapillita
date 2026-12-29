@@ -221,7 +221,7 @@ func test_the_player_can_shoot_a_zombie_dead() -> void:
 
 	assert_bool(game.player.weapon.try_fire()).is_true()
 	assert_int(zombie.health.current).is_less(zombie.health.max_health)
-	assert_bool(zombie.is_flashing()).is_true()
+	assert_bool(zombie._reaction.active).is_true()
 	await _wait(1.0 / game.player.weapon.stats.shots_per_second + 0.1)
 	assert_bool(game.player.weapon.try_fire()).is_true()
 	assert_array(cleared).is_equal([1])

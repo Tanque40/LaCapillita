@@ -9,6 +9,8 @@ class_name Health extends Node
 signal health_changed(current_health: int, maximum: int)
 ## Se emite UNA sola vez por vida, cuando llega a cero.
 signal died
+## Daño no letal. Un golpe sin punto de contacto se interpreta como frontal.
+signal wounded(world_point: Vector3)
 
 @export var max_health: int = 10
 
@@ -35,7 +37,7 @@ func is_alive() -> bool:
 ## Resta daño. Ignora cantidades no positivas y nunca baja de cero.
 ## Después de morir no acepta más daño, así que `died` no se puede emitir dos
 ## veces aunque lleguen dos golpes letales en el mismo frame.
-func apply_damage(amount: int) -> void:
+func apply_damage(amount: int, world_point: Vector3 = Vector3.INF) -> void:
 	if amount <= 0 or _has_died:
 		return
 
@@ -45,6 +47,8 @@ func apply_damage(amount: int) -> void:
 	if current == 0:
 		_has_died = true
 		died.emit()
+	else:
+		wounded.emit(world_point)
 
 
 # _ready() NO emite health_changed a propósito: en Godot el _ready de un hijo

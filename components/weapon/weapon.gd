@@ -111,6 +111,8 @@ func _shoot_pellets() -> int:
 	if shooter != null:
 		excluded.append(shooter.get_rid())
 
+	# Una sola reacción por blanco, centrada en los perdigones que lo alcanzaron.
+	var impacts: Dictionary[Health, Array] = {}
 	var hits: int = 0
 	for direction: Vector3 in spread_directions(forward, stats.pellets, stats.spread_degrees, _rng):
 		var query := PhysicsRayQueryParameters3D.create(
@@ -127,6 +129,16 @@ func _shoot_pellets() -> int:
 			continue
 		var health: Health = health_of(collider)
 		if health != null:
-			health.apply_damage(stats.damage)
+			if not impacts.has(health):
+				impacts[health] = []
+			var point: Vector3 = result.position
+			impacts[health].append(point)
+
+	for victim: Health in impacts:
+		var points: Array = impacts[victim]
+		var center := Vector3.ZERO
+		for point: Vector3 in points:
+			center += point
+		victim.apply_damage(stats.damage * points.size(), center / points.size())
 
 	return hits

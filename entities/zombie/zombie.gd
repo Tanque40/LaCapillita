@@ -45,10 +45,9 @@ const FLAT_FLOOR_MIN_Y: float = 0.99
 ## A quién persigue. Sin objetivo, se queda quieto.
 @export var target: Node3D
 
-@export_group("Feel")
-## Cuánto dura el destello al recibir un impacto. Es lo único que dice que le
-## diste hasta que haya sonido y partículas (T-014).
-@export var hit_flash_seconds: float = 0.12
+## Franja central de la cápsula en metros. Los impactos a los lados
+## hacen girar el hombro correspondiente.
+const CENTER_HALF_WIDTH: float = 0.09
 
 @onready var health: Health = $Health
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
@@ -56,9 +55,8 @@ const FLAT_FLOOR_MIN_Y: float = 0.99
 @onready var _separation_area: Area3D = $SeparationArea
 @onready var _attack_area: Area3D = $AttackArea
 @onready var _attack_timer: Timer = $AttackTimer
-@onready var _mesh: MeshInstance3D = $Model/Harvest/Skeleton3D/Farmhand
+@onready var _reaction: HitReaction = $Model/Harvest/Skeleton3D/HitReaction
 @onready var _motion: AnimationPlayer = $Model/AnimationPlayer
-@onready var _flash_timer: Timer = $FlashTimer
 @onready var _sensor: CollisionShape3D = $SeparationArea/CollisionShape3D
 
 var _walking: bool = false
@@ -112,9 +110,7 @@ func _ready() -> void:
 	_attack_area.body_exited.connect(_on_attack_area_body_exited)
 
 	health.died.connect(_on_health_died)
-	health.health_changed.connect(_on_health_changed)
-	_flash_timer.wait_time = hit_flash_seconds
-	_flash_timer.timeout.connect(_on_flash_timer_timeout)
+	health.wounded.connect(_on_wounded)
 
 
 func _physics_process(delta: float) -> void:
@@ -142,7 +138,8 @@ func _physics_process(delta: float) -> void:
 
 ## El desplazamiento lo gobierna el agente. El clip solo mueve el esqueleto.
 func _locomotion(speed: float) -> void:
-	if _motion.current_animation in [&"Attack", &"Hit", &"Death"]:
+	_reaction.walking = speed > 0.24
+	if _motion.current_animation in [&"Attack", &"Death"]:
 		return
 	# Histéresis para evitar alternar clips cuando empujan los vecinos.
 	_walking = speed > (0.08 if _walking else 0.24)
@@ -267,22 +264,14 @@ func _on_attack_area_body_exited(body: Node3D) -> void:
 		_prey.erase(prey)
 
 
-## Destello al recibir daño: un parámetro por instancia durante
-## hit_flash_seconds. Los seis perdigones de un tiro llegan en el mismo frame y
-## solo reinician el mismo destello.
-func is_flashing() -> bool:
-	return not _flash_timer.is_stopped()
-
-
-func _on_health_changed(current_health: int, _maximum: int) -> void:
-	if current_health > 0 and not is_flashing():
-		_play_once(&"Hit")
-	_mesh.set_instance_shader_parameter(&"hit", true)
-	_flash_timer.start()
-
-
-func _on_flash_timer_timeout() -> void:
-	_mesh.set_instance_shader_parameter(&"hit", false)
+func _on_wounded(world_point: Vector3) -> void:
+	var side := to_local(world_point).x if world_point.is_finite() else 0.0
+	var clip: StringName = &"Hit"
+	if side > CENTER_HALF_WIDTH:
+		clip = &"HitLeft"
+	elif side < -CENTER_HALF_WIDTH:
+		clip = &"HitRight"
+	_reaction.play(_motion.get_animation(clip))
 
 
 ## El cadáver ya no puede recibir disparos, bloquear al jugador ni separar
@@ -297,5 +286,6 @@ func _on_health_died() -> void:
 	_attack_area.set_deferred("monitoring", false)
 	_separation_area.set_deferred("monitoring", false)
 	($CollisionShape3D as CollisionShape3D).set_deferred("disabled", true)
+	_reaction.stop()
 	_play_once(&"Death")
 	died.emit()

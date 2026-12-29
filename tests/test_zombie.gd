@@ -421,15 +421,44 @@ func test_neighbors_forget_a_dead_zombie() -> void:
 			).is_true()
 
 
-## Lo único que dice que le diste, hasta que haya sonido (T-014).
-func test_flashes_when_hit_and_then_stops() -> void:
-	var zombie: Zombie = _spawn_alone()
-	assert_bool(zombie.is_flashing()).is_false()
+## El impacto no se cancela si el zombi está atacando y se detiene al morir.
+func test_reaction_survives_attack_but_not_death() -> void:
+	var zombie: Zombie = _spawn_prey_at(1.0)[0]
 	zombie.health.apply_damage(1)
-	assert_bool(zombie.is_flashing()).is_true()
-	for i: int in int((zombie.hit_flash_seconds + 0.1) * Engine.physics_ticks_per_second):
-		await get_tree().physics_frame
-	assert_bool(zombie.is_flashing()).is_false()
+	await get_tree().create_timer(0.15).timeout
+	assert_str(zombie._motion.current_animation).is_equal("Attack")
+	assert_bool(zombie._reaction.active).is_true()
+	assert_object(zombie._reaction.clip).is_same(zombie._motion.get_animation(&"Hit"))
+	zombie.health.apply_damage(STATS.max_health)
+	assert_bool(zombie._reaction.active).is_false()
+	assert_str(zombie._motion.current_animation).is_equal("Death")
+
+
+func test_shotgun_uses_local_impact_side_once_per_blast() -> void:
+	var zombie := _spawn_alone()
+	zombie.set_physics_process(false)
+	zombie.rotation.y = PI / 2.0
+	var aim: Node3D = auto_free(Node3D.new())
+	add_child(aim)
+	var weapon: Weapon = auto_free((load("res://components/weapon/weapon.tscn") as PackedScene).instantiate())
+	weapon.stats = SHOTGUN.duplicate()
+	weapon.stats.spread_degrees = 0.0
+	weapon.aim_source = aim
+	add_child(weapon)
+	var wounds: Array[Vector3] = []
+	zombie.health.wounded.connect(func(point: Vector3) -> void: wounds.append(point))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var clips: Array[StringName] = [&"HitRight", &"Hit", &"HitLeft"]
+	for i: int in clips.size():
+		zombie.health.reset()
+		var offset := Vector3((i - 1) * 0.22, 1.2, 0)
+		aim.global_position = zombie.to_global(offset + Vector3.FORWARD * 2.0)
+		aim.look_at(zombie.to_global(offset))
+		assert_int(weapon._shoot_pellets()).is_equal(SHOTGUN.pellets)
+		assert_int(wounds.size()).is_equal(i + 1)
+		assert_object(zombie._reaction.clip).is_same(zombie._motion.get_animation(clips[i]))
+		assert_int(zombie.health.current).is_equal(STATS.max_health - SHOTGUN.pellets * SHOTGUN.damage)
 
 
 ## Jugando: "no muere con tres tiros". Con 6° de dispersión, a 8 m solo
@@ -486,9 +515,10 @@ func test_ten_farmhands_play_independent_combat_clips() -> void:
 	for z: Zombie in horde:
 		assert_str(z._motion.current_animation).is_equal("Attack")
 		z.health.apply_damage(1)
-		assert_str(z._motion.current_animation).is_equal("Hit")
-	await get_tree().create_timer(0.45).timeout
+		assert_object(z._reaction.clip).is_same(z._motion.get_animation(&"Hit"))
+	await get_tree().create_timer(0.85).timeout
 	for z: Zombie in horde:
+		assert_bool(z._reaction.active).is_false()
 		assert_str(z._motion.current_animation).is_equal("Idle")
 		z.health.apply_damage(STATS.max_health)
 		assert_str(z._motion.current_animation).is_equal("Death")

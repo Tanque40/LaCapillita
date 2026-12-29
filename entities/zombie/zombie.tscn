@@ -1,10 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://entities/zombie/zombie.gd" id="1_zombie"]
 [ext_resource type="Resource" path="res://resources/zombie.tres" id="2_stats"]
 [ext_resource type="PackedScene" path="res://components/health/health.tscn" id="3_health"]
 [ext_resource type="PackedScene" path="res://entities/zombie/farmhand.glb" id="4_model"]
 [ext_resource type="Shader" path="res://entities/zombie/farmhand.gdshader" id="5_paint"]
+[ext_resource type="Script" path="res://entities/zombie/hit_reaction.gd" id="6_reaction"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -33,6 +34,10 @@ shape = SubResource("Shape_body")
 
 [node name="Farmhand" parent="Model/Harvest/Skeleton3D"]
 surface_material_override/0 = SubResource("Material_skin")
+
+[node name="HitReaction" type="SkeletonModifier3D" parent="Model/Harvest/Skeleton3D"]
+active = false
+script = ExtResource("6_reaction")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.25
@@ -64,9 +69,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("Shape_attack")
 
 [node name="AttackTimer" type="Timer" parent="."]
-one_shot = true
-
-[node name="FlashTimer" type="Timer" parent="."]
 one_shot = true
 
 [editable path="Model"]
