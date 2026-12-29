@@ -1,9 +1,19 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://components/weapon/weapon.tscn" id="2_weapon"]
 [ext_resource type="Resource" path="res://resources/shotgun.tres" id="3_shotgun"]
 [ext_resource type="PackedScene" path="res://components/health/health.tscn" id="4_health"]
+
+[ext_resource type="Script" path="res://entities/player/combat_feedback.gd" id="5_feedback"]
+[ext_resource type="Shader" path="res://entities/player/combat_feedback.gdshader" id="6_shader"]
+[ext_resource type="AudioStream" path="res://assets/audio/shotgun.wav" id="7_shot"]
+[ext_resource type="AudioStream" path="res://assets/audio/flesh.wav" id="8_flesh"]
+[ext_resource type="AudioStream" path="res://assets/audio/masonry.wav" id="9_masonry"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feedback"]
+resource_local_to_scene = true
+shader = ExtResource("6_shader")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -35,3 +45,35 @@ shooter = NodePath("..")
 
 [node name="Health" parent="." instance=ExtResource("4_health")]
 max_health = 100
+
+[node name="MuzzleLight" type="OmniLight3D" parent="Camera3D"]
+position = Vector3(0.26, -0.2, -0.46)
+light_color = Color(1, 0.65, 0.27, 1)
+light_energy = 0.0
+omni_range = 5.8
+
+[node name="CombatFeedback" type="ColorRect" parent="." node_paths=PackedStringArray("camera", "light")]
+material = SubResource("ShaderMaterial_feedback")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_feedback")
+camera = NodePath("../Camera3D")
+light = NodePath("../Camera3D/MuzzleLight")
+
+[node name="Shot" type="AudioStreamPlayer" parent="CombatFeedback"]
+stream = ExtResource("7_shot")
+max_polyphony = 2
+
+[node name="Flesh" type="AudioStreamPlayer" parent="CombatFeedback"]
+stream = ExtResource("8_flesh")
+
+[node name="Masonry" type="AudioStreamPlayer" parent="CombatFeedback"]
+stream = ExtResource("9_masonry")
+
+[connection signal="fired" from="Weapon" to="CombatFeedback" method="fire"]
+[connection signal="impacted" from="Weapon" to="CombatFeedback" method="impact"]
+[connection signal="wounded" from="Health" to="CombatFeedback" method="hurt"]

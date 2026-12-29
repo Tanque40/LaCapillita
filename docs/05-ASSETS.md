@@ -84,6 +84,8 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/end_screen.tscn` |
 | `entities/exit_door/leaf.glb` (+ `source/leaf.blend`) | Hoja de cedro, relieve solar y filos dorados | Modelo original en Blender | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
 | `entities/exit_door/dawn.gdshader` | Amanecer en la sierra | Shader original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
+| `assets/audio/shotgun.wav`, `flesh.wav`, `masonry.wav` | Escopeta, impacto corporal y golpe contra la mampostería | Síntesis original de ruido filtrado, transitorios y reflexiones | Propio | Integrados, mono a 44.1 kHz | `entities/player/player.tscn` |
+| `entities/player/combat_feedback.gdshader`, `entities/zombie/impact_burst.gdshader` | Fogonazo, borde de daño, gotas borgoña y motas doradas | Shaders originales | Propio | Integrados | Jugador y zombi |
 | `entities/exit_door/open.wav` | Campanadas y apertura de la puerta | Síntesis original | Propio | Integrado | `entities/exit_door/exit_door.tscn` |
 | `ui/victory_emblem.svg` | Tres veladoras y cempasúchil | Dibujo vectorial original con motivos del emblema de derrota | Propio | Integrado | `ui/end_screen.tscn` |
 

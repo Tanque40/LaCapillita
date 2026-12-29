@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entities/zombie/zombie.gd" id="1_zombie"]
 [ext_resource type="Resource" path="res://resources/zombie.tres" id="2_stats"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://entities/zombie/farmhand.glb" id="4_model"]
 [ext_resource type="Shader" path="res://entities/zombie/farmhand.gdshader" id="5_paint"]
 [ext_resource type="Script" path="res://entities/zombie/hit_reaction.gd" id="6_reaction"]
+
+[ext_resource type="Script" path="res://entities/zombie/impact_burst.gd" id="7_burst"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -38,6 +40,12 @@ surface_material_override/0 = SubResource("Material_skin")
 [node name="HitReaction" type="SkeletonModifier3D" parent="Model/Harvest/Skeleton3D"]
 active = false
 script = ExtResource("6_reaction")
+
+[node name="ImpactBurst" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("skin", "skeleton")]
+cast_shadow = 0
+script = ExtResource("7_burst")
+skin = NodePath("../Model/Harvest/Skeleton3D/Farmhand")
+skeleton = NodePath("../Model/Harvest/Skeleton3D")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.25

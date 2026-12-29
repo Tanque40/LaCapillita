@@ -11,6 +11,8 @@ signal health_changed(current_health: int, maximum: int)
 signal died
 ## Daño no letal. Un golpe sin punto de contacto se interpreta como frontal.
 signal wounded(world_point: Vector3)
+## Incluye el golpe final. Restaurar vida no produce un impacto.
+signal damaged(world_point: Vector3, lethal: bool)
 
 @export var max_health: int = 10
 
@@ -44,8 +46,9 @@ func apply_damage(amount: int, world_point: Vector3 = Vector3.INF) -> void:
 	current = maxi(current - amount, 0)
 	health_changed.emit(current, max_health)
 
-	if current == 0:
-		_has_died = true
+	_has_died = current == 0
+	damaged.emit(world_point, _has_died)
+	if _has_died:
 		died.emit()
 	else:
 		wounded.emit(world_point)

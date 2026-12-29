@@ -111,6 +111,7 @@ func _ready() -> void:
 
 	health.died.connect(_on_health_died)
 	health.wounded.connect(_on_wounded)
+	health.damaged.connect(($ImpactBurst as ImpactBurst).burst)
 
 
 func _physics_process(delta: float) -> void:

@@ -7,6 +7,8 @@ class_name Weapon extends Node3D
 
 ## Se emite en cada disparo con cuántos perdigones impactaron algo.
 signal fired(pellets_hit: int)
+## Una respuesta sonora por descarga. En impactos mixtos predomina el cuerpo.
+signal impacted(hit_body: bool)
 ## Se emite cuando cambia la munición. Lo va a consumir el HUD (T-010).
 signal ammo_changed(current: int, maximum: int)
 
@@ -141,4 +143,6 @@ func _shoot_pellets() -> int:
 			center += point
 		victim.apply_damage(stats.damage * points.size(), center / points.size())
 
+	if hits > 0:
+		impacted.emit(not impacts.is_empty())
 	return hits

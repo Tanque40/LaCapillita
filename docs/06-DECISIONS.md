@@ -364,6 +364,28 @@ su ritmo y la muerte cancela la reacción de inmediato.
 
 ---
 
+## ADR-013 — Separar los efectos de impacto de la reacción corporal
+
+**Estado** — Aceptada.
+
+**Contexto** — Un disparo letal debe producir la salpicadura y apagar los
+ojos aunque `Death` sustituya la reacción de T-018. Reponer vida tampoco
+debe producir efectos.
+
+**Decisión** — `Health.damaged` incluye el punto y si el daño fue letal.
+`wounded` sigue reservado al daño no letal. Cada zombi reutiliza un
+`MultiMesh` para las gotas, las motas y los dos halos. Los halos siguen
+la pose final de la cabeza. El material de la piel recibe parámetros por
+instancia para evitar iluminar a toda la horda.
+
+**Consecuencias** — El arma avisa una sola vez por descarga con impacto. Si
+hay perdigones en el cuerpo y en la pared, se oye el impacto corporal. El
+jugador conserva la orientación de la cámara y de los rayos al sacudirse la
+imagen. Si cambia el modelo de la cabeza, revisar los centros de los ojos
+en `ImpactBurst.EYES`.
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

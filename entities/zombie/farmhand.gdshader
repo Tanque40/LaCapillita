@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
+instance uniform float pulse = 0.0;
+instance uniform float life = 1.0;
+instance uniform vec3 wound = vec3(0.0);
 varying vec3 cell;
 
 void vertex() {
@@ -15,6 +18,13 @@ void fragment() {
 	EMISSION = paint * 0.17;
 	// Solo el centro de los ojos lleva este pigmento de oro claro.
 	if (paint.r > 0.96 && paint.g > 0.72) {
-		EMISSION = vec3(4.5, 2.2, 0.16);
+		ALBEDO *= life;
+		EMISSION = vec3(4.5, 2.2, 0.16) * life * (1.0 + 5.0 * pulse);
+	} else if (pulse > 0.0) {
+		// La cápsula sobresale respecto al pecho y los brazos.
+		float radius = distance(pixel / 112.0, wound);
+		float stain = pulse * (1.0 - smoothstep(0.19, 0.46, radius));
+		ALBEDO *= mix(vec3(1.0), vec3(1.4, 0.13, 0.36), stain);
+		EMISSION += vec3(0.17, 0.0, 0.019) * grain * stain;
 	}
 }

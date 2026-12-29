@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 17 hechas · 1 en validación · 1 en curso · 6 pendientes.**
+**25 tareas · 18 hechas · 1 en validación · 1 en curso · 5 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -34,7 +34,7 @@ esfuerzo y se conservan para aprender de las estimaciones anteriores.
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Pendiente |
 | Arte | T-020 | Materiales y decoración de la capilla | En curso |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
-| Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Pendiente |
+| Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
 | Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
@@ -591,20 +591,45 @@ colgante. Cruzar la salida bajo el coro y reiniciar con R.
 
 ---
 
-### T-014 — Game feel · 5 h
-**Depende de:** T-008
-- [ ] Sacudida de cámara al disparar
-- [ ] Destello y sonido de disparo
-- [ ] Sonido distinto al impactar zombi y al impactar pared
-- [ ] Probar un toque borgoña breve en el punto de impacto que conserve la
-      textura y las sombras. Evitar teñir todo el cuerpo.
-- [ ] Añadir una salpicadura pequeña de sangre oscura pixelada.
-- [ ] Intensificar un instante el punto dorado de los ojos al recibir un
-      disparo y soltar unas motas doradas. Apagar el brillo al morir.
-- [ ] Retroalimentación visible al recibir daño
-- [ ] La primera aparición de cada efecto durante una partida nueva se reproduce sin congelar la imagen.
+### T-014 — Respuesta visual y sonora del combate · ✅ HECHA
+**Depende de** T-008 y T-018.
 
-Probar en una sesión con caché de sombreadores nueva y repetir con la caché ya creada.
+- [x] Sacudir la cámara brevemente sin cambiar la puntería.
+- [x] Iluminar el entorno y reproducir el sonido de la escopeta al disparar.
+- [x] Distinguir un impacto en el cuerpo de uno en la pared por el sonido.
+- [x] Conservar la textura y las sombras bajo el toque borgoña localizado.
+- [x] Lanzar gotas de sangre pixelada desde el punto de impacto.
+- [x] Iluminar los ojos durante 0.2 s y soltar motas doradas. Al morir, el
+      brillo se extingue en los primeros 0.78 s de la caída.
+- [x] Mostrar un borde borgoña al recibir daño sin cubrir la mira ni el HUD.
+- [x] Comprobar el primer uso de cada efecto con caché nueva y reutilizada.
+
+**[Comparativa en Godot con sonido](validation/t014/impacts.mp4)** · 1280 × 720,
+30 cuadros/s, 20.4 s. En la primera toma se desactivaron los efectos para
+aislar la animación de T-018. A partir de 0:03 se ven los impactos con los
+efectos activos, a 0:05 el detalle a un cuarto de velocidad y a 0:09 la
+caída. Desde 0:13 se oyen los dos tipos de impacto en primera persona y se
+ve el golpe del zombi cuando la vida baja de 100 a 75.
+
+**Validación** — Godot 4.7.2, Forward+ con Metal en M5 Pro. En la nave, con
+diez zombis, se midieron 18 cuadros desde cada evento. Se abrió una sesión
+con un directorio de usuario vacío y se repitió con el mismo directorio.
+Máximo intervalo entre cuadros en milisegundos por sesión:
+
+| Evento | Caché nueva | Caché reutilizada |
+|---|---:|---:|
+| Primer disparo al zombi | 9.8 | 9.2 |
+| Disparo a la pared | 8.5 | 11.8 |
+| Daño al jugador | 9.3 | 8.6 |
+| Diez reacciones simultáneas | 10.1 | 22.8 |
+| Impacto letal | 9.0 | 10.1 |
+
+Se repitió la medición tras una pausa del dibujo en segundo plano, contando
+los cuadros dibujados y forzando el dibujo cuando Godot lo omitía. Los datos
+son de esta máquina. La prueba de rendimiento de T-006 en Windows sigue abierta.
+Para repetir la prueba funcional, ejecutar `./run_tests.sh`. La suite
+`test_combat_feedback.gd` comprueba la puntería, la selección de sonido,
+el borde de daño y la independencia de los efectos en diez zombis.
 
 ---
 
@@ -683,7 +708,7 @@ quedan para T-018.
   el paso. El torso, la cabeza y el sombrero recuperan la postura en 0.57 s.
 - Pasaron las 121 pruebas de las 13 suites con `./run_tests.sh`, incluidas
   las de diez zombis, selección de lado, ataque y prioridad de la muerte.
-  Los efectos de color, partículas y sonido siguen pendientes en T-014.
+  Los efectos de color, partículas y sonido se integraron en T-014.
 
 **[Validación inicial de marcha, ataque y muerte](validation/t018/farmhand.mp4)** · 1280 × 720,
 30 cuadros/s, 31.7 s. Grabación sin audio en Forward+ con cámaras de prueba.
