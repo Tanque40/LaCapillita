@@ -31,7 +31,7 @@ shape = SubResource("Shape_body")
 
 [node name="Model" parent="." instance=ExtResource("4_model")]
 
-[node name="Farmhand" parent="Model"]
+[node name="Farmhand" parent="Model/Harvest/Skeleton3D"]
 surface_material_override/0 = SubResource("Material_skin")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]

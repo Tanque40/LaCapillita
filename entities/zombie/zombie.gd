@@ -29,14 +29,15 @@ class_name Zombie extends CharacterBody3D
 ## alcance. Todo por señales del Area3D y del AttackTimer, nada por frame.
 ##
 ## Al morir deja de perseguir y de pegar en ese mismo instante, avisa con
-## `died` y se borra del árbol al final del frame.
+## `died` y deja terminar la caída antes de retirar el modelo.
 
-## Se emite una vez, al morir, justo antes de borrarse. Las oleadas (T-009)
-## la escuchan para saber cuántos quedan.
+## La oleada registra la baja una sola vez, al empezar la caída.
 signal died
 
 ## El ángulo áureo reparte las preferencias sin repetir parejas izquierda/derecha.
 const GOLDEN_ANGLE: float = 2.39996323
+## Distancia cubierta por un ciclo completo de dos pasos en el GLB.
+const STRIDE_METERS: float = 2.0
 const WORLD_MASK: int = 1
 const FLAT_FLOOR_MIN_Y: float = 0.99
 
@@ -55,10 +56,12 @@ const FLAT_FLOOR_MIN_Y: float = 0.99
 @onready var _separation_area: Area3D = $SeparationArea
 @onready var _attack_area: Area3D = $AttackArea
 @onready var _attack_timer: Timer = $AttackTimer
-@onready var _mesh: MeshInstance3D = $Model/Farmhand
+@onready var _mesh: MeshInstance3D = $Model/Harvest/Skeleton3D/Farmhand
+@onready var _motion: AnimationPlayer = $Model/AnimationPlayer
 @onready var _flash_timer: Timer = $FlashTimer
 @onready var _sensor: CollisionShape3D = $SeparationArea/CollisionShape3D
 
+var _walking: bool = false
 var _speed: float
 var _side: float
 var _room: float = 0.0
@@ -78,6 +81,10 @@ func _ready() -> void:
 	# el padre), así que se le pasa la vida del .tres y se reinicia.
 	health.max_health = stats.max_health
 	health.reset()
+	_motion.get_animation(&"Idle").loop_mode = Animation.LOOP_LINEAR
+	_motion.get_animation(&"Walk").loop_mode = Animation.LOOP_LINEAR
+	_motion.animation_finished.connect(_on_motion_finished)
+	_locomotion(0.0)
 
 	# Al nacer basta el índice entre hermanos. Se guarda el resultado para
 	# que eliminar un vecino no cambie de lado a los demás.
@@ -129,6 +136,32 @@ func _physics_process(delta: float) -> void:
 
 	if not direction.is_zero_approx():
 		look_at(global_position + direction, Vector3.UP)
+	var travel := get_position_delta()
+	_locomotion(Vector2(travel.x, travel.z).length() / delta)
+
+
+## El desplazamiento lo gobierna el agente. El clip solo mueve el esqueleto.
+func _locomotion(speed: float) -> void:
+	if _motion.current_animation in [&"Attack", &"Hit", &"Death"]:
+		return
+	# Histéresis para evitar alternar clips cuando empujan los vecinos.
+	_walking = speed > (0.08 if _walking else 0.24)
+	var clip: StringName = &"Walk" if _walking else &"Idle"
+	if _motion.current_animation != clip:
+		_motion.play(clip, 0.12)
+		var phase := fposmod(get_index() * GOLDEN_ANGLE, TAU) / TAU
+		_motion.seek(phase * _motion.current_animation_length)
+	_motion.speed_scale = speed * _motion.current_animation_length / STRIDE_METERS if _walking else 1.0
+
+
+func _play_once(clip: StringName) -> void:
+	_motion.speed_scale = 1.0
+	_motion.play(clip, 0.06)
+
+
+func _on_motion_finished(clip: StringName) -> void:
+	if clip == &"Death":
+		queue_free()
 
 
 ## Dirección horizontal hacia el siguiente punto de la ruta, o cero si no hay
@@ -212,8 +245,9 @@ func _on_repath_timer_timeout() -> void:
 ## llaman la entrada de una presa y el fin del enfriamiento; así, si sigue
 ## pegado, el siguiente golpe cae justo al terminar el AttackTimer.
 func _try_attack() -> void:
-	if _prey.is_empty() or not _attack_timer.is_stopped():
+	if not health.is_alive() or _prey.is_empty() or not _attack_timer.is_stopped():
 		return
+	_play_once(&"Attack")
 	_prey[0].apply_damage(stats.attack_damage)
 	_attack_timer.start()
 
@@ -240,7 +274,9 @@ func is_flashing() -> bool:
 	return not _flash_timer.is_stopped()
 
 
-func _on_health_changed(_current_health: int, _maximum: int) -> void:
+func _on_health_changed(current_health: int, _maximum: int) -> void:
+	if current_health > 0 and not is_flashing():
+		_play_once(&"Hit")
 	_mesh.set_instance_shader_parameter(&"hit", true)
 	_flash_timer.start()
 
@@ -249,12 +285,17 @@ func _on_flash_timer_timeout() -> void:
 	_mesh.set_instance_shader_parameter(&"hit", false)
 
 
-## Apaga todo lo que podría seguir actuando en lo que queda del frame (un golpe
-## del AttackTimer, un paso de física) antes de avisar y borrarse.
+## El cadáver ya no puede recibir disparos, bloquear al jugador ni separar
+## vecinos. Las formas cambian de manera diferida durante una consulta física.
 func _on_health_died() -> void:
 	set_physics_process(false)
+	velocity = Vector3.ZERO
+	_repath_timer.stop()
 	_attack_timer.stop()
 	_prey.clear()
+	_neighbors.clear()
 	_attack_area.set_deferred("monitoring", false)
+	_separation_area.set_deferred("monitoring", false)
+	($CollisionShape3D as CollisionShape3D).set_deferred("disabled", true)
+	_play_once(&"Death")
 	died.emit()
-	queue_free()

@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**25 tareas · 16 hechas · 1 en validación · 1 en curso · 7 pendientes.**
+**25 tareas · 17 hechas · 1 en validación · 1 en curso · 6 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-018, esqueleto y animaciones del campesino. La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-019, modelo de la escopeta. La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
 
@@ -30,7 +30,7 @@ esfuerzo y se conservan para aprender de las estimaciones anteriores.
 | Partida completa | T-025 | Veladora colgante frente al coro | Hecha |
 | Arte | T-016 | Dirección artística y paleta | Hecha |
 | Arte | T-017 | Modelo y texturas del zombi | Hecha |
-| Arte | T-018 | Esqueleto y animaciones del zombi | Pendiente |
+| Arte | T-018 | Esqueleto y animaciones del zombi | Hecha |
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Pendiente |
 | Arte | T-020 | Materiales y decoración de la capilla | En curso |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
@@ -232,7 +232,7 @@ contador de Godot cada segundo con los diez zombis de `dev_chapel.tscn`.
 
 La cámara externa mostró que la horda rodea las bancas, cambia de ruta y
 atraviesa la puerta del coro. Las cápsulas se solapan parcialmente al formar
-fila, pero ninguna quedó atascada. Repetir con las animaciones en T-018.
+fila, pero ninguna quedó atascada. Prueba repetida con animaciones en T-018.
 Las muestras del Mac no permiten certificar el rendimiento de la RTX 2060.
 
 Lo que costó, por si vuelve a pasar:
@@ -306,8 +306,8 @@ dos segundos. Es un primer número para ajustar jugando.
 `tests/test_zombie.gd`, `scenes/dev_chapel.tscn`, `scenes/dev_sandbox.tscn`
 
 Al morir, el zombi apaga su física, su golpe y su `AttackArea` en ese mismo
-instante, emite `died` y hace `queue_free()`. Así no puede colarse un último
-golpe en el frame en que muere.
+instante y emite `died`. Desde T-018, `queue_free()` espera al final de la
+caída. El cadáver ya no golpea ni interfiere con el paso del jugador.
 
 - [x] Muere con los impactos que dicen los `.tres`, ni uno más —
       `test_dies_with_exactly_the_pellets_the_stats_say` (10 perdigones de 2
@@ -320,7 +320,7 @@ golpe en el frame en que muere.
 - [x] Emite una señal que otro sistema pueda escuchar: `Zombie.died`, sin
       argumentos (quien la escuche puede usar `bind` si necesita saber cuál fue)
 La comprobación visual de que el enemigo desaparece y de que el depurador
-queda limpio se repetirá con el modelo animado en T-018.
+queda limpio se repitió con el modelo animado en T-018.
 
 **Dianas borradas:** `entities/test_target/` ya no existe. En `dev_sandbox.tscn`
 las tres dianas son ahora tres zombis quietos (sin objetivo y sin navmesh, no
@@ -655,16 +655,35 @@ quedan para T-018.
 
 ---
 
-### T-018 — Animar el zombi
+### T-018 — Animar el zombi · ✅ HECHA
 **Depende de** T-017. Revisar el modelo y la escena de `entities/zombie/`.
 
-- [ ] Preparar el esqueleto y los pesos de la malla en Blender.
-- [ ] Integrar reposo, marcha, ataque, reacción al daño y muerte.
-- [ ] Confirmar que el zombi deja de atacar al morir y que la oleada registra
+- [x] Preparar el esqueleto y los pesos de la malla en Blender.
+- [x] Integrar reposo, marcha, ataque, reacción al daño y muerte.
+- [x] Confirmar que el zombi deja de atacar al morir y que la oleada registra
       una sola baja aunque la animación siga visible.
-- [ ] Repetir la persecución de diez zombis en la nave y el coro. Revisar los
+- [x] Repetir la persecución de diez zombis en la nave y el coro. Revisar los
       solapamientos en la puerta, el contacto con el suelo y la desaparición
       final sin errores en el depurador.
+
+**[Video de validación en Godot](validation/t018/farmhand.mp4)** · 1280 × 720,
+30 cuadros/s, 31.7 s. Grabación sin audio en Forward+ con cámaras de prueba.
+
+- El GLB contiene 15 huesos y cinco clips. El agente mueve el cuerpo y la
+  distancia recorrida ajusta la cadencia de la marcha de dos metros por ciclo.
+  El golpe conserva el daño al contacto y el intervalo de T-007.
+- Del inicio al segundo 10 se ven reposo, marcha, ataque, reacción al primer
+  disparo de la escopeta y muerte al segundo. La baja se emite una vez al
+  comenzar la caída de 1.4 s. Se desactivan colisión, sensores y persecución.
+- En `dev_chapel.tscn`, con la vida del jugador aumentada solo para filmar,
+  los diez caminaron y atacaron tanto en la nave como en el coro. Se revisaron
+  el apoyo de las botas y el paso por el vano. Ninguno se atascó. Se pueden
+  cruzar los brazos en el grupo apretado. Los zombis mantienen la separación
+  suave de T-024. Para la última toma se aplicó daño letal escalonado a los
+  diez en la prueba. Se registraron diez bajas y quedaron cero cuerpos.
+- Repetir con `./run_tests.sh`. Pasaron 120 pruebas en 13 suites. Se cubren
+  combate simultáneo contra diez blancos, llegada al coro, golpe interrumpido,
+  colisión desactivada, baja única y limpieza al finalizar la animación.
 
 ---
 

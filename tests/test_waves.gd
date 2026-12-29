@@ -66,7 +66,7 @@ func _living_zombies(game: Game) -> Array[Zombie]:
 	var living: Array[Zombie] = []
 	for child: Node in game.get_node("Zombies").get_children():
 		var zombie: Zombie = child as Zombie
-		if zombie != null and not zombie.is_queued_for_deletion():
+		if zombie != null and zombie.health.is_alive() and not zombie.is_queued_for_deletion():
 			living.append(zombie)
 	return living
 
@@ -113,6 +113,10 @@ func test_the_next_wave_waits_for_the_last_zombie_and_the_pause() -> void:
 	assert_array(cleared).is_empty()
 
 	_kill(horde[1])
+	assert_int(game.zombies_alive()).is_equal(0)
+	assert_str(horde[1]._motion.current_animation).is_equal("Death")
+	horde[1].health.apply_damage(1)
+	assert_int(game.zombies_alive()).is_equal(0)
 	assert_array(cleared).is_equal([1])
 	await _wait(pause * 0.5)
 	assert_int(game.wave_number).override_failure_message(

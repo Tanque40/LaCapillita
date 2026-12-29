@@ -78,7 +78,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `assets/chapel/furnishings.glb` (+ `source/furnishings.blend`) | Bancas, portal, retablo, flores y máscara de sombras | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
 | `assets/chapel/limewash.gdshader`, `pigment.gdshader` | Cal, tabique, losetas, madera, vidrio y pigmentos | Shaders originales | Propio | Integrados | `scenes/chapel.tscn`, puerta |
 | `entities/candle/enamel.gdshader`, `flame.gdshader` | Vidrio, oro, llama y aureola | Shaders originales | Propio | Integrados | Veladoras |
-| `entities/zombie/farmhand.glb` (+ `source/farmhand.blend`) y `farmhand.gdshader` | Campesino de 2 668 triángulos, pintura por vértice, grano procedural y ojos emisivos | Modelo y shader originales | Propio | Integrado, sin rig | `entities/zombie/zombie.tscn` |
+| `entities/zombie/farmhand.glb` (+ `source/farmhand.blend`) y `farmhand.gdshader` | Campesino de 2 668 triángulos, pintura por vértice, grano procedural y ojos emisivos | Modelo y shader originales | Propio | Con esqueleto de 15 huesos y cinco clips | `entities/zombie/zombie.tscn` |
 | `entities/candle/votive.glb` (+ `source/votive.blend`) | Veladora borgoña, filigrana, corazón y cempasúchil | Modelo original en Blender | Propio | Integrado | `entities/candle/candle.tscn` |
 | `entities/candle/hanger/hanger.glb` (+ `source/hanger.blend`) | Bandeja con cadenas y aureola de latón | Modelo original en Blender | Propio | Integrado | `scenes/game.tscn` |
 | `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/end_screen.tscn` |
@@ -133,6 +133,9 @@ el "frente" del nivel hacia +Y.
 - Hasta 500 triángulos por banca, 2 500 por hoja, 5 100 por veladora con
   sus adornos y 35 000 para el conjunto fijo de mobiliario. Revisar primero
   los ramos secos si se necesita simplificar.
-- Hasta 3 000 triángulos por campesino. Para T-018 partir de un máximo de
-  24 huesos por personaje y comprobar la horda antes de aumentarlo.
+- Hasta 3 000 triángulos por campesino. T-018 usa 15 de los 24 huesos previstos.
+  Las acciones editables de Blender se exportan en el mismo GLB. `Idle` y
+  `Walk` se repiten. `Attack`, `Hit` y `Death` se reproducen una vez.
+  El sombrero y los ojos siguen el hueso de la cabeza. Ver el
+  [video en Godot](validation/t018/farmhand.mp4).
 - El rendimiento de referencia en RTX 2060 sigue por medir.

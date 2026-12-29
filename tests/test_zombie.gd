@@ -115,15 +115,19 @@ func test_a_horde_reaches_the_loft() -> void:
 		zombie.global_position = spot
 		horde.append(zombie)
 
+	var walked: Dictionary[Zombie, bool] = {}
 	var arrived: int = 0
 	for i: int in int(HORDE_TIMEOUT_SECONDS * Engine.physics_ticks_per_second):
 		await get_tree().physics_frame
 		arrived = 0
 		for zombie: Zombie in horde:
+			if zombie._motion.current_animation == &"Walk":
+				walked[zombie] = true
 			if zombie.global_position.distance_to(goal.global_position) < 3.0:
 				arrived += 1
 		if arrived == horde.size():
 			break
+	assert_int(walked.size()).is_equal(horde.size())
 	assert_int(arrived).override_failure_message(
 		"Solo %d de %d llegaron al coro" % [arrived, horde.size()]
 	).is_equal(horde.size())
@@ -339,8 +343,18 @@ func test_dies_with_exactly_the_pellets_the_stats_say() -> void:
 	assert_bool(is_instance_valid(zombie) and not zombie.is_queued_for_deletion()).is_true()
 	zombie.health.apply_damage(SHOTGUN.damage)
 	assert_int(deaths[0]).is_equal(1)
-	assert_bool(zombie.is_queued_for_deletion()).is_true()
-	await get_tree().process_frame
+	# La baja precede al fin de la caída. Otro perdigón no suma otra muerte.
+	zombie.health.apply_damage(SHOTGUN.damage)
+	assert_bool(zombie.is_queued_for_deletion()).is_false()
+	assert_bool(zombie.is_physics_processing()).is_false()
+	assert_str(zombie._motion.current_animation).is_equal("Death")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_bool((zombie.get_node("CollisionShape3D") as CollisionShape3D).disabled).is_true()
+	assert_bool(zombie._attack_area.monitoring).is_false()
+	assert_bool(zombie._separation_area.monitoring).is_false()
+	assert_int(deaths[0]).is_equal(1)
+	await get_tree().create_timer(1.7).timeout
 	assert_bool(is_instance_valid(zombie)).is_false()
 
 
@@ -442,3 +456,45 @@ func test_two_blasts_still_kill_it_at_eight_meters() -> void:
 	assert_float(damage_per_blast).override_failure_message(
 		"A 8 m cada tiro mete %.1f de daño: no bastan dos para %d de vida" % [damage_per_blast, STATS.max_health]
 	).is_greater_equal(STATS.max_health / 2.0)
+
+## Diez instancias y diez blancos separados para comprobar los clips simultáneos
+## sin depender del orden en que la horda alcanza a un único jugador.
+func test_ten_farmhands_play_independent_combat_clips() -> void:
+	var chapel: Node3D = auto_free(CHAPEL_SCENE.instantiate())
+	add_child(chapel)
+	var horde: Array[Zombie] = []
+	var deaths: Array[int] = [0]
+	for i: int in 10:
+		var z := ZOMBIE_SCENE.instantiate() as Zombie
+		z.position = Vector3((i % 5 - 2) * 1.9, 0.02, 8.0 if i < 5 else -8.0)
+		chapel.add_child(z)
+		horde.append(z)
+		z.died.connect(func() -> void: deaths[0] += 1)
+		assert_str(z._motion.current_animation).is_equal("Idle")
+		var prey := StaticBody3D.new()
+		prey.collision_layer = 2
+		prey.collision_mask = 0
+		prey.position = z.position + Vector3.FORWARD
+		var shape := CollisionShape3D.new()
+		shape.shape = CapsuleShape3D.new()
+		shape.position.y = 0.9
+		prey.add_child(shape)
+		prey.add_child(Health.new())
+		chapel.add_child(prey)
+	for tick: int in 6:
+		await get_tree().physics_frame
+	for z: Zombie in horde:
+		assert_str(z._motion.current_animation).is_equal("Attack")
+		z.health.apply_damage(1)
+		assert_str(z._motion.current_animation).is_equal("Hit")
+	await get_tree().create_timer(0.45).timeout
+	for z: Zombie in horde:
+		assert_str(z._motion.current_animation).is_equal("Idle")
+		z.health.apply_damage(STATS.max_health)
+		assert_str(z._motion.current_animation).is_equal("Death")
+		z.health.apply_damage(1)
+	assert_int(deaths[0]).is_equal(10)
+	await get_tree().create_timer(1.7).timeout
+	for z: Zombie in horde:
+		assert_bool(is_instance_valid(z)).is_false()
+	assert_int(deaths[0]).is_equal(10)
