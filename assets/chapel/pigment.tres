@@ -1,6 +1,8 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
 
+[ext_resource type="Texture3D" path="res://assets/chapel/atmosphere/daylight.res" id="17_sky"]
 [ext_resource type="Shader" path="res://assets/chapel/pigment.gdshader" id="1_paint"]
 
 [resource]
 shader = ExtResource("1_paint")
+shader_parameter/daylight = ExtResource("17_sky")

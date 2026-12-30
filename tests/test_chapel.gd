@@ -4,6 +4,7 @@
 ## Que se sienta bien recorrerla no se prueba aquí: eso se camina.
 extends GdUnitTestSuite
 
+const Sunbeams = preload("res://assets/chapel/atmosphere/sunbeams.gd")
 const CHAPEL_SCENE: PackedScene = preload("res://scenes/chapel.tscn")
 
 ## Tolerancia horizontal y vertical para dar por alcanzado un punto.
@@ -170,3 +171,45 @@ func test_sunbeams_use_only_the_west_windows_without_blocking_the_aisle() -> voi
 		assert_int(batch.multimesh.instance_count % west.size()).is_equal(0)
 		assert_int(batch.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	assert_bool(beams.find_children("*", "CollisionObject3D", true, false).is_empty()).is_true()
+
+
+func test_daylight_is_blocked_by_the_shell_without_interior_fill() -> void:
+	var chapel := await _spawn()
+	var blockout := chapel.get_node("NavigationRegion3D/Blockout")
+	for part: String in ["wall_west", "wall_east", "ceiling", "wall_entrance_lintel"]:
+		var mesh := blockout.get_node(part) as MeshInstance3D
+		assert_int(mesh.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	assert_bool((chapel.get_node("Sun") as DirectionalLight3D).shadow_enabled).is_true()
+	assert_bool((chapel.get_node("Furnishings/SunScreen") as MeshInstance3D).visible).is_false()
+	for light: OmniLight3D in chapel.find_children("*", "OmniLight3D", true, false):
+		assert_float(light.light_energy).is_equal(0.0)
+	var plaster: ShaderMaterial = chapel.get("lime")
+	var volume := plaster.get_shader_parameter("daylight") as Texture3D
+	assert_object(volume).is_not_null()
+
+
+func test_beams_pass_through_both_faces_of_the_west_wall() -> void:
+	var chapel := await _spawn()
+	var blockout := chapel.get_node("NavigationRegion3D/Blockout")
+	var sun := -(chapel.get_node("Sun") as DirectionalLight3D).basis.z
+	var mesh := blockout.get_node("wall_west") as MeshInstance3D
+	var wall := mesh.transform * mesh.get_aabb()
+	var pillar := blockout.get_node("pillar_0") as MeshInstance3D
+	var obstacles := TriangleMesh.new()
+	obstacles.create_from_faces(pillar.transform * pillar.mesh.get_faces())
+	var intercepted := false
+	for pane: MeshInstance3D in blockout.find_children("window_west_*", "MeshInstance3D", false, false):
+		var bounds := pane.transform * pane.get_aabb()
+		var hole := Sunbeams.opening(bounds, wall, sun)
+		for i: int in Sunbeams.LAYERS:
+			var ray := Sunbeams.layer_transform(hole, sun, obstacles, i)
+			var start := ray.origin + ray.basis.y * 0.5
+			var end := ray.origin - ray.basis.y * 0.5
+			assert_float(start.x).is_equal_approx(wall.end.x, 0.001)
+			assert_float((end - start).normalized().dot(sun)).is_equal_approx(1.0, 0.001)
+			for point: Vector3 in [start, start - sun * (wall.size.x / sun.x)]:
+				assert_float(point.y).is_between(bounds.position.y, bounds.end.y)
+				assert_float(point.z).is_between(bounds.position.z, bounds.end.z)
+			if end.y > 0.1:
+				intercepted = true
+	assert_bool(intercepted).is_true()

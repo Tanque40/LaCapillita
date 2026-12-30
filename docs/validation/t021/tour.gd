@@ -45,6 +45,7 @@ func _take(title: String, eye: Vector3, target: Vector3, angle: float, travel: V
 				(child as Candle).ignite()
 		var t := smoothstep(0.0, 209.0, float(maxi(0, j - 1)))
 		camera.look_at_from_position(eye + travel * t, target)
+		camera.force_update_transform()
 		await process_frame
 		if sample and j not in [34, 187]:
 			continue

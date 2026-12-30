@@ -29,10 +29,12 @@ ocho bancas de tablones estrechos. Tres tienen el respaldo astillado.
 | `#FF8508` y `#FFC121` | Cempasúchil intacto tras la mecha |
 | `#EEE1CB` y `#CFB79B` | Ramos secos, pétalos y bordado envejecido |
 
-La [iluminación de la capilla](validation/t021/README.md) usa el sol para las
-sombras largas y reserva los tonos ciruela para el relleno. Los cuatro
-ventanales altos del oeste guían los haces y el polvo. El altar, el coro,
-la cripta y el umbral conservan sus luces locales.
+La [iluminación de la capilla](validation/t021/README.md) proyecta el sol
+a través de las cuatro ventanas del oeste. Los once vidrios contribuyen
+al volumen precalculado de luz difusa de los materiales de la capilla.
+La cripta, el altar y el coro quedan en penumbra hasta encender las veladoras.
+No hay lámparas interiores permanentes. El umbral se ilumina al abrir.
+Si cambia la arquitectura o el sol, hay que regenerar el volumen.
 
 El vaso conserva el borgoña al arder. La cruz, el corazón y las guías
 florales recuerdan un exvoto. El aro de luz y las motas nacen con la llama.
@@ -108,7 +110,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `assets/chapel/chapel_details.glb` (+ `source/chapel_details.blend`) | Pila, paloma, confesionario, nichos, lápidas, campana, vigas, cenefas y marcos | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
 | `assets/chapel/offering/` | Exvoto de los Ortega | Dibujo SVG y shader originales, fuentes del sistema | Propio | Integrado | `scenes/chapel.tscn`, `translations/strings.csv` |
 | `assets/chapel/crypt/` | Pintura bajo la cal | Dibujo SVG, shader y animación de luz originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/game.tscn` |
-| `assets/chapel/atmosphere/` | Haces de sol y polvo | Dos MultiMesh y shaders originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/chapel.gd` |
+| `assets/chapel/atmosphere/` | Luz diurna, haces de sol y polvo | Volumen 3D precalculado, dos MultiMesh y shaders originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/chapel.gd` |
 | `assets/chapel/glass/` | Agua, refugio y fuego | Tres dibujos SVG y shader de vidrio originales | Propio | Integrados | `scenes/chapel.tscn` |
 | `assets/chapel/limewash.gdshader`, `pigment.gdshader` | Cal, tabique, losetas, madera, vidrio y pigmentos | Shaders originales | Propio | Integrados | `scenes/chapel.tscn`, puerta |
 | `entities/candle/enamel.gdshader`, `flame.gdshader` | Vidrio, oro, llama y aureola | Shaders originales | Propio | Integrados | Veladoras |

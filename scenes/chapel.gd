@@ -22,15 +22,19 @@ const PANE_SHADER: Shader = preload("res://assets/chapel/glass/pane.gdshader")
 func _ready() -> void:
 	if not Engine.is_editor_hint() and RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		var world := $WorldEnvironment as WorldEnvironment
-		world.environment.ambient_light_energy = 0.40
+		world.environment.ambient_light_energy = 0.197
 		($Sun as DirectionalLight3D).light_energy = 1.47
 	var windows: Array[MeshInstance3D] = []
+	var blockers: Array[MeshInstance3D] = [$Furnishings/Benches]
 	for child: Node in _blockout.get_children():
 		if child is MeshInstance3D:
 			_dress(child as MeshInstance3D)
 			if child.name.begins_with("window_west_"):
 				windows.append(child as MeshInstance3D)
-	($Sunbeams as Sunbeams).arrange(windows, -($Sun as DirectionalLight3D).transform.basis.z)
+			elif child.name.begins_with("pillar_") or child.name.begins_with("beam_"):
+				blockers.append(child as MeshInstance3D)
+	var wall := _blockout.get_node("wall_west") as MeshInstance3D
+	($Sunbeams as Sunbeams).arrange(windows, wall, blockers, -($Sun as DirectionalLight3D).basis.z)
 	for child: Node in $Details.get_children():
 		var detail := child as MeshInstance3D
 		if detail == null:
@@ -47,7 +51,7 @@ func _ready() -> void:
 		if mesh == null:
 			continue
 		if mesh.name == &"SunScreen":
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			mesh.hide()
 		else:
 			mesh.material_override = paint
 
@@ -94,6 +98,3 @@ func _dress(part: MeshInstance3D) -> void:
 		_:
 			var plaster := label.contains("wall") or label.begins_with("pillar")
 			part.material_override = lime if plaster else stone
-	# La cubierta y los muros laterales permiten el paso de la luz lateral.
-	if label in ["ceiling", "wall_west", "wall_east", "wall_entrance_lintel"]:
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

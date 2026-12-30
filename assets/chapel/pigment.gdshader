@@ -1,10 +1,14 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
+#include "res://assets/chapel/atmosphere/daylight.gdshaderinc"
 varying vec3 local;
+varying vec3 pos;
 uniform float density = 56.0;
 
 void vertex() {
+	face_normal = MODEL_NORMAL_MATRIX * NORMAL;
+	pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	local = VERTEX;
 }
 
@@ -15,7 +19,7 @@ void fragment() {
 	float gilt = step(0.84, COLOR.r) * step(0.32, COLOR.g) * (1.0 - step(0.45, COLOR.b));
 	ALBEDO = paint * 0.75;
 	ROUGHNESS = 1.0;
-	EMISSION = paint * (0.083 + 0.49 * gilt);
+	EMISSION = paint * (0.004 + 0.016 * gilt + skylight(pos, normalize(face_normal)));
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// Cal y tinta. Curva de color validada en la comparación de T-032.
 	ALBEDO = sqrt(max(ALBEDO, vec3(0.0)));

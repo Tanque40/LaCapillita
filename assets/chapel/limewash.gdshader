@@ -1,13 +1,15 @@
 shader_type spatial;
 render_mode specular_disabled;
 
+#include "res://assets/chapel/atmosphere/daylight.gdshaderinc"
 uniform int finish : hint_enum("Lime","Tile","Wood","Glass","Stone");
 varying vec3 pos;
 varying vec3 axis;
 
 void vertex() {
+	face_normal = MODEL_NORMAL_MATRIX * NORMAL;
 	pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	axis = abs(MODEL_NORMAL_MATRIX * NORMAL);
+	axis = abs(face_normal);
 }
 
 float hash(vec2 p) {
@@ -67,6 +69,9 @@ void fragment() {
 	}
 	ALBEDO = base * (0.82 + grit * 0.28);
 	ROUGHNESS = 1.0;
+	if (finish != 3) {
+		EMISSION = ALBEDO * skylight(pos, normalize(face_normal));
+	}
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// Cal y tinta. Curva de color validada en la comparación de T-032.
 	ALBEDO = sqrt(max(ALBEDO, vec3(0.0)));

@@ -1,5 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
+[ext_resource type="Texture3D" path="res://assets/chapel/atmosphere/daylight.res" id="17_sky"]
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
 [ext_resource type="PackedScene" path="res://entities/exit_door/exit_door.tscn" id="3_exit"]
@@ -29,35 +30,40 @@ size = Vector2(1.19, 2.10)
 
 [sub_resource type="ShaderMaterial" id="Lime"]
 shader = ExtResource("6_lime")
+shader_parameter/daylight = ExtResource("17_sky")
 shader_parameter/finish = 0
 
 [sub_resource type="ShaderMaterial" id="Tile"]
 shader = ExtResource("6_lime")
+shader_parameter/daylight = ExtResource("17_sky")
 shader_parameter/finish = 1
 
 [sub_resource type="ShaderMaterial" id="Wood"]
 shader = ExtResource("6_lime")
+shader_parameter/daylight = ExtResource("17_sky")
 shader_parameter/finish = 2
 
 [sub_resource type="ShaderMaterial" id="Glass"]
 shader = ExtResource("6_lime")
+shader_parameter/daylight = ExtResource("17_sky")
 shader_parameter/finish = 3
 
 [sub_resource type="ShaderMaterial" id="Stone"]
 shader = ExtResource("6_lime")
+shader_parameter/daylight = ExtResource("17_sky")
 shader_parameter/finish = 4
 
 [sub_resource type="Environment" id="Environment_chapel"]
 background_mode = 1
 background_color = Color(0.05, 0.05, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.59, 0.34, 0.63, 1)
-ambient_light_energy = 0.32
+ambient_light_color = Color(0.68, 0.46, 0.52, 1)
+ambient_light_energy = 0.115
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.57, 0.30, 0.37, 1)
 fog_light_energy = 0.55
-fog_density = 0.27
+fog_density = 0.14
 fog_depth_begin = 4.0
 fog_depth_end = 39.0
 
@@ -109,7 +115,9 @@ rotation_degrees = Vector3(-47, -118, 0)
 light_color = Color(1, 0.79, 0.48, 1)
 light_energy = 3.1
 shadow_enabled = true
-shadow_blur = 0.64
+shadow_blur = 0.9
+shadow_bias = 0.035
+shadow_normal_bias = 0.55
 directional_shadow_max_distance = 38.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -128,49 +136,6 @@ disabled = true
 
 [node name="ExitDoor" parent="." instance=ExtResource("3_exit")]
 position = Vector3(0, 0, 14.25)
-
-[node name="Lights" type="Node3D" parent="."]
-
-[node name="NaveLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
-light_color = Color(1, 0.85, 0.65, 1)
-light_energy = 0.21
-omni_range = 11.0
-
-[node name="AltarLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, -10.85)
-light_color = Color(1, 0.7, 0.4, 1)
-light_energy = 1.12
-omni_range = 6.0
-
-[node name="LoftLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 13.1)
-light_color = Color(1, 0.54, 0.26, 1)
-light_energy = 1.65
-omni_range = 6.0
-
-[node name="TowerLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 6, 9.75)
-light_color = Color(1, 0.85, 0.65, 1)
-omni_range = 8.0
-
-[node name="FontBounce" type="OmniLight3D" parent="Lights"]
-position = Vector3(-8.35, 3.25, -1.31)
-light_color = Color(1, 0.63, 0.32, 1)
-light_energy = 2.8
-omni_range = 4.6
-
-[node name="LatticeBounce" type="OmniLight3D" parent="Lights"]
-position = Vector3(-7.87, 2.88, -7.31)
-light_color = Color(1, 0.63, 0.32, 1)
-light_energy = 1.32
-omni_range = 3.65
-
-[node name="BellBounce" type="OmniLight3D" parent="Lights"]
-position = Vector3(-7.64, 8.88, 14.93)
-light_color = Color(1, 0.63, 0.32, 1)
-light_energy = 2.2
-omni_range = 4.3
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 11.5)

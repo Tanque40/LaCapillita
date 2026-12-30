@@ -1,8 +1,67 @@
 # T-021 · Iluminación de La Capillita
 
+## Revisión de luz natural
+
+[Comparativa de 42 segundos](windows.mp4) · [Entrada](daylight/entrada.png) · [Coro](daylight/coro.png)
+
+A la izquierda se ve la primera versión de T-021. A la derecha se ve la
+revisión sin lámparas de relleno. Las tomas de Compatibility conservan
+las mismas cámaras y tiempos del recorrido original. Las oleadas están
+en pausa para ver las sombras. Las veladoras se encienden durante cada toma.
+
+Se mantiene la inclinación solar de 47°. El techo, el dintel y los muros
+vuelven a proyectar sombra. Se ocultó la malla auxiliar `SunScreen`.
+En la pared oeste, el hueco de 1,60 × 1,60 m y el muro de 0,50 m dejan
+una abertura efectiva de unos 1,33 m de ancho por 0,99 m de alto en la
+cara interior para esta dirección del sol. Para calcularla se desplaza
+el rectángulo exterior según el vector solar hasta el plano interior y
+se intersectan ambos rectángulos. Los haces y las motas salen de esta
+intersección. Se recortan por rayos contra columnas, vigas, bancas y suelo.
+Las sombras directas las calcula Godot con la geometría real en cada cuadro.
+
+La luz difusa es aproximada. [El cálculo](daylight.gd) toma cuatro muestras
+por cada uno de los once ventanales y estima el primer rebote del sol en
+las superficies alcanzadas desde el oeste. Comprueba la visibilidad de cada
+muestra contra la capilla cerrada y guarda intensidad y dirección media
+en una textura 3D con celdas de 25 cm. Los materiales de arquitectura y
+mobiliario la consultan durante el juego. Se conserva un nivel ambiental
+bajo, el brillo de los materiales artísticos, las veladoras y la luz
+exterior al abrir la puerta. La textura no incluye personajes, cambios de
+la puerta ni una simulación espectral de los vidrios.
+
+Para regenerarla al mover el sol o la arquitectura, ejecutar en escritorio
+con GPU desde la raíz y comprobar el resultado en las cámaras del recorrido.
+
+```sh
+"$GODOT" --path . --rendering-method gl_compatibility --audio-driver Dummy -s docs/validation/t021/daylight.gd
+```
+
+Pasaron las 138 pruebas, incluidas la oclusión por la envolvente y las
+trayectorias a través de las dos caras del muro. Se llegó a victoria con
+la cripta primero y al final. Se verificó la exportación web, sin repetir
+la sesión en navegador. Sigue pendiente la comprobación en la RTX 2060.
+
+### Diez zombis con la nueva luz
+
+Mismo protocolo en la M5 Pro, tres corridas por modo con límite de 120 FPS,
+1280 × 720, diez enemigos activos y todas las veladoras encendidas.
+[Datos por cuadro](daylight/).
+
+| Modo | FPS por corrida | Mediana de FPS | Mediana de p95 | Máximo |
+|---|---|---:|---:|---:|
+| Compatibility | 119,43 · 119,89 · 120,19 | 119,89 | 10,45 ms | 33,89 ms |
+| Forward+ | 120,00 · 120,01 · 119,66 | 120,00 | 8,63 ms | 16,48 ms |
+
+En Compatibility, 4 de 2159 intervalos superaron 16,67 ms. En Forward+,
+ninguno de 2160. No se reprodujo la pausa de 826 ms de la primera versión.
+En una captura preliminar de Forward+ apareció un aviso de saturación de
+tareas de Jolt. No se repitió en estas seis mediciones.
+
+## Primera versión de T-021
+
 [Video comparativo](luz.mp4) · [Horda y HUD](horde.jpg) · [Victoria](victoria.jpg)
 
-## Recorrido
+### Recorrido
 
 Godot 4.7.2 en macOS con Compatibility, 1280 × 720, 30 cuadros por segundo.
 En cada toma, la división deja la luz anterior a la izquierda y la nueva
@@ -26,7 +85,7 @@ La aureola usa el mismo plano que la llama. Se revisaron también las vistas
 en Forward+, los tres vitrales, la pintura con la cripta primero y al final,
 y el exvoto en español e inglés.
 
-## Diez zombis en la Mac
+### Diez zombis en la Mac
 
 Apple M5 Pro. Cada muestra mide seis segundos de persecución y ataque
 después de preparar materiales y abrir la puerta. Los diez zombis se
@@ -57,7 +116,7 @@ Las mediciones corresponden al ejecutable de escritorio. Queda pendiente
 confirmar los 60 FPS en la laptop Windows con RTX 2060 junto a T-006.
 Se exportó la versión web y se verificó el paquete servido en la Mac.
 
-## Partida
+### Partida
 
 Pasaron las 136 pruebas del proyecto. Los recorridos automatizados con
 oleadas y vida normales llegaron a victoria tanto al encender primero la

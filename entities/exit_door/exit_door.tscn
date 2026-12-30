@@ -71,12 +71,6 @@ rotation = Vector3(0, 3.1415927, 0)
 cast_shadow = 0
 mesh = SubResource("View")
 
-[node name="Lamp" type="OmniLight3D" parent="."]
-position = Vector3(0, 2.5, -2.1)
-light_color = Color(1, 0.81, 0.55, 1)
-light_energy = 2.0
-omni_range = 4.4
-
 [node name="Sunlight" type="OmniLight3D" parent="."]
 position = Vector3(0, 1.45, -0.1)
 light_color = Color(1, 0.66, 0.26, 1)
