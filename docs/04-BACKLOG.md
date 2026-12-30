@@ -934,8 +934,8 @@ que no se reprodujo al repetir. Revisar en T-034.
       reiniciar en español e inglés mediante el recorrido automatizado.
 - [x] Verificar sonido del disparo, ratón, pantalla completa y recuperación
       al volver de otra pestaña en el ZIP jugable.
-- [ ] Investigar el aviso de Safari al cargar en ventana normal y comprobar
-      que el sonido no se duplica al reiniciar.
+- [x] Aislar el aviso de Safari con páginas de control y comprobar el audio
+      tras cuatro victorias y cuatro derrotas. [Resultados y prueba](validation/t034/restart/README.md).
 - [ ] Repetir en una página de prueba privada de itch.io con el ZIP configurado
       para jugar en el navegador. Verificar el arranque desde la página y que
       las descargas de escritorio sigan disponibles cuando se añadan.

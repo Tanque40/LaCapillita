@@ -34,15 +34,14 @@ de pestaña se recuperó el control con otro clic. El [registro](controls.json)
 incluye una sesión de Chrome, dos de Firefox y tres de Safari, en ese orden.
 Cada evento lleva el tiempo transcurrido en ms desde la navegación. En eventos
 de puntero y pantalla, los dos valores indican captura y pantalla completa.
-El medidor solo detecta la primera señal superior a 0,001. Falta descartar
-duplicación de sonidos después de reiniciar.
+El medidor inicial solo detectaba la primera señal superior a 0,001.
+La [prueba de seguimiento en Safari](restart/README.md) contó las fuentes
+de cada efecto y midió silencio tras ocho reinicios, cuatro por ventana.
 
-En la ventana privada de Safari se interrumpió el foco durante la comprobación
-de controles. En dos arranques en ventana normal se registró `Script error.`.
-En la repetición ocurrió a los 2252 ms, antes del primer clic, sin archivo
-ni línea identificables. El juego respondió y hubo sonido en ambos intentos.
-No se pudo determinar la causa. Conviene comparar con la consola abierta en
-el ZIP sin observador y en la página privada de itch.io antes de publicar.
+En dos arranques en ventana normal se registró `Script error.`. El seguimiento
+reprodujo el aviso también en controles sin Godot. Los siete arranques en
+ventana privada quedaron limpios. El inspector mostró scripts de AdBlock en
+una página estática sin JavaScript propio, sin indicar el archivo responsable.
 
 ## Método
 

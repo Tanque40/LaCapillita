@@ -111,10 +111,15 @@ derrotas y 24 reinicios. El audio permaneció suspendido durante la medición.
 En el ZIP jugable se verificaron por separado el sonido al disparar, el
 ratón, la pantalla completa y la recaptura tras volver de otra pestaña.
 
+**Seguimiento en Safari.** El aviso de arranque se reprodujo también en los
+controles sin Godot. En privado los siete arranques quedaron limpios. El HTML
+estático sin scripts mostró un error de sintaxis en la ventana normal.
+En [dos series con sonido](validation/t034/restart/README.md) se midieron ocho
+reinicios sin duplicación ni sonido residual. La primera carga de Safari de
+la comparativa original se excluyó por falta de visibilidad.
+
 **Decisión provisional.** Aplazar la publicación web hasta completar T-023
-y probar la página privada de itch.io. Investigar el aviso `Script error.`
-al arrancar en Safari en ventana normal y descartar duplicación de audio
-tras reiniciar. Se excluyó la primera carga de Safari por falta de visibilidad.
+y probar la página privada de itch.io. Repetir allí el arranque y el sonido.
 
 ## Bugs
 
