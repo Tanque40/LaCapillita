@@ -263,3 +263,30 @@ func test_previewing_flames_does_not_unlock_the_door() -> void:
 	assert_array(_events).is_empty()
 	assert_bool(_game.exit_door._opening).is_false()
 	assert_bool(_game.exit_door._sound.playing).is_false()
+
+
+func test_only_crypt_ignition_reveals_the_mural(last: bool, test_parameters: Array = [
+	[false], [true]
+]) -> void:
+	var mural := _game.get_node("Chapel/CryptMural") as MeshInstance3D
+	var paint := mural.material_override as ShaderMaterial
+	var bounce := mural.get_node("Bounce") as OmniLight3D
+	# Mostrar la llama durante la precarga web no debe revelar el dibujo.
+	_candle(1).show_flame(true)
+	await _settle()
+	_candle(1).show_flame(false)
+	if last:
+		_candle(0).ignite()
+		_candle(2).ignite()
+	await _look_at(1, Vector3(5.97, 0.01, -0.80))
+	await get_tree().process_frame
+	var before: float = paint.get_shader_parameter("reveal")
+	assert_float(before).is_equal(0.0)
+	assert_float(bounce.light_energy).is_equal(0.0)
+	await _press_e()
+	assert_bool(_candle(1).is_lit).is_true()
+	await get_tree().create_timer(1.45).timeout
+	var after: float = paint.get_shader_parameter("reveal")
+	assert_float(after).is_equal(1.0)
+	assert_float(bounce.light_energy).is_greater(0.0)
+	assert_int(_game.candles_lit).is_equal(3 if last else 1)

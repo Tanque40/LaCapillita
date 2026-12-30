@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**30 tareas · 24 hechas · 2 en validación · 0 en curso · 4 pendientes.**
+**31 tareas · 25 hechas · 2 en validación · 0 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Revelar la pintura bajo la cal de la cripta en T-027.
+**Siguiente paso en Godot** — Colocar el exvoto de los Ortega junto al confesionario en T-028.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -36,6 +36,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Hecha |
 | Arte | T-020 | Materiales y decoración de la capilla | Hecha |
 | Narrativa ambiental | T-026 | Componer tres vitrales narrativos | Hecha |
+| Narrativa ambiental | T-027 | Revelar una pintura bajo la cal de la cripta | Hecha |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
@@ -891,6 +892,24 @@ perfil de montaña une las escenas aunque se encuentren en distinto orden.
 **Validación.** [Video, capturas y partida](validation/t026/README.md).
 Pasaron las 12 pruebas de la capilla y las 131 del proyecto. Se comprobó
 el paso al coro y la victoria con las tres veladoras y las oleadas activas.
+Repetir las vistas con la iluminación de T-021.
+
+---
+
+### T-027 — Revelar una pintura bajo la cal de la cripta · ✅ HECHA
+**Depende de** T-012, T-020 y T-026. Trabajar en `assets/chapel/` y
+`scenes/chapel.tscn`. La luz de la tumba central permite leer el dibujo.
+
+- [x] Colocar pigmento rojizo bajo la cal desprendida. Repetir el Sol, el
+      perfil de la montaña y las figuras tendidas del segundo vitral. Una de
+      las figuras está de pie en la pintura.
+- [x] Desde el punto de encendido se distingue la figura al prender la
+      veladora de la cripta, sin mover la cámara ni pedir otra interacción.
+      Encender solo las otras dos mantiene el dibujo en penumbra.
+
+**Validación.** [Video, capturas y victoria](validation/t027/README.md).
+Pasaron las 133 pruebas. Se comprobó el encendido desde el mismo punto y
+la victoria con oleadas activas tanto con la cripta primero como al final.
 Repetir las vistas con la iluminación de T-021.
 
 ---

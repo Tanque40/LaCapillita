@@ -113,6 +113,7 @@ one_shot = true
 
 [node name="EndScreen" parent="." instance=ExtResource("7_end")]
 
+[connection signal="lit" from="Candles/Crypt" to="Chapel/CryptMural" method="reveal" unbinds=1]
 [connection signal="lit" from="Candles/Loft" to="Candles/Loft/Sparks" method="restart" unbinds=1]
 
 [editable path="Candles/Loft/Hanger/Model"]

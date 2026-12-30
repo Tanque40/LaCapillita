@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
@@ -12,6 +12,18 @@
 [ext_resource type="Texture2D" path="res://assets/chapel/glass/water.svg" id="9_water"]
 [ext_resource type="Texture2D" path="res://assets/chapel/glass/refuge.svg" id="10_refuge"]
 [ext_resource type="Texture2D" path="res://assets/chapel/glass/fire.svg" id="11_fire"]
+[ext_resource type="Texture2D" path="res://assets/chapel/crypt/awakening.svg" id="12_drawing"]
+[ext_resource type="Shader" path="res://assets/chapel/crypt/fresco.gdshader" id="13_fresco"]
+[ext_resource type="Script" path="res://assets/chapel/crypt/fresco.gd" id="14_reveal"]
+
+[sub_resource type="ShaderMaterial" id="Fresco"]
+resource_local_to_scene = true
+shader = ExtResource("13_fresco")
+shader_parameter/drawing = ExtResource("12_drawing")
+shader_parameter/reveal = 0.0
+
+[sub_resource type="QuadMesh" id="FrescoPanel"]
+size = Vector2(1.19, 2.10)
 
 [sub_resource type="ShaderMaterial" id="Lime"]
 shader = ExtResource("6_lime")
@@ -55,6 +67,20 @@ fire = ExtResource("11_fire")
 [node name="Furnishings" parent="." instance=ExtResource("5_furnishings")]
 
 [node name="Details" parent="." instance=ExtResource("8_details")]
+
+[node name="CryptMural" type="MeshInstance3D" parent="."]
+position = Vector3(10.29, 1.625, -0.75)
+rotation = Vector3(0, -1.5707963, 0)
+mesh = SubResource("FrescoPanel")
+material_override = SubResource("Fresco")
+cast_shadow = 0
+script = ExtResource("14_reveal")
+
+[node name="Bounce" type="OmniLight3D" parent="CryptMural"]
+position = Vector3(-0.2, -0.08, 0.89)
+light_color = Color(1, 0.52, 0.19, 1)
+light_energy = 0.0
+omni_range = 2.25
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-47, -118, 0)

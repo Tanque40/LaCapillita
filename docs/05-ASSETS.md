@@ -41,8 +41,12 @@ detalle se superpone a las colisiones del nivel. Los [tres vitrales](validation/
 repiten la misma sierra. El agua ocupa `Details/FontGlass`, la cueva queda en
 `NavigationRegion3D/Blockout/window_choir` y el fuego en `Details/TowerGlass`.
 Los dibujos se proyectan sobre el vidrio original y conservan los marcos.
-La pared de cal entre los nichos queda libre para la pintura
-de T-027 y el muro contiguo al confesionario para el exvoto de T-028.
+
+La [pintura entre los nichos](validation/t027/README.md) recupera el Sol,
+la montaña y la cueva del coro en pigmento rojizo. El material de
+`Chapel/CryptMural` es local a cada partida. La señal `lit` de
+`Candles/Crypt` enciende el reflejo en los nichos y revela el dibujo.
+El muro contiguo al confesionario queda libre para el exvoto de T-028.
 
 Para el zombi se toma como referencia a un campesino del norte de México,
 con sombrero de palma, camisa roja de trabajo remangada, cinturón y botas.
@@ -93,6 +97,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel base y colisiones | Hecho por Claude en Blender vía MCP | Propio | Base de navegación | `scenes/chapel.tscn` |
 | `assets/chapel/furnishings.glb` (+ `source/furnishings.blend`) | Bancas, portal, retablo, flores y máscara de sombras | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
 | `assets/chapel/chapel_details.glb` (+ `source/chapel_details.blend`) | Pila, paloma, confesionario, nichos, lápidas, campana, vigas, cenefas y marcos | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
+| `assets/chapel/crypt/` | Pintura bajo la cal | Dibujo SVG, shader y animación de luz originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/game.tscn` |
 | `assets/chapel/glass/` | Agua, refugio y fuego | Tres dibujos SVG y shader de vidrio originales | Propio | Integrados | `scenes/chapel.tscn` |
 | `assets/chapel/limewash.gdshader`, `pigment.gdshader` | Cal, tabique, losetas, madera, vidrio y pigmentos | Shaders originales | Propio | Integrados | `scenes/chapel.tscn`, puerta |
 | `entities/candle/enamel.gdshader`, `flame.gdshader` | Vidrio, oro, llama y aureola | Shaders originales | Propio | Integrados | Veladoras |
