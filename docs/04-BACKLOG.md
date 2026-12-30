@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**27 tareas · 21 hechas · 1 en validación · 1 en curso · 4 pendientes.**
+**28 tareas · 22 hechas · 1 en validación · 1 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -40,6 +40,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
+| Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
 | Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
 
@@ -899,6 +900,27 @@ pasaron las 128 pruebas, diez reinicios y la comprobación de captura del ratón
 [Partida en Chrome](validation/t033/browser.mp4) ·
 [Prueba de salida](validation/t033/route.mp4) ·
 [Procedimiento y resultados](validation/t033/README.md)
+
+---
+
+### T-035 — Preparar efectos para evitar tirones en Web · ✅ HECHA
+**Depende de** T-033. Completada antes de T-034.
+
+- [x] Medir en Safari los tiempos por fotograma al encender las veladoras,
+      disparar y abrir la puerta.
+- [x] Preparar los efectos durante la carga sin alterar la partida ni el
+      aspecto de Compatibility ajustado.
+- [x] Comparar tres partidas consecutivas por versión, desde una carga nueva,
+      con la misma ruta y el mismo tamaño de imagen.
+
+**Resultado** — En Safari los enlaces de programas WebGL durante el primer
+recorrido bajaron de 35 a cero. Las dos series de tres partidas con precarga
+terminaron en victoria. En una hubo un pico aislado de 161 ms en la cripta
+que no se reprodujo al repetir. Revisar en T-034.
+
+[Comparar las tres partidas](validation/t035/index.html) ·
+[Video en Safari](validation/t035/safari.mp4) ·
+[Método y registros](validation/t035/README.md)
 
 ---
 

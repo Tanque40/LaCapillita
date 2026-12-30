@@ -22,7 +22,11 @@ func ignite() -> void:
 	if is_lit:
 		return
 	is_lit = true
-	# El GLB se comparte entre las tres instancias. Solo cambia este vaso.
-	_glass.material_override = glowing_glass
-	_fire.show()
+	show_flame(true)
 	lit.emit(index)
+
+
+## La precarga gráfica en Web puede mostrar el fuego sin activar el objetivo.
+func show_flame(active: bool) -> void:
+	_glass.material_override = glowing_glass if active else painted_material
+	_fire.visible = active

@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>La Capillita · Safari</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d1019;color:#fff0d3;font:16px/1.45 system-ui,sans-serif}main{width:min(1100px,94%);margin:3em auto}header,nav,.row,.key{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between;border-top:2px solid #e9b264;padding-top:22px}h1,h2{font:normal clamp(28px,4vw,46px)/1.1 Georgia,serif;margin:12px 0}h2{font-size:30px}p{max-width:82ch;color:#dfcbc3}b,small{color:#ffcb80;font-weight:600;letter-spacing:1.5px}button{font:inherit;cursor:pointer;color:inherit;border:1px solid #83575c;background:none;padding:7px 14px;border-radius:5px}button[aria-pressed=true]{background:#ffda97;color:#391427}nav{gap:7px}.row{margin:0;border-top:1px solid #543340;padding:13px 0;display:grid;grid-template-columns:minmax(175px,23%) 1fr;gap:8px}.pair{display:grid;gap:5px}.bar{display:flex;align-items:center;gap:8px;font:600 14px system-ui;font-variant-numeric:tabular-nums}.bar:before{content:"";display:block;width:var(--width);height:11px;background:currentColor;border-radius:1px}.a{color:#f08c72}.b{color:#9be3c5}.key{margin:2em 0 12px}.key span:before{content:"●  "}.row strong{font-size:15px}.footer{border-top:1px solid #855653;margin:2em 0;padding-top:20px}video{width:100%;display:block}a{color:#ffca7b} @media(max-width:670px){.row{grid-template-columns:1fr}main{margin:1em auto}}
+</style><main><header><div><small>LA CAPILLITA　/　T-035</small><h1>Los tirones en Safari</h1></div><nav><button>Partida 1</button><button>Partida 2</button><button>Partida 3</button></nav></header>
+<p>Tiempo máximo entre fotogramas por acción, en milisegundos. Una barra más corta indica una pausa menor. A 60 cuadros por segundo, cada cuadro dura unos 16.7 ms.</p>
+<div class="key"><span class="a">Antes</span><span class="b">Con precarga</span><label><input type="checkbox" id="control"> Mostrar la otra serie con precarga</label></div>
+<section id="results" aria-live="polite"></section>
+<p id="total"></p>
+<p>En la primera serie con precarga hubo un pico aislado de 161 ms en la cripta, sin enlaces nuevos de WebGL. Marca la casilla para consultar esa serie completa. Las tres partidas de la repetición usaron la misma versión.</p>
+<div class=footer><h2>La misma ruta en Safari</h2>
+<p>Las grabaciones se hicieron en recorridos separados. La captura de video añade trabajo al navegador y se excluyó de las mediciones.</p>
+<video controls playsinline muted src="safari.mp4"></video><p><a href="README.md">Ver método y registros</a></p></div>
+</main><script>
+const data={"before": [[[114, 15, 36], [18, 0, 51], [50, 5, 32], [19, 0, 34], [59, 8, 31], [49, 6, 110], [99, 1, 80]], [[19, 0, 40], [18, 0, 51], [18, 0, 35], [17, 0, 35], [18, 0, 34], [23, 0, 112], [19, 0, 83]], [[18, 0, 39], [18, 0, 51], [18, 0, 34], [17, 0, 34], [19, 0, 33], [20, 0, 112], [20, 0, 84]]], "after": [[[18, 0, 39], [19, 0, 51], [18, 0, 35], [20, 0, 33], [17, 0, 34], [26, 0, 111], [19, 0, 84]], [[20, 0, 39], [20, 0, 51], [18, 0, 34], [19, 0, 34], [19, 0, 34], [33, 0, 111], [19, 0, 84]], [[20, 0, 38], [24, 0, 51], [19, 0, 34], [17, 0, 34], [19, 0, 35], [20, 0, 112], [24, 0, 82]]], "control": [[[18, 0, 40], [18, 0, 51], [19, 0, 32], [161, 0, 30], [24, 0, 34], [25, 0, 110], [20, 0, 85]], [[19, 0, 39], [20, 0, 53], [18, 0, 34], [18, 0, 33], [20, 0, 33], [23, 0, 112], [19, 0, 84]], [[18, 0, 38], [19, 0, 52], [17, 0, 34], [20, 0, 35], [26, 0, 34], [19, 0, 111], [20, 0, 84]]]},labels=["Aparición del zombi", "Disparo e impacto", "Veladora del altar", "Veladora de la cripta", "Última veladora y apertura", "Vista de la puerta", "Cruce y victoria"]
+let k=0
+const buttons=[...document.querySelectorAll('nav button')],check=document.querySelector('#control')
+const render=()=>{
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k)))
+ const a=data.before[k],b=data[check.checked?'control':'after'][k]
+ const bar=(row,c)=>'<div class="bar '+c+'" style="--width:'+row[0]*.49+'%">'+row[0]+' ms</div>'
+ document.querySelector('#results').innerHTML=labels.map((l,i)=>'<div class=row><strong>'+l+'</strong><div class=pair>'+bar(a[i],'a')+bar(b[i],'b')+'</div></div>').join('')
+ const count=r=>r.reduce((t,v)=>t+v[1],0)
+ document.querySelector('#total').textContent='Llamadas de enlace de programas WebGL en estas siete fases durante la partida '+(k+1)+' · '+count(a)+' antes y '+count(b)+' con precarga.'
+}
+buttons.forEach((b,i)=>b.onclick=()=>{k=i;render()});check.onchange=render;render()
+</script></html>

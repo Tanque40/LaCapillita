@@ -247,3 +247,19 @@ func test_english_counter_shows_only_progress() -> void:
 	assert_str(_counter.text).is_equal("Candles 2/3")
 	await _look_at(2, APPROACHES[2])
 	assert_bool(_prompt.visible).is_false()
+
+
+func test_previewing_flames_does_not_unlock_the_door() -> void:
+	for i: int in 3:
+		var candle := _candle(i)
+		candle.show_flame(true)
+		assert_bool(candle.is_lit).is_false()
+		assert_bool(candle._fire.visible).is_true()
+		assert_object(candle._glass.material_override).is_same(candle.glowing_glass)
+		candle.show_flame(false)
+		assert_bool(candle._fire.visible).is_false()
+		assert_object(candle._glass.material_override).is_same(candle.painted_material)
+	assert_int(_game.candles_lit).is_equal(0)
+	assert_array(_events).is_empty()
+	assert_bool(_game.exit_door._opening).is_false()
+	assert_bool(_game.exit_door._sound.playing).is_false()

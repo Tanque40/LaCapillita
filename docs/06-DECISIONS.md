@@ -428,6 +428,26 @@ prueba en otros navegadores y en itch.io para T-034.
 
 ---
 
+## ADR-016 — Preparar los efectos de Web antes del primer clic
+
+**Estado** — Aceptada.
+
+**Contexto** — Safari enlazaba programas WebGL al aparecer el primer zombi,
+al encender las veladoras y al abrir y cruzar la puerta. En T-033 la
+última veladora coincidió con un intervalo de 59 ms en la primera partida.
+
+**Decisión** — En Web, mostrar una cubierta opaca y dibujar los efectos en
+la cámara de juego con la simulación pausada. Esperar cuadros dibujados,
+restaurar el estado visual y habilitar el clic de entrada. Conservar una
+marca en el viewport raíz para omitir la precarga al reiniciar la escena.
+
+**Consecuencias** — El primer arranque asume el coste de preparación. Las
+veladoras conservan su estado, la barrera permanece activa y los efectos
+de prueba se retiran sin gastar munición ni iniciar audio. Si se añaden
+materiales o luces, repetir [la comparación en Safari](validation/t035/README.md).
+
+---
+
 ## ADR-___ — _(plantilla)_
 **Fecha:** · **Estado:** propuesta | aceptada | reemplazada por ADR-___
 

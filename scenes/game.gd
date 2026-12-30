@@ -64,6 +64,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_session = (preload("res://ui/web_session.tscn") as PackedScene).instantiate() as WebSession
 		add_child(_session)
+		_session.prepare(self)
 	_start_pause(waves.first_wave_delay_seconds)
 
 
