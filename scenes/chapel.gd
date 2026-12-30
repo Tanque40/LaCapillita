@@ -21,6 +21,15 @@ func _ready() -> void:
 	for child: Node in _blockout.get_children():
 		if child is MeshInstance3D:
 			_dress(child as MeshInstance3D)
+	for child: Node in $Details.get_children():
+		var detail := child as MeshInstance3D
+		if detail == null:
+			continue
+		if detail.name in [&"FontGlass", &"TowerGlass"]:
+			detail.material_override = glass
+			detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			detail.material_override = paint
 	for child: Node in _furnishings.get_children():
 		var mesh := child as MeshInstance3D
 		if mesh == null:
@@ -38,7 +47,9 @@ func _dress(part: MeshInstance3D) -> void:
 		var shape := part.get_node("StaticBody3D/CollisionShape3D") as CollisionShape3D
 		shape.disabled = true
 		return
-	if label == "altar":
+	# El modelo decorativo conserva las colisiones del volumen original.
+	if label in ["altar", "bell", "baptismal_font", "confessional_booth",
+			"crypt_niche_2_0", "crypt_niche_2_1"] or label.begins_with("tomb_"):
 		part.hide()
 		return
 	var surface := part.mesh.surface_get_material(0).resource_name

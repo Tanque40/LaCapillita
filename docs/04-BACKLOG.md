@@ -1,14 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**29 tareas · 22 hechas · 2 en validación · 1 en curso · 4 pendientes.**
+**29 tareas · 23 hechas · 2 en validación · 0 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Retomar T-020, completar la decoración de
-la capilla y recorrer los nichos y el campanario.
+**Siguiente paso en Godot** — Componer los tres vitrales narrativos de T-026.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -35,7 +34,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Web | T-032 | Comparar Compatibility con Forward+ en la capilla | Hecha |
 | Arte | T-018 | Esqueleto y animaciones del zombi | Hecha |
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Hecha |
-| Arte | T-020 | Materiales y decoración de la capilla | En curso |
+| Arte | T-020 | Materiales y decoración de la capilla | Hecha |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
@@ -764,15 +763,26 @@ tras el disparo, alternancia de cañón y clics sin munición o en enfriamiento.
 
 ---
 
-### T-020 — Decorar la capilla
+### T-020 — Decorar la capilla · ✅ HECHA
 **Depende de** T-003 y T-016. Trabajar en `assets/chapel/` y `scenes/chapel.tscn`.
 
 - [x] Aplicar texturas a paredes, suelo, vigas y bancas de madera.
 - [x] Detallar altar, retablo, portal, ramos secos, pétalos, cempasúchil y bancas.
-- [ ] Completar vitrales, iconografía de los nichos, cripta y lápidas.
+- [x] Preparar los huecos de los vitrales y completar la iconografía de los
+      nichos, la cripta y las lápidas. Reservar los tres paños, el muro de la
+      tumba central y el espacio junto al confesionario para T-026 a T-028.
 - [x] Añadir desgaste y señales de abandono coherentes con la dirección artística.
-- [ ] Recorrer los nichos y el campanario. Comprobar que la decoración deja
+- [x] Recorrer los nichos y el campanario. Comprobar que la decoración deja
       libres las rutas, las veladoras y la salida. Ejecutar `tests/test_chapel.gd`.
+
+**Resultado.** La pila, el confesionario, los nichos, las tres lápidas y la
+campana tienen modelos propios. El jugador recorrió los pasillos y las tres
+rampas y cayó al coro por la abertura original. Con oleadas activas encendió
+las tres veladoras y escapó. Pasaron las 129 pruebas del proyecto.
+
+[Visita en video](validation/t020/cal-y-tinta.mp4) ·
+[Partida completa](validation/t020/escape.mp4) ·
+[Pruebas](validation/t020/README.md)
 
 ---
 

@@ -35,6 +35,14 @@ La bandeja colgante usa esmalte granate. Evitar azules y turquesa en estos
 materiales. Los ramos blancos a los lados pierden pétalos y el cempasúchil
 del altar conserva su color. Los pétalos del piso forman parte del decorado.
 
+Los [nichos, la cripta y el campanario](validation/t020/README.md) usan
+cantera, madera y bronce con pigmentos de la misma paleta. El modelo de
+detalle se superpone a las colisiones del nivel. Dos vanos ciegos de vidrio
+ámbar, `Details/FontGlass` y `Details/TowerGlass`, completan el trío con
+`NavigationRegion3D/Blockout/window_choir`. Se reservan para T-026 junto con
+sus marcos. La pared de cal entre los nichos queda libre para la pintura
+de T-027 y el muro contiguo al confesionario para el exvoto de T-028.
+
 Para el zombi se toma como referencia a un campesino del norte de México,
 con sombrero de palma, camisa roja de trabajo remangada, cinturón y botas.
 Párpados caídos, ojeras, barba crecida y cabeza ladeada sugieren agotamiento.
@@ -83,6 +91,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 |---|---|---|---|---|---|
 | `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel base y colisiones | Hecho por Claude en Blender vía MCP | Propio | Base de navegación | `scenes/chapel.tscn` |
 | `assets/chapel/furnishings.glb` (+ `source/furnishings.blend`) | Bancas, portal, retablo, flores y máscara de sombras | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
+| `assets/chapel/chapel_details.glb` (+ `source/chapel_details.blend`) | Pila, paloma, confesionario, nichos, lápidas, campana, vigas, cenefas y marcos | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
 | `assets/chapel/limewash.gdshader`, `pigment.gdshader` | Cal, tabique, losetas, madera, vidrio y pigmentos | Shaders originales | Propio | Integrados | `scenes/chapel.tscn`, puerta |
 | `entities/candle/enamel.gdshader`, `flame.gdshader` | Vidrio, oro, llama y aureola | Shaders originales | Propio | Integrados | Veladoras |
 | `entities/zombie/farmhand.glb` (+ `source/farmhand.blend`) y `farmhand.gdshader` | Campesino de 2 668 triángulos, pintura por vértice, grano procedural y ojos emisivos | Modelo y shader originales | Propio | Con esqueleto de 16 huesos y siete clips | `entities/zombie/zombie.tscn` |
