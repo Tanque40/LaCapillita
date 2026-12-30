@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**32 tareas · 26 hechas · 2 en validación · 0 en curso · 4 pendientes.**
+**32 tareas · 26 hechas · 3 en validación · 0 en curso · 3 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Ajustar la iluminación y la atmósfera de la capilla en T-021.
+**Siguiente paso en Godot** — Crear el sonido ambiental de T-022.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -38,7 +38,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Narrativa ambiental | T-026 | Componer tres vitrales narrativos | Hecha |
 | Narrativa ambiental | T-027 | Revelar una pintura bajo la cal de la cripta | Hecha |
 | Narrativa ambiental | T-028 | Colocar el exvoto de los Ortega | Hecha |
-| Arte | T-021 | Iluminación y atmósfera | Pendiente |
+| Arte | T-021 | Iluminación y atmósfera | En validación · falta RTX 2060 |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
@@ -789,15 +789,22 @@ las tres veladoras y escapó. Pasaron las 129 pruebas del proyecto.
 
 ---
 
-### T-021 — Ajustar la iluminación y la atmósfera
-**Depende de** T-012 y T-020. Revisar el entorno y las luces en `scenes/chapel.tscn`.
+### T-021 — Ajustar la iluminación y la atmósfera · EN VALIDACIÓN · falta RTX 2060
+**Depende de** T-012, T-020 y T-026 a T-028. Revisar el entorno y las luces en `scenes/chapel.tscn`.
 
-- [ ] Ajustar luz ambiental, sombras, vitrales y luz de las veladoras.
-- [ ] Probar niebla y partículas sin perder de vista las rutas ni el HUD.
-- [ ] Comparar capturas desde la entrada, el coro y la cripta antes y después
+- [x] Ajustar luz ambiental, sombras, vitrales y luz de las veladoras.
+- [x] Probar niebla y partículas sin perder de vista las rutas ni el HUD.
+- [x] Comparar capturas desde la entrada, el coro y la cripta antes y después
       de encender las veladoras. La salida abierta debe ser reconocible.
 - [ ] Medir el coste con diez zombis y ajustar los efectos para mantener 60 FPS
       en el equipo de referencia.
+
+**Validación en Mac.** [Video, comparativas, datos y prueba para Windows](validation/t021/README.md).
+Con diez zombis y las tres veladoras encendidas, la mediana fue de 120,1 FPS
+en Compatibility y 120,0 en Forward+ con límite de 120. Hubo un tirón de
+826 ms en Forward+ que no se repitió en cinco corridas posteriores.
+Pasaron las 136 pruebas y se llegó a victoria con la cripta primero y al
+final. Repetir el rendimiento en la laptop de T-006.
 
 ---
 
@@ -893,7 +900,7 @@ perfil de montaña une las escenas aunque se encuentren en distinto orden.
 **Validación.** [Video, capturas y partida](validation/t026/README.md).
 Pasaron las 12 pruebas de la capilla y las 131 del proyecto. Se comprobó
 el paso al coro y la victoria con las tres veladoras y las oleadas activas.
-Repetir las vistas con la iluminación de T-021.
+Vistas revisadas con la [iluminación de T-021](validation/t021/README.md).
 
 ---
 
@@ -911,7 +918,7 @@ Repetir las vistas con la iluminación de T-021.
 **Validación.** [Video, capturas y victoria](validation/t027/README.md).
 Pasaron las 133 pruebas. Se comprobó el encendido desde el mismo punto y
 la victoria con oleadas activas tanto con la cripta primero como al final.
-Repetir las vistas con la iluminación de T-021.
+Vistas revisadas con la [iluminación de T-021](validation/t021/README.md).
 
 ---
 

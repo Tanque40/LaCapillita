@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 
 void vertex() {
+	// Reservar espacio al resplandor sin agrandar la mecha ni la aureola.
+	VERTEX.xy *= 1.75;
+	UV = (UV - 0.5) * 1.75 + 0.5;
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
 		INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]
 	);
@@ -22,6 +25,8 @@ void fragment() {
 	// Aureola punteada de la estampa, ligada al estado de la mecha.
 	vec2 offset = UV - vec2(0.5, 0.49);
 	float radius = length(offset);
+	float glow = pow(max(0.0, 1.0 - radius * 1.22), 2.7);
+	ALBEDO += vec3(0.76, 0.33, 0.055) * glow * (1.0 + 0.13 * flicker);
 	float angle = atan(offset.y, offset.x);
 	float ring = 1.0 - smoothstep(0.002, 0.007, abs(radius - 0.238));
 	float beads = pow(abs(cos(angle * 18.0)), 14.0);

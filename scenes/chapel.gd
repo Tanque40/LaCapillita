@@ -2,6 +2,7 @@
 extends Node3D
 ## La navegación se conserva. Las bancas tienen colisión sobre los tablones.
 
+const Sunbeams = preload("res://assets/chapel/atmosphere/sunbeams.gd")
 const PANE_SHADER: Shader = preload("res://assets/chapel/glass/pane.gdshader")
 
 @export var lime: Material
@@ -21,11 +22,15 @@ const PANE_SHADER: Shader = preload("res://assets/chapel/glass/pane.gdshader")
 func _ready() -> void:
 	if not Engine.is_editor_hint() and RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		var world := $WorldEnvironment as WorldEnvironment
-		world.environment.ambient_light_energy = 0.54
-		($Sun as DirectionalLight3D).light_energy = 1.30
+		world.environment.ambient_light_energy = 0.40
+		($Sun as DirectionalLight3D).light_energy = 1.47
+	var windows: Array[MeshInstance3D] = []
 	for child: Node in _blockout.get_children():
 		if child is MeshInstance3D:
 			_dress(child as MeshInstance3D)
+			if child.name.begins_with("window_west_"):
+				windows.append(child as MeshInstance3D)
+	($Sunbeams as Sunbeams).arrange(windows, -($Sun as DirectionalLight3D).transform.basis.z)
 	for child: Node in $Details.get_children():
 		var detail := child as MeshInstance3D
 		if detail == null:

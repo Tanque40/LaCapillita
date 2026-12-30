@@ -46,6 +46,6 @@ cast_shadow = 0
 mesh = SubResource("Flame_quad")
 
 [node name="Glow" type="OmniLight3D" parent="Fire"]
-light_color = Color(1, 0.62, 0.22, 1)
-light_energy = 0.34
-omni_range = 3.2
+light_color = Color(1, 0.55, 0.18, 1)
+light_energy = 1.21
+omni_range = 4.1

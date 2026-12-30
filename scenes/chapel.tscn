@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
@@ -16,6 +16,7 @@
 [ext_resource type="Shader" path="res://assets/chapel/crypt/fresco.gdshader" id="13_fresco"]
 [ext_resource type="Script" path="res://assets/chapel/crypt/fresco.gd" id="14_reveal"]
 [ext_resource type="PackedScene" path="res://assets/chapel/offering/offering.tscn" id="15_offering"]
+[ext_resource type="Script" path="res://assets/chapel/atmosphere/sunbeams.gd" id="16_beams"]
 
 [sub_resource type="ShaderMaterial" id="Fresco"]
 resource_local_to_scene = true
@@ -50,8 +51,15 @@ shader_parameter/finish = 4
 background_mode = 1
 background_color = Color(0.05, 0.05, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.65, 0.395, 0.61, 1)
-ambient_light_energy = 0.48
+ambient_light_color = Color(0.59, 0.34, 0.63, 1)
+ambient_light_energy = 0.32
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.57, 0.30, 0.37, 1)
+fog_light_energy = 0.55
+fog_density = 0.27
+fog_depth_begin = 4.0
+fog_depth_end = 39.0
 
 [node name="Chapel" type="Node3D"]
 script = ExtResource("4_script")
@@ -87,12 +95,21 @@ light_color = Color(1, 0.52, 0.19, 1)
 light_energy = 0.0
 omni_range = 2.25
 
+[node name="Sunbeams" type="Node3D" parent="."]
+script = ExtResource("16_beams")
+
+[node name="Rays" type="MultiMeshInstance3D" parent="Sunbeams"]
+cast_shadow = 0
+
+[node name="Dust" type="MultiMeshInstance3D" parent="Sunbeams"]
+cast_shadow = 0
+
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-47, -118, 0)
-light_color = Color(1, 0.76, 0.47, 1)
-light_energy = 2.65
+light_color = Color(1, 0.79, 0.48, 1)
+light_energy = 3.1
 shadow_enabled = true
-shadow_blur = 0.35
+shadow_blur = 0.64
 directional_shadow_max_distance = 38.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -117,20 +134,20 @@ position = Vector3(0, 0, 14.25)
 [node name="NaveLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 light_color = Color(1, 0.85, 0.65, 1)
-light_energy = 0.32
-omni_range = 16.0
-shadow_enabled = true
+light_energy = 0.21
+omni_range = 11.0
 
 [node name="AltarLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, -10.85)
 light_color = Color(1, 0.7, 0.4, 1)
-light_energy = 0.63
-omni_range = 9.0
+light_energy = 1.12
+omni_range = 6.0
 
 [node name="LoftLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 11.5)
-light_color = Color(1, 0.85, 0.65, 1)
-omni_range = 9.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 13.1)
+light_color = Color(1, 0.54, 0.26, 1)
+light_energy = 1.65
+omni_range = 6.0
 
 [node name="TowerLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 6, 9.75)
@@ -140,8 +157,8 @@ omni_range = 8.0
 [node name="FontBounce" type="OmniLight3D" parent="Lights"]
 position = Vector3(-8.35, 3.25, -1.31)
 light_color = Color(1, 0.63, 0.32, 1)
-light_energy = 2.0
-omni_range = 5.3
+light_energy = 2.8
+omni_range = 4.6
 
 [node name="LatticeBounce" type="OmniLight3D" parent="Lights"]
 position = Vector3(-7.87, 2.88, -7.31)
@@ -152,8 +169,8 @@ omni_range = 3.65
 [node name="BellBounce" type="OmniLight3D" parent="Lights"]
 position = Vector3(-7.64, 8.88, 14.93)
 light_color = Color(1, 0.63, 0.32, 1)
-light_energy = 1.8
-omni_range = 4.6
+light_energy = 2.2
+omni_range = 4.3
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 11.5)

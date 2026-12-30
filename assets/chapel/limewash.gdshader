@@ -59,8 +59,9 @@ void fragment() {
 		base *= fract(uv.y * 3.0) < 0.03 ? 0.51 : 1.0;
 	} else if (finish == 3) {
 		vec2 glass = abs(fract(vec2(p.x+p.y,p.x-p.y)*2.0)-0.5);
-		base = vec3(0.75,0.32,0.05);
-		EMISSION = vec3(2.4, 1.18, 0.35) * (max(glass.x,glass.y) > 0.46 ? 0.23 : 1.0);
+		float lead = smoothstep(0.433, 0.473, max(glass.x, glass.y));
+		base = vec3(0.34, 0.11, 0.025);
+		EMISSION = vec3(1.78, 0.68, 0.12) * mix(1.0, 0.1, lead) * (0.59 + patina * 0.72);
 	} else {
 		base = vec3(0.35,0.207,0.176) * (age + 0.5);
 	}

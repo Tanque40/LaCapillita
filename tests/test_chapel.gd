@@ -153,3 +153,20 @@ func test_offering_is_readable_from_the_confessional_aisle() -> void:
 				standing + Vector3.UP * 1.6, label.global_position + Vector3.RIGHT * side
 			)
 			assert_bool(space.intersect_ray(ray).is_empty()).is_true()
+
+
+func test_sunbeams_use_only_the_west_windows_without_blocking_the_aisle() -> void:
+	var chapel := await _spawn()
+	var beams := chapel.get_node("Sunbeams")
+	var west := chapel.get_node("NavigationRegion3D/Blockout").find_children(
+		"window_west_*", "MeshInstance3D", false, false
+	)
+	assert_int(west.size()).is_equal(4)
+	if west.is_empty():
+		return
+	for part: String in ["Rays", "Dust"]:
+		var batch := beams.get_node(part) as MultiMeshInstance3D
+		assert_int(batch.multimesh.instance_count).is_greater(0)
+		assert_int(batch.multimesh.instance_count % west.size()).is_equal(0)
+		assert_int(batch.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert_bool(beams.find_children("*", "CollisionObject3D", true, false).is_empty()).is_true()
