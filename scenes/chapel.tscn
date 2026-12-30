@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
@@ -9,6 +9,9 @@
 [ext_resource type="Material" path="res://assets/chapel/pigment.tres" id="7_paint"]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_details.glb" id="8_details"]
+[ext_resource type="Texture2D" path="res://assets/chapel/glass/water.svg" id="9_water"]
+[ext_resource type="Texture2D" path="res://assets/chapel/glass/refuge.svg" id="10_refuge"]
+[ext_resource type="Texture2D" path="res://assets/chapel/glass/fire.svg" id="11_fire"]
 
 [sub_resource type="ShaderMaterial" id="Lime"]
 shader = ExtResource("6_lime")
@@ -45,6 +48,9 @@ wood = SubResource("Wood")
 glass = SubResource("Glass")
 stone = SubResource("Stone")
 paint = ExtResource("7_paint")
+water = ExtResource("9_water")
+refuge = ExtResource("10_refuge")
+fire = ExtResource("11_fire")
 
 [node name="Furnishings" parent="." instance=ExtResource("5_furnishings")]
 

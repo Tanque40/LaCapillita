@@ -2,12 +2,17 @@
 extends Node3D
 ## La navegación se conserva. Las bancas tienen colisión sobre los tablones.
 
+const PANE_SHADER: Shader = preload("res://assets/chapel/glass/pane.gdshader")
+
 @export var lime: Material
 @export var tile: Material
 @export var wood: Material
 @export var glass: Material
 @export var stone: Material
 @export var paint: Material
+@export var water: Texture2D
+@export var refuge: Texture2D
+@export var fire: Texture2D
 
 @onready var _blockout: Node3D = $NavigationRegion3D/Blockout
 @onready var _furnishings: Node3D = $Furnishings
@@ -25,11 +30,13 @@ func _ready() -> void:
 		var detail := child as MeshInstance3D
 		if detail == null:
 			continue
-		if detail.name in [&"FontGlass", &"TowerGlass"]:
-			detail.material_override = glass
-			detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		else:
-			detail.material_override = paint
+		match detail.name:
+			&"FontGlass":
+				_set_pane(detail, water, 1.0)
+			&"TowerGlass":
+				_set_pane(detail, fire, -1.0)
+			_:
+				detail.material_override = paint
 	for child: Node in _furnishings.get_children():
 		var mesh := child as MeshInstance3D
 		if mesh == null:
@@ -38,6 +45,21 @@ func _ready() -> void:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		else:
 			mesh.material_override = paint
+
+
+## Los paños del GLB carecen de UV. El bautisterio se mira desde el sur
+## y las otras dos escenas desde el norte, con el eje horizontal invertido.
+func _set_pane(part: MeshInstance3D, picture: Texture2D, facing: float) -> void:
+	var bounds := part.get_aabb()
+	var center := bounds.get_center()
+	var material := ShaderMaterial.new()
+	material.shader = PANE_SHADER
+	material.set_shader_parameter("pane", picture)
+	material.set_shader_parameter("mapping", Vector4(
+		center.x, center.y, facing * bounds.size.x, -bounds.size.y
+	))
+	part.material_override = material
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _dress(part: MeshInstance3D) -> void:
@@ -59,6 +81,9 @@ func _dress(part: MeshInstance3D) -> void:
 		"wood", "door_wood":
 			part.material_override = wood
 		"stained_glass":
+			if label == "window_choir":
+				_set_pane(part, refuge, -1.0)
+				return
 			part.material_override = glass
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_:

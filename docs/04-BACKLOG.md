@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**29 tareas · 23 hechas · 2 en validación · 0 en curso · 4 pendientes.**
+**30 tareas · 24 hechas · 2 en validación · 0 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Componer los tres vitrales narrativos de T-026.
+**Siguiente paso en Godot** — Revelar la pintura bajo la cal de la cripta en T-027.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -35,6 +35,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Arte | T-018 | Esqueleto y animaciones del zombi | Hecha |
 | Arte | T-019 | Modelo visual de la escopeta en primera persona | Hecha |
 | Arte | T-020 | Materiales y decoración de la capilla | Hecha |
+| Narrativa ambiental | T-026 | Componer tres vitrales narrativos | Hecha |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
@@ -870,6 +871,27 @@ de 3 m del jugador en el coro en 13–14 segundos.
 En el M5 Pro con Metal y Forward+ a 1440 × 660, la mediana de FPS de los
 segundos 2 a 20 fue de 76 antes y 75 después. La primera lectura fue de
 45 y 38 FPS, respectivamente. La prueba de T-006 en Windows sigue abierta.
+
+---
+
+### T-026 — Componer tres vitrales narrativos · ✅ HECHA
+**Depende de** T-016 y T-020. Trabajar en `assets/chapel/`,
+`scenes/chapel.gd` y `scenes/chapel.tscn`.
+
+Usar tres paños existentes, con siluetas grandes de *Cal y tinta*. El mismo
+perfil de montaña une las escenas aunque se encuentren en distinto orden.
+
+- [x] Desde el bautisterio se ven el agua, la cima, dos niños y mazorcas.
+- [x] Desde el coro se distinguen el Sol enorme, la gente que huye hacia
+      la cueva y las figuras tendidas en su interior.
+- [x] Desde el campanario se ven personas alrededor del fuego y una grieta
+      que cruza el Sol oscuro. Conservar el paso hacia el coro.
+- [x] No añadir texto ni cambiar el resto del vidrio ámbar o sus colisiones.
+
+**Validación.** [Video, capturas y partida](validation/t026/README.md).
+Pasaron las 12 pruebas de la capilla y las 131 del proyecto. Se comprobó
+el paso al coro y la victoria con las tres veladoras y las oleadas activas.
+Repetir las vistas con la iluminación de T-021.
 
 ---
 

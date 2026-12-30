@@ -106,3 +106,34 @@ func test_pew_has_a_gap_below_the_backrest() -> void:
 	var ray := Vector3.FORWARD * 1.2
 	assert_bool(space.intersect_ray(PhysicsRayQueryParameters3D.create(gap, gap + ray)).is_empty()).is_true()
 	assert_bool(space.intersect_ray(PhysicsRayQueryParameters3D.create(slat, slat + ray)).is_empty()).is_false()
+
+
+func test_narrative_glass_uses_the_three_reserved_windows() -> void:
+	var chapel := await _spawn()
+	var windows: Dictionary[String, String] = {
+		"Details/FontGlass": "water.svg",
+		"NavigationRegion3D/Blockout/window_choir": "refuge.svg",
+		"Details/TowerGlass": "fire.svg",
+	}
+	for path: String in windows:
+		var part := chapel.get_node(path) as MeshInstance3D
+		var material := part.material_override as ShaderMaterial
+		var pane := material.get_shader_parameter("pane") as Texture2D
+		assert_object(pane).is_not_null()
+		if pane != null:
+			assert_str(pane.resource_path.get_file()).is_equal(windows[path])
+
+
+func test_remaining_windows_keep_amber_glass_and_collision() -> void:
+	var chapel := await _spawn()
+	var blockout := chapel.get_node("NavigationRegion3D/Blockout")
+	var count := 0
+	for child: Node in blockout.get_children():
+		if not child.name.begins_with("window_") or child.name == &"window_choir":
+			continue
+		var window := child as MeshInstance3D
+		assert_object(window.material_override).is_same(chapel.get("glass"))
+		var shape := window.get_node("StaticBody3D/CollisionShape3D") as CollisionShape3D
+		assert_bool(shape.disabled).is_false()
+		count += 1
+	assert_int(count).is_equal(8)
