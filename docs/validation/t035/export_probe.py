@@ -6,7 +6,7 @@ import sys
 
 out = Path(sys.argv[1]).resolve()
 out.mkdir(exist_ok=True, parents=True)
-source = Path(__file__).parent
+source = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).parent
 scene = Path('scenes/t035_probe.tscn')
 project = Path('project.godot')
 normal = 'run/main_scene="res://scenes/game.tscn"'

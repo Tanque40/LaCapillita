@@ -90,6 +90,32 @@ Para todo lo que se siente y no se mide. Checklist por sesión:
 - [ ] Todas las licencias de assets están en `05-ASSETS.md`
 - [ ] Alguien que no seas tú lo jugó entero sin que le explicaras nada
 
+## T-034 — Pruebas web en macOS
+
+[Comparativa interactiva](validation/t034/index.html) ·
+[Método, versiones y trazas](validation/t034/README.md)
+
+Mac con M5 Pro, 24 GB, macOS 27.2.1. Godot 4.7.2 en Compatibility ajustado.
+Se midieron tres escapes en español y tres en inglés por navegador en una
+exportación de prueba a 1280 × 720. Con diez zombis se midieron dos muestras
+de seis segundos por navegador. Los intervalos son los máximos observados.
+
+| Navegador | FPS con 10 zombis | Llegada a la cripta | Encendido | Vista de la puerta |
+|---|---:|---:|---:|---:|
+| Chrome | 119,1 | 10,4 ms | 10,5 ms | 11,2 ms |
+| Safari | 60,0 | 26 ms | 20 ms | 26 ms |
+| Firefox | 119,6 | 14 ms | 10 ms | 17 ms |
+
+El pico de 161 ms de T-035 no se repitió. Pasaron los 18 escapes, seis
+derrotas y 24 reinicios. El audio permaneció suspendido durante la medición.
+En el ZIP jugable se verificaron por separado el sonido al disparar, el
+ratón, la pantalla completa y la recaptura tras volver de otra pestaña.
+
+**Decisión provisional.** Aplazar la publicación web hasta completar T-023
+y probar la página privada de itch.io. Investigar el aviso `Script error.`
+al arrancar en Safari en ventana normal y descartar duplicación de audio
+tras reiniciar. Se excluyó la primera carga de Safari por falta de visibilidad.
+
 ## Bugs
 
 | ID | Pasos para reproducir | Esperado | Real | Estado |

@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**28 tareas · 22 hechas · 1 en validación · 1 en curso · 4 pendientes.**
+**29 tareas · 22 hechas · 2 en validación · 1 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -42,6 +42,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
+| Web | T-034 | Probar la versión web en tres navegadores y en itch.io | En validación |
 | Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
 
 ## Criterios y registro técnico
@@ -921,6 +922,37 @@ que no se reprodujo al repetir. Revisar en T-034.
 [Comparar las tres partidas](validation/t035/index.html) ·
 [Video en Safari](validation/t035/safari.mp4) ·
 [Método y registros](validation/t035/README.md)
+
+---
+
+### T-034 — Probar la versión web en tres navegadores y en itch.io
+**Depende de** T-035 y T-023. Registrar los resultados en `docs/07-TEST-PLAN.md`.
+
+- [x] Probar el mismo ZIP en Chrome, Firefox y Safari de escritorio. Anotar
+      versiones, equipo, tiempo de carga, FPS con diez zombis y errores de consola.
+- [x] En cada navegador, escapar tras encender las tres veladoras, perder y
+      reiniciar en español e inglés mediante el recorrido automatizado.
+- [x] Verificar sonido del disparo, ratón, pantalla completa y recuperación
+      al volver de otra pestaña en el ZIP jugable.
+- [ ] Investigar el aviso de Safari al cargar en ventana normal y comprobar
+      que el sonido no se duplica al reiniciar.
+- [ ] Repetir en una página de prueba privada de itch.io con el ZIP configurado
+      para jugar en el navegador. Verificar el arranque desde la página y que
+      las descargas de escritorio sigan disponibles cuando se añadan.
+- [x] Documentar los fallos por navegador y la decisión de incluir o aplazar
+      la publicación web en T-015.
+
+**Validación local.** El pico de 161 ms no se repitió en 18 recorridos.
+Al encender la veladora de la cripta el peor intervalo fue de 20 ms en
+Safari, 10,5 ms en Chrome y 10 ms en Firefox. Se aplaza la publicación web
+hasta completar las verificaciones pendientes y T-023.
+
+[Comparar los navegadores](validation/t034/index.html) ·
+[Registro y limitaciones](validation/t034/README.md)
+
+**Prueba.** Abrir la página con caché vacía y repetir la partida tras recargarla.
+Comprobar que el audio no se duplica y que se recupera el control al volver
+de otra pestaña. Dejar la publicación pública para T-015.
 
 ---
 
