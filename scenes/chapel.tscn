@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
 [ext_resource type="NavigationMesh" path="res://scenes/chapel_navmesh.tres" id="2_navmesh"]
@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/chapel/crypt/awakening.svg" id="12_drawing"]
 [ext_resource type="Shader" path="res://assets/chapel/crypt/fresco.gdshader" id="13_fresco"]
 [ext_resource type="Script" path="res://assets/chapel/crypt/fresco.gd" id="14_reveal"]
+[ext_resource type="PackedScene" path="res://assets/chapel/offering/offering.tscn" id="15_offering"]
 
 [sub_resource type="ShaderMaterial" id="Fresco"]
 resource_local_to_scene = true
@@ -67,6 +68,10 @@ fire = ExtResource("11_fire")
 [node name="Furnishings" parent="." instance=ExtResource("5_furnishings")]
 
 [node name="Details" parent="." instance=ExtResource("8_details")]
+
+[node name="Offering" parent="." instance=ExtResource("15_offering")]
+position = Vector3(-8.22, 2.03, -3.522)
+rotation = Vector3(0, 3.1415927, 0)
 
 [node name="CryptMural" type="MeshInstance3D" parent="."]
 position = Vector3(10.29, 1.625, -0.75)

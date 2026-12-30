@@ -1,0 +1,58 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/chapel/offering/ortega.svg" id="1_painting"]
+[ext_resource type="Shader" path="res://assets/chapel/offering/tin.gdshader" id="2_tin"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("2_tin")
+shader_parameter/painting = ExtResource("1_painting")
+
+[sub_resource type="QuadMesh" id="Face"]
+size = Vector2(1.4, 1.06)
+material = SubResource("Enamel")
+
+[sub_resource type="StandardMaterial3D" id="Patina"]
+albedo_color = Color(0.32, 0.13, 0.07, 1)
+roughness = 0.89
+
+[sub_resource type="BoxMesh" id="Sheet"]
+size = Vector3(1.402, 1.062, 0.021)
+material = SubResource("Patina")
+
+[sub_resource type="SystemFont" id="Serif"]
+font_names = PackedStringArray("Georgia", "Liberation Serif", "Times New Roman", "DejaVu Serif")
+font_weight = 600
+
+[sub_resource type="SystemFont" id="Italic"]
+font_names = PackedStringArray("Georgia", "Liberation Serif", "Times New Roman", "DejaVu Serif")
+font_italic = true
+font_weight = 700
+
+[node name="Offering" type="MeshInstance3D"]
+mesh = SubResource("Sheet")
+
+[node name="Painting" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.011)
+cast_shadow = 0
+mesh = SubResource("Face")
+
+[node name="Thanks" type="Label3D" parent="."]
+position = Vector3(0, -0.244, 0.013)
+pixel_size = 0.0005
+double_sided = false
+modulate = Color(0.19, 0.065, 0.105, 1)
+text = "OFFERING_THANKS"
+font = SubResource("Serif")
+font_size = 106
+outline_size = 0
+line_spacing = 3.0
+
+[node name="Signature" type="Label3D" parent="."]
+position = Vector3(0, -0.416, 0.013)
+pixel_size = 0.0005
+double_sided = false
+modulate = Color(0.45, 0.068, 0.105, 1)
+text = "OFFERING_SIGNATURE"
+font = SubResource("Italic")
+font_size = 96
+outline_size = 0

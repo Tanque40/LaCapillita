@@ -46,7 +46,11 @@ La [pintura entre los nichos](validation/t027/README.md) recupera el Sol,
 la montaña y la cueva del coro en pigmento rojizo. El material de
 `Chapel/CryptMural` es local a cada partida. La señal `lit` de
 `Candles/Crypt` enciende el reflejo en los nichos y revela el dibujo.
-El muro contiguo al confesionario queda libre para el exvoto de T-028.
+
+El [exvoto de los Ortega](validation/t028/README.md) está en el muro sur
+del confesionario. El dibujo de la familia y la capilla se pintó en SVG.
+La escena `Offering` añade el óxido en los cantos y dos rótulos sobre la
+lámina con las claves `OFFERING_THANKS` y `OFFERING_SIGNATURE`.
 
 Para el zombi se toma como referencia a un campesino del norte de México,
 con sombrero de palma, camisa roja de trabajo remangada, cinturón y botas.
@@ -97,6 +101,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `assets/chapel/chapel_blockout.glb` (+ `source/chapel_blockout.blend`) | Nivel base y colisiones | Hecho por Claude en Blender vía MCP | Propio | Base de navegación | `scenes/chapel.tscn` |
 | `assets/chapel/furnishings.glb` (+ `source/furnishings.blend`) | Bancas, portal, retablo, flores y máscara de sombras | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
 | `assets/chapel/chapel_details.glb` (+ `source/chapel_details.blend`) | Pila, paloma, confesionario, nichos, lápidas, campana, vigas, cenefas y marcos | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
+| `assets/chapel/offering/` | Exvoto de los Ortega | Dibujo SVG y shader originales, fuentes del sistema | Propio | Integrado | `scenes/chapel.tscn`, `translations/strings.csv` |
 | `assets/chapel/crypt/` | Pintura bajo la cal | Dibujo SVG, shader y animación de luz originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/game.tscn` |
 | `assets/chapel/glass/` | Agua, refugio y fuego | Tres dibujos SVG y shader de vidrio originales | Propio | Integrados | `scenes/chapel.tscn` |
 | `assets/chapel/limewash.gdshader`, `pigment.gdshader` | Cal, tabique, losetas, madera, vidrio y pigmentos | Shaders originales | Propio | Integrados | `scenes/chapel.tscn`, puerta |

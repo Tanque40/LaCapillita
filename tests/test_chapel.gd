@@ -137,3 +137,19 @@ func test_remaining_windows_keep_amber_glass_and_collision() -> void:
 		assert_bool(shape.disabled).is_false()
 		count += 1
 	assert_int(count).is_equal(8)
+
+
+func test_offering_is_readable_from_the_confessional_aisle() -> void:
+	var chapel := await _spawn()
+	var offering := chapel.get_node("Offering") as MeshInstance3D
+	var standing := Vector3(-8.22, 0, -4.8)
+	_assert_reachable(chapel, standing, "la lámina de los Ortega")
+	var space := chapel.get_world_3d().direct_space_state
+	for part: String in ["Thanks", "Signature"]:
+		var label := offering.get_node(part) as Label3D
+		assert_str(label.tr(label.text)).is_not_equal(label.text)
+		for side: float in [-0.55, 0.55]:
+			var ray := PhysicsRayQueryParameters3D.create(
+				standing + Vector3.UP * 1.6, label.global_position + Vector3.RIGHT * side
+			)
+			assert_bool(space.intersect_ray(ray).is_empty()).is_true()

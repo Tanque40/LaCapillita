@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**31 tareas · 25 hechas · 2 en validación · 0 en curso · 4 pendientes.**
+**32 tareas · 26 hechas · 2 en validación · 0 en curso · 4 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Colocar el exvoto de los Ortega junto al confesionario en T-028.
+**Siguiente paso en Godot** — Ajustar la iluminación y la atmósfera de la capilla en T-021.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -37,6 +37,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Arte | T-020 | Materiales y decoración de la capilla | Hecha |
 | Narrativa ambiental | T-026 | Componer tres vitrales narrativos | Hecha |
 | Narrativa ambiental | T-027 | Revelar una pintura bajo la cal de la cripta | Hecha |
+| Narrativa ambiental | T-028 | Colocar el exvoto de los Ortega | Hecha |
 | Arte | T-021 | Iluminación y atmósfera | Pendiente |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
@@ -911,6 +912,30 @@ Repetir las vistas con la iluminación de T-021.
 Pasaron las 133 pruebas. Se comprobó el encendido desde el mismo punto y
 la victoria con oleadas activas tanto con la cripta primero como al final.
 Repetir las vistas con la iluminación de T-021.
+
+---
+
+### T-028 — Colocar el exvoto de los Ortega · ✅ HECHA
+**Depende de** T-001 y T-020. Trabajar en `assets/chapel/`,
+`scenes/chapel.tscn` y `translations/strings.csv` si el texto se renderiza aparte.
+
+Junto al confesionario, pintar en una lámina a una familia, la sierra y una
+capilla bajo el cielo oscuro. Usar la siguiente inscripción ficticia.
+
+| Idioma | Agradecimiento | Firma y fecha |
+|---|---|---|
+| ES | Doy gracias por haber visto salir el sol después de tres días de oscuridad y por haber regresado con vida de la sierra. | La familia Ortega · 19 de octubre de 1922 |
+| EN | I give thanks for seeing the sun rise after three days of darkness and for returning alive from the mountains. | The Ortega family · October 19, 1922 |
+
+- [x] Usar remapeo por idioma si la inscripción va en la imagen, o claves
+      de traducción si se compone en escena. Conservar la fecha y el apellido.
+- [x] Se puede leer de cerca sin zoom, pantalla adicional ni botón. El paso
+      por el nicho y la aparición de enemigos siguen libres.
+
+**Validación.** [Video, capturas en ambos idiomas y victoria](validation/t028/README.md).
+Se leyó la inscripción a pie en español e inglés y se volvió por el mismo camino.
+Un zombi salió del punto del confesionario hasta la nave. Pasaron las 135 pruebas
+y se comprobó la victoria con las oleadas activas.
 
 ---
 
