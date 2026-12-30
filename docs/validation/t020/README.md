@@ -48,3 +48,20 @@ export GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path . --fixed-fps 30 -s docs/validation/t020/walk.gd -- visit
 "$GODOT" --headless --path . --fixed-fps 30 -s docs/validation/t020/walk.gd -- play
 ```
+
+## Unión del campanario con el bautisterio
+
+[Antes y después bajo la viga del segundo descanso](campanario.mp4).
+La misma cámara sube la segunda rampa durante 120 cuadros en Forward+.
+Ambas mitades amplían la franja del muro que parpadeaba. Se verificó
+también la subida en Compatibility, el recorrido a pie y la victoria.
+
+El muro norte de la torre cierra ambos recintos. El techo y la pared
+oeste del bautisterio terminan en la cara que da al bautisterio.
+La prueba de la capilla comprueba que una sola malla cruza la franja
+visible en el descanso.
+
+Al reexportar desde Blender, conservar la posición del muro de la nave
+`wall_west-col` del GLB en Godot, (-6.25, 0, 0). El archivo de trabajo ya
+tenía ese objeto desplazado respecto al GLB. Se preservó la posición
+original de cada archivo en esta corrección.

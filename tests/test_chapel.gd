@@ -213,3 +213,20 @@ func test_beams_pass_through_both_faces_of_the_west_wall() -> void:
 			if end.y > 0.1:
 				intercepted = true
 	assert_bool(intercepted).is_true()
+
+
+## La franja bajo la viga del segundo descanso debe tener una sola cara.
+## El techo y la pared del bautisterio antes se dibujaban sobre la misma cal.
+func test_tower_landing_has_one_visible_wall_face() -> void:
+	var chapel := await _spawn()
+	var blockout := chapel.get_node("NavigationRegion3D/Blockout")
+	var faces := 0
+	for part: MeshInstance3D in blockout.find_children("*", "MeshInstance3D", false, false):
+		if not part.is_visible_in_tree():
+			continue
+		var mesh := TriangleMesh.new()
+		mesh.create_from_faces(part.transform * part.mesh.get_faces())
+		var hit := mesh.intersect_segment(Vector3(-9.53, 6.18, 4.55), Vector3(-9.53, 6.18, 4.45))
+		if not hit.is_empty():
+			faces += 1
+	assert_int(faces).is_equal(1)
