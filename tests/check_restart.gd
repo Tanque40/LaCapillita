@@ -17,6 +17,7 @@ func _run() -> void:
 	for attempt: int in 10:
 		var win: bool = attempt >= 5
 		var game: Game = current_scene as Game
+		var old_mix: WeakRef = weakref(game.ambience)
 		var previous: WeakRef = weakref(game)
 		var spawn: Vector3 = game.player.position
 		await create_timer(game.waves.first_wave_delay_seconds + 0.2).timeout
@@ -58,6 +59,14 @@ func _run() -> void:
 			quit(1)
 			return
 
+		var mix := game.ambience
+		var cue: AudioStream = ChapelAudio.VICTORY if win else ChapelAudio.DEFEAT
+		if mix.wind.playing or mix.voice.playing or mix.timber.playing or mix.bell.playing \
+				or mix.step.playing or not mix.result.playing or mix.result.stream != cue:
+			push_error("Incorrect end-of-game audio")
+			quit(1)
+			return
+
 		var button: bool = win and attempt % 2 == 0
 		if button:
 			var retry := game.end_screen.get_node("%Retry") as Button
@@ -87,11 +96,17 @@ func _run() -> void:
 			push_error("Incomplete restart on attempt %d" % [attempt + 1])
 			quit(1)
 			return
+		if old_mix.get_ref() != null or not fresh.ambience.wind.playing or fresh.ambience.result.playing:
+			push_error("Audio from two sessions on restart %d" % [attempt + 1])
+			quit(1)
+			return
 		if int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) != orphans:
 			push_error("Orphan count changed on restart %d" % [attempt + 1])
 			quit(1)
 			return
 		print("Restart %d/10 passed, win=%s, button=%s" % [attempt + 1, win, button])
+	current_scene.queue_free()
+	await process_frame
 	# Con --fixed-fps avanza el juego más rápido que el mezclador de audio.
 	# Dejar que procese la última orden de parada antes de salir.
 	var deadline_ms: int = Time.get_ticks_msec() + 150

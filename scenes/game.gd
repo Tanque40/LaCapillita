@@ -38,6 +38,7 @@ var _session: WebSession
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
+@onready var ambience: ChapelAudio = $ChapelAudio
 @onready var hud: HUD = $HUD
 @onready var end_screen: EndScreen = $EndScreen
 @onready var _spawn_points: Node3D = $SpawnPoints
@@ -72,6 +73,7 @@ func _on_candle_lit(index: int) -> void:
 	_goal.light(index)
 	hud.show_candles(candles_lit, _goal.required)
 	if _goal.can_open():
+		ambience.clear_for_door()
 		exit_door.open()
 
 
@@ -91,6 +93,7 @@ func _finish() -> void:
 	if _session != null:
 		_session.finish()
 	get_tree().paused = true
+	ambience.finish(_goal.won)
 	hud.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_show_result()

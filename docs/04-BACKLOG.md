@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**32 tareas · 26 hechas · 3 en validación · 0 en curso · 3 pendientes.**
+**32 tareas · 26 hechas · 4 en validación · 0 en curso · 2 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Crear el sonido ambiental de T-022.
+**Siguiente paso en Godot** — Escuchar la mezcla de T-022 con auriculares y altavoces.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -40,7 +40,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Narrativa ambiental | T-028 | Colocar el exvoto de los Ortega | Hecha |
 | Arte | T-021 | Iluminación y atmósfera | En validación · falta RTX 2060 |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
-| Efectos y sonido | T-022 | Sonido ambiental | Pendiente |
+| Efectos y sonido | T-022 | Sonido ambiental | En validación · falta escucha física |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
@@ -808,14 +808,19 @@ final. Repetir el rendimiento en la laptop de T-006.
 
 ---
 
-### T-022 — Crear el sonido ambiental
+### T-022 — Crear el sonido ambiental · En validación
 **Depende de** T-011 y T-013 para los sonidos de fin de partida.
 
-- [ ] Integrar pasos del jugador, pasos y gemidos de los zombis.
-- [ ] Incorporar viento, campanas, crujidos de madera y reverberación interior.
-- [ ] Distinguir victoria y derrota por sonido y registrar las licencias.
+- [x] Integrar pasos del jugador, pasos y gemidos de los zombis.
+- [x] Incorporar viento, campanas, crujidos de madera y reverberación interior.
+- [x] Distinguir victoria y derrota por sonido y registrar las licencias.
 - [ ] Escuchar una partida con auriculares y altavoces. Verificar que los
       avisos se distinguen del ambiente y que reiniciar no duplica sonidos.
+
+**[Video con audio y pruebas](validation/t022/README.md)** · Se distinguen los
+avisos en la grabación. Pasaron 145 pruebas, dos rutas de victoria y diez
+reinicios sin arrastrar el audio de la partida anterior. Falta la escucha con
+ambos dispositivos.
 
 ---
 

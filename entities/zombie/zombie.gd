@@ -59,6 +59,9 @@ const CENTER_HALF_WIDTH: float = 0.09
 @onready var _motion: AnimationPlayer = $Model/AnimationPlayer
 @onready var _sensor: CollisionShape3D = $SeparationArea/CollisionShape3D
 
+const SCUFFS := [preload("res://assets/audio/chapel/drag1.wav"), preload("res://assets/audio/chapel/drag2.wav")]
+@onready var _foot: AudioStreamPlayer3D = $Foot
+var _last_foot := -1
 var _walking: bool = false
 var _speed: float
 var _side: float
@@ -135,6 +138,21 @@ func _physics_process(delta: float) -> void:
 		look_at(global_position + direction, Vector3.UP)
 	var travel := get_position_delta()
 	_locomotion(Vector2(travel.x, travel.z).length() / delta)
+	_footfall()
+
+
+func _footfall() -> void:
+	if _motion.current_animation != &"Walk" or not is_on_floor():
+		_last_foot = -1
+		return
+	# Dos apoyos por ciclo, conservando el desfase de cada campesino.
+	var foot := int(_motion.current_animation_position >= _motion.current_animation_length * 0.5)
+	if _last_foot != -1 and _last_foot != foot and target != null \
+			and global_position.distance_squared_to(target.global_position) < _foot.max_distance ** 2:
+		_foot.stream = SCUFFS[foot]
+		_foot.pitch_scale = 0.91 + 0.036 * (get_index() % 6)
+		_foot.play()
+	_last_foot = foot
 
 
 ## El desplazamiento lo gobierna el agente. El clip solo mueve el esqueleto.
@@ -287,6 +305,7 @@ func _on_health_died() -> void:
 	_attack_area.set_deferred("monitoring", false)
 	_separation_area.set_deferred("monitoring", false)
 	($CollisionShape3D as CollisionShape3D).set_deferred("disabled", true)
+	_foot.stop()
 	_reaction.stop()
 	_play_once(&"Death")
 	died.emit()

@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/chapel_audio.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/chapel/wind.wav" id="2_wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/chapel/timber.wav" id="3_wood"]
+[ext_resource type="AudioStream" path="res://assets/audio/chapel/bronze.wav" id="4_bell"]
+
+[node name="ChapelAudio" type="Node"]
+script = ExtResource("1_script")
+
+[node name="Wind" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_wind")
+volume_db = -48.0
+
+[node name="Step" type="AudioStreamPlayer" parent="."]
+volume_db = -13.0
+
+[node name="Timber" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-1.8, 3.4, 10.5)
+stream = ExtResource("3_wood")
+volume_db = -10.0
+unit_size = 5.0
+max_db = -10.0
+max_distance = 24.0
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-8.3, 8.5, 9)
+stream = ExtResource("4_bell")
+volume_db = -14.0
+unit_size = 10.0
+max_db = -14.0
+max_distance = 48.0
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="."]
+volume_db = -8.0
+unit_size = 4.0
+max_db = -8.0
+max_distance = 17.0
+
+[node name="Result" type="AudioStreamPlayer" parent="."]
+process_mode = 2
