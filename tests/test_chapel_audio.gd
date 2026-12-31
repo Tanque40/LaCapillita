@@ -66,3 +66,21 @@ func test_nearby_voice_stops_on_death_and_door_takes_priority() -> void:
 		(candle as Candle).ignite()
 	assert_bool(mix.bell.playing).is_false()
 	assert_bool(game.exit_door._sound.playing).is_true()
+
+
+func test_victory_bells_play_once_in_stereo_while_paused() -> void:
+	var result := game.ambience.result
+	var cue := ChapelAudio.VICTORY as AudioStreamWAV
+	assert_bool(cue.stereo).is_true()
+	assert_int(cue.loop_mode).is_equal(AudioStreamWAV.LOOP_DISABLED)
+	for candle: Node in game._candles.get_children():
+		(candle as Candle).ignite()
+	assert_bool(result.playing).is_false()
+	await get_tree().create_timer(game.exit_door.opening_seconds + 0.1).timeout
+	game.exit_door.crossed.emit()
+	assert_bool(get_tree().paused and result.can_process() and result.playing).is_true()
+	assert_bool(result.stream == cue).is_true()
+	# Una segunda señal de cruce tras el silencio no debe repetir el repique.
+	result.stop()
+	game.exit_door.crossed.emit()
+	assert_bool(result.playing).is_false()

@@ -16,7 +16,10 @@ func _run() -> void:
 	var orphans: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	for attempt: int in 10:
 		var win: bool = attempt >= 5
+		var locale := "es" if attempt % 4 < 2 else "en"
+		TranslationServer.set_locale(locale)
 		var game: Game = current_scene as Game
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		var old_mix: WeakRef = weakref(game.ambience)
 		var previous: WeakRef = weakref(game)
 		var spawn: Vector3 = game.player.position
@@ -46,8 +49,11 @@ func _run() -> void:
 				if paused:
 					break
 			Input.action_release("move_forward")
-			if (game.end_screen.get_node("%Title") as Label).text != "UI_VICTORY":
-				push_error("Player did not reach the victory screen")
+			var title := game.end_screen.get_node("%Title") as Label
+			var expected := "Escapaste" if locale == "es" else "You escaped"
+			if title.text != "UI_VICTORY" or title.tr(title.text) != expected:
+				push_error("Expected %s, got %s at %s, victory=%s" % [
+						expected, title.tr(title.text), game.player.position, game._goal.won])
 				quit(1)
 				return
 		else:
@@ -59,7 +65,12 @@ func _run() -> void:
 			(game.get_node("Candles/Altar") as Candle).ignite()
 			game.player.health.apply_damage(game.player.health.current)
 		var frozen: Vector3 = zombie.position
-		await create_timer(0.25).timeout
+		# Interrumpir también las dos respuestas aisladas y el repique desde ambos controles.
+		var wait_time := 0.25
+		if win:
+			var moments: Array[float] = [0.25, 1.6, 3.4, 5.2, 5.7]
+			wait_time = moments[attempt - 5]
+		await create_timer(wait_time).timeout
 		if not paused or not game.end_screen.visible or zombie.position != frozen:
 			push_error("The game did not freeze at the end")
 			quit(1)
@@ -77,7 +88,8 @@ func _run() -> void:
 			quit(1)
 			return
 
-		var button: bool = win and attempt % 2 == 0
+		var button: bool = attempt % 2 == 0
+		print("Result ", locale, " t=", wait_time, " audio=", mix.result.get_playback_position())
 		if button:
 			var retry := game.end_screen.get_node("%Retry") as Button
 			var motion := InputEventMouseMotion.new()

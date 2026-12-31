@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**34 tareas · 27 hechas · 5 en validación · 0 en curso · 2 pendientes.**
+**35 tareas · 28 hechas · 5 en validación · 0 en curso · 2 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -43,6 +43,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Efectos y sonido | T-022 | Sonido ambiental | En validación · falta escucha física |
 | Narrativa ambiental | T-029 | Hacer que la veladora silencie los golpes de la cripta | En validación · falta escucha física |
 | Narrativa ambiental | T-030 | Esconder una cuarta campanada bajo la capilla | Hecha |
+| Narrativa ambiental | T-031 | Hacer que otras campanas respondan al escapar | Hecha |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
@@ -1004,6 +1005,29 @@ efectos. Ejecutar `./run_tests.sh tests/test_win_condition.gd`.
 **[Video y pruebas](validation/t030/README.md)** · Victoria inmediata y tras la
 caída de cal. Se comprobó la cancelación al morir a los 12,8 s y el reinicio
 limpio. Pasaron las 149 pruebas y diez reinicios.
+
+---
+
+### T-031 — Hacer que otras campanas respondan al escapar · Hecha
+**Depende de** T-013 y T-022. Trabajar en `ui/end_screen.tscn`,
+`ui/end_screen.gd` y `assets/audio/`. El juego ya está en pausa al mostrar
+el resultado. Las respuestas se oyen durante la victoria.
+
+- [x] Conservar la luz dorada del umbral y mostrar «Escapaste» en el idioma
+      activo al cruzar. Se escucha viento, una campana distante, otra desde
+      otro rumbo, después muchas a la vez y finalmente silencio.
+- [x] Se oye una vez por victoria, tanto al salir enseguida como después
+      de T-030. Nunca se oye tras una derrota. No se revela el cielo exterior.
+- [x] Tanto R como el botón permiten reiniciar de inmediato y cortan el audio.
+
+**Prueba.** Escapar con y sin cuarta campanada, perder y reiniciar a mitad
+de las respuestas. Probar ambos idiomas y ambos métodos de reinicio. Repetir
+la comprobación de reinicios de T-013 con `tests/check_restart.gd`.
+
+**[Video y pruebas](validation/t031/README.md)** · Las dos salidas se comprobaron
+en Compatibility y Forward+. La pista estéreo usa el canal de resultado de
+T-022. Se comprobaron los cortes con R y el botón, las cinco derrotas y las
+cinco victorias en ambos idiomas. Pasaron las 150 pruebas.
 
 ---
 
