@@ -1,11 +1,14 @@
 # 04 — Backlog de La Capillita v1.0
 
-**35 tareas · 28 hechas · 6 en validación · 0 en curso · 1 pendiente.**
+**43 tareas · 28 hechas · 6 en validación · 0 en curso · 9 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
+
+**En revisión** — [El último repique y el recorrido completo](08-RECORRIDO.md).
+T-036 a T-043 quedan pendientes, sin cambios en la partida actual.
 
 **Siguiente paso en Godot** — Escuchar T-022 y T-029 con auriculares y altavoces.
 La prueba de T-006 en la laptop con Windows sigue abierta.
@@ -46,6 +49,14 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Narrativa ambiental | T-031 | Hacer que otras campanas respondan al escapar | Hecha |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
+| El último repique | T-036 | Separar el encendido, el repique y la victoria | Pendiente |
+| El último repique | T-037 | Romper dos sellos en el retablo | Pendiente |
+| El último repique | T-038 | Identificar la lápida que golpea en la cripta | Pendiente |
+| El último repique | T-039 | Liberar la veladora colgante desde el coro | Pendiente |
+| El último repique | T-040 | Tocar la campana y escapar de la torre | Pendiente |
+| El último repique | T-041 | Revelar la marca de la campana bajo la cal | Pendiente |
+| El último repique | T-042 | Conservar la cuarta campanada como secreto | Pendiente |
+| Pruebas | T-043 | Medir la duración y validar las seis rutas | Pendiente |
 | Pruebas | T-023 | Balance y pruebas completas | En validación · faltan RTX 2060 y prueba externa |
 | Web | T-034 | Probar la versión web en tres navegadores y en itch.io | En validación |
 | Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
@@ -1131,6 +1142,156 @@ hasta completar las verificaciones pendientes y T-023.
 **Prueba.** Abrir la página con caché vacía y repetir la partida tras recargarla.
 Comprobar que el audio no se duplica y que se recupera el control al volver
 de otra pestaña. Dejar la publicación pública para T-015.
+
+---
+
+## El último repique · propuesta pendiente de revisión
+
+[Recorrido ilustrado y dos variantes de la huida](08-RECORRIDO.md).
+Las fichas anteriores documentan la versión que se puede jugar hoy. Este
+bloque propone cambiar la apertura automática de T-013 y el inicio de T-030.
+Los secretos de T-026 a T-031 siguen siendo opcionales. Revisar la propuesta
+antes de iniciar T-036. Validar el conjunto antes de publicar en T-015.
+
+### T-036 — Separar el encendido, el repique y la victoria · Pendiente
+**Depende de** T-013 y T-025. Revisar `docs/01-GDD.md`, `docs/03-SCOPE.md`,
+`scenes/win_condition.gd` y `tests/test_win_condition.gd`.
+
+- [ ] Tras aprobar el recorrido, actualizar el diseño y el alcance. Distinguir
+      cada veladora protegida, liberada y encendida. Conservar los seis órdenes.
+- [ ] A 3/3 habilitar un único repique. Solo la puerta abierta permite ganar al
+      cruzar. Repetir una acción o morir nunca concede progreso adicional.
+- [ ] Probar la lógica por separado. Conservar la salida actual en la escena
+      jugable hasta que exista la interacción de T-040.
+
+**Prueba** — Ejecutar `./run_tests.sh tests/test_win_condition.gd` con los
+seis órdenes, intentos prematuros, doble activación y reinicio en cada estado.
+
+---
+
+### T-037 — Romper dos sellos en el retablo · Pendiente
+**Depende de** T-036. Trabajar en `scenes/chapel.tscn`, `entities/player/player.gd`
+y `entities/candle/candle.gd`.
+
+- [ ] Colocar dos sellos borgoña entre las molduras doradas, visibles desde la
+      nave. Romper cada uno con un impacto directo en cualquier orden.
+- [ ] Al romper ambos, permitir encender la veladora con E. Conservar el daño
+      ya hecho a los sellos si el jugador se retira.
+- [ ] Extender la chispa de T-025 a los sellos si faltan cartuchos. Impedir
+      que atraviese obstáculos, haga daño o reponga munición.
+
+**Prueba** — Intentar encender antes, después de un solo sello y después de
+ambos. Repetir un impacto, salir y volver, probar con cero cartuchos y reiniciar.
+
+---
+
+### T-038 — Identificar la lápida que golpea en la cripta · Pendiente
+**Depende de** T-036 y del comportamiento existente de T-029. Trabajar en
+`scenes/chapel.tscn`, `scenes/game.gd` y `tests/test_crypt_knocks.gd`.
+
+- [ ] Localizar los golpes en una lápida. Una grieta con polvo suelto la
+      distingue incluso durante las pausas. Cada golpe sacude la cal.
+- [ ] Tocar la lápida correcta con E libera la veladora. Equivocarse permite
+      reintentar de inmediato. Solo encenderla silencia los golpes y revela
+      la pintura de T-027, aunque sea la primera o la última.
+- [ ] Mantener transitable el pasillo detrás de las lápidas y restablecer
+      polvo, golpes y pintura al reiniciar.
+
+**Prueba** — Resolver sin audio antes del primer golpe. Repetir con sonido,
+tocar otra lápida, alejarse, regresar y encender. Comprobar T-029 y T-027.
+
+---
+
+### T-039 — Liberar la veladora colgante desde el coro · Pendiente
+**Depende de** T-036 y T-025. Trabajar en `scenes/chapel.tscn`,
+`entities/candle/hanger/` y `tests/test_candle.gd`.
+
+- [ ] Soltar con E el freno del contrapeso en el descanso del coro a 3,5 m.
+      Levantar la rejilla una sola vez, sin tocar la campana de arriba.
+- [ ] Bloquear el encendido antes de soltar el freno. Después admitir el
+      disparo o la chispa de T-025 desde el coro o la nave con visión directa.
+      Mantener la mecha fuera del alcance de E.
+- [ ] Conservar el freno suelto al bajar y restablecerlo al reiniciar.
+
+**Prueba** — Intentar el disparo antes y después de liberar la rejilla. Hacer
+el coro primero y al final, con y sin cartuchos. Continuar hacia la cima
+desde el barandal sin volver a la planta baja.
+
+---
+
+### T-040 — Tocar la campana y escapar de la torre · Pendiente
+**Depende de** T-037, T-038 y T-039. Integrar `scenes/game.gd`,
+`scenes/chapel.tscn`, `entities/exit_door/`, `entities/zombie/zombie.gd` y `ui/hud.gd`.
+
+- [ ] Al llegar a 3/3 agitar la cadena. Mantener la puerta cerrada y aplazar
+      el aviso de salida. Permitir visitar la cima a 7 m en cualquier momento.
+- [ ] Jalar con E una vez. Trasladar aquí las tres campanadas de T-030. Abrir
+      e iluminar ambas hojas en dos segundos, sin duplicar el sonido. Mostrar
+      el aviso inferior de T-013 en español o inglés al quedar libre el paso.
+- [ ] Desviar brevemente a los zombis cercanos hacia la base de la torre.
+      Conservar ataques a corta distancia, daño, oleadas y control del jugador.
+      Reanudar la persecución sin bloquear la única salida.
+- [ ] Ganar solo al cruzar. Conservar la bajada por rampas y el salto
+      por la ventana al coro. Confirmar desde allí el regreso a la nave.
+
+**Prueba** — Jalar antes y después del 3/3, mantener E y repetir. Con diez
+zombis probar ambas bajadas, morir durante la apertura y volver a jugar.
+
+---
+
+### T-041 — Revelar la marca de la campana bajo la cal · Pendiente
+**Depende de** T-040 y T-026. Trabajar en `scenes/chapel.gd`,
+`scenes/chapel.tscn` y `assets/chapel/`. Registrar recursos en `docs/05-ASSETS.md`.
+
+- [ ] Revelar una raya dorada por veladora en la torre. Con la tercera,
+      completar la silueta de la campana y hacer visible desde el acceso el
+      movimiento de la cadena, incluso al encender lejos del coro.
+- [ ] Al repicar, iluminar los vitrales en secuencia hasta la grieta del
+      Sol del campanario. Mantener la lectura de enemigos y la paleta Cal y tinta.
+- [ ] Conservar rutas y apariciones. Evitar pistas amarillas y requisitos de
+      lectura. Restaurar cal, vitrales y cadena al reiniciar.
+
+**Prueba** — Comparar capturas de 0/3 a 3/3 y del repique en Compatibility.
+Recorrer sin audio con cada veladora como última. Revisar el primer uso en Web.
+
+---
+
+### T-042 — Conservar la cuarta campanada como secreto · Pendiente
+**Depende de** T-040, T-030 y T-031. Revisar `scenes/fourth_bell.gd`,
+`scenes/game.gd`, `ui/end_screen.gd` y `tests/check_fourth_bell.gd`.
+
+- [ ] Contar desde el tirón de la cadena. Pasar más de 16 s con 3/3 sin
+      repicar no dispara ningún efecto de T-030.
+- [ ] Probar la cuarta desde el subsuelo a +10 s con el badajo quieto,
+      llamas a +12 s, golpe a +14 s y cal a +16 s. Si el atajo no permite
+      salir a tiempo, retrasar la secuencia conservando los intervalos.
+- [ ] Permitir salir antes o durante el secreto. Cancelar lo pendiente al
+      ganar, perder o reiniciar. Reproducir las respuestas de T-031 una
+      sola vez en ambas victorias. Sin premio ni objetivo adicional.
+
+**Prueba** — Grabar con audio una huida directa y otra tras la caída de cal.
+Morir entre la cuarta y el golpe. Reiniciar con R y con el botón durante
+las respuestas y comprobar que ninguna pista se arrastra a la partida nueva.
+
+---
+
+### T-043 — Medir la duración y validar las seis rutas · Pendiente
+**Depende de** T-041 y T-042. Complementar T-023 y T-034. Registrar
+evidencias en `docs/07-TEST-PLAN.md` y `docs/validation/t043/`.
+
+- [ ] Observar primeras partidas sin ayuda y repeticiones por separado.
+      Registrar tiempos por zona, muertes, desvíos, munición y dónde se pierde
+      la pista. Contrastar con 4 min 40 s estimados y la meta de unos 5 min.
+- [ ] Completar los seis órdenes sin sonido, probar cero cartuchos, vida
+      completa al cerrar cada oleada y ninguna curación tras la derrota.
+      Mantener la salida rápida sin oleadas obligatorias ni esperas.
+- [ ] Probar diez zombis, las dos bajadas, los dos idiomas y los dos finales
+      sonoros. Repetir tres partidas en Chrome, Safari y Firefox con
+      Compatibility, midiendo tirones y verificando reinicios y audio.
+
+**Prueba** — Ejecutar `./run_tests.sh`, registrar las rutas manuales y
+automatizadas por separado y grabar una partida completa con audio. Comparar
+con [T-023](validation/t023/README.md) antes de ajustar el balance.
 
 ---
 
