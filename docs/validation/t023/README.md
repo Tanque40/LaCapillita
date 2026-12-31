@@ -2,6 +2,21 @@
 
 [Partida completa con sonido](escape.mp4) · [Resultados de 49 ensayos](trials.csv)
 
+## Recuperación entre oleadas
+
+Al eliminar al último zombi de una oleada completa, el jugador recupera toda
+su vida antes de los seis segundos de descanso. La munición sigue llegando
+al comenzar la siguiente oleada. Una baja con enemigos pendientes de aparecer
+no cura al jugador y una baja tardía tras la derrota no lo revive.
+
+El video y el CSV anteriores corresponden al balance previo a la recuperación.
+Al repetir la ruta del video con la semilla 42, el jugador salió en 84,53 s
+con 100 de vida, 18 bajas y 37 disparos. Se repitieron las ocho semillas de
+`after` con `hold` hasta la derrota o la octava oleada. Cinco superaron la
+tercera frente a tres en la medición anterior. Es una comparación automática
+desde la entrada, con la misma estrategia de puntería. Pasaron 155 pruebas
+y diez reinicios.
+
 ## Partida grabada
 
 Godot 4.7.2, Compatibility, 1280 × 720, 30 FPS, estéreo. El guion

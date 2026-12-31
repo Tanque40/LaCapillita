@@ -127,6 +127,47 @@ func test_the_next_wave_waits_for_the_last_zombie_and_the_pause() -> void:
 	assert_int(game.zombies_alive() + game.zombies_left_to_spawn()).is_equal(5)
 
 
+func test_only_clearing_the_wave_restores_health_before_the_break() -> void:
+	var game := _spawn_game(_config(3, 0, 2, 0.5))
+	var health := game.player.health
+	var label := game.hud.get_node("HealthLabel") as Label
+	health.apply_damage(75)
+	await _wait(0.35)
+	assert_int(health.current).is_equal(25)
+	var changes: Array[int] = []
+	health.health_changed.connect(func(hp: int, _max: int) -> void: changes.append(hp))
+	var at_clear: Array[int] = []
+	game.wave_cleared.connect(func(_wave: int) -> void: at_clear.append(health.current))
+	var first := _living_zombies(game)
+	assert_int(first.size()).is_equal(2)
+	_kill(first[0])
+	assert_int(health.current).is_equal(25)
+	_kill(first[1])
+	assert_int(game.zombies_left_to_spawn()).is_equal(1)
+	assert_array(changes).is_empty()
+	await _wait(0.2)
+	_kill(_living_zombies(game)[0])
+	assert_array(at_clear).is_equal([health.max_health])
+	assert_str(label.text).is_equal(tr("HUD_HEALTH") % [health.max_health])
+	assert_int(game.wave_number).is_equal(1)
+	await _wait(0.65)
+	assert_int(game.wave_number).is_equal(2)
+	assert_array(changes).is_equal([health.max_health])
+
+
+func test_a_late_kill_cannot_revive_the_player_after_defeat() -> void:
+	var game := _spawn_game(_config(1, 0, 1, 0.0))
+	await _wait(0.3)
+	var last := _living_zombies(game)[0]
+	game.player.health.apply_damage(game.player.health.current)
+	_kill(last)
+	assert_int(game.player.health.current).is_equal(0)
+	assert_bool(game.player.health.is_alive()).is_false()
+	assert_int(game.wave_number).is_equal(1)
+	assert_bool(game.end_screen.visible).is_true()
+	get_tree().paused = false
+
+
 func test_every_spawn_point_is_inside_and_reachable() -> void:
 	var game: Game = _spawn_game(_config(1, 0, 1, 1.0))
 	await _wait(0.05)

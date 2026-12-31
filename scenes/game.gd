@@ -238,6 +238,11 @@ func _spawn_zombie() -> void:
 
 func _on_zombie_died() -> void:
 	_alive -= 1
-	if _alive == 0 and _left_to_spawn == 0:
-		wave_cleared.emit(wave_number)
-		_start_pause(waves.pause_seconds)
+	if _finished or _alive != 0 or _left_to_spawn != 0:
+		return
+	# La vida se recupera al terminar la oleada, antes del descanso.
+	var health := player.health
+	if health.is_alive() and health.current < health.max_health:
+		health.reset()
+	wave_cleared.emit(wave_number)
+	_start_pause(waves.pause_seconds)
