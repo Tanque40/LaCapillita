@@ -62,7 +62,15 @@ func _run() -> void:
 				quit(1)
 				return
 			game.player.look_by(Vector2(0.4, 0.2))
-			(game.get_node("Candles/Altar") as Candle).ignite()
+			# Derrotas a 0/3, 1/3, 2/3, durante la apertura y con la puerta abierta.
+			for index: int in mini(attempt, 3):
+				(game.get_node("Candles").get_child(index) as Candle).ignite()
+			if attempt == 4:
+				await create_timer(game.exit_door.opening_seconds + 0.1).timeout
+				if not game.exit_door.is_open:
+					push_error("Expected an open door before defeat")
+					quit(1)
+					return
 			game.player.health.apply_damage(game.player.health.current)
 		var frozen: Vector3 = zombie.position
 		# Interrumpir también las dos respuestas aisladas y el repique desde ambos controles.
@@ -143,6 +151,8 @@ func _is_new_game(game: Game, spawn: Vector3) -> bool:
 	if game.wave_number != 0 or game.zombies_alive() != 0 or game.zombies_left_to_spawn() != 0:
 		return false
 	if game.crypt_knocks.silenced or game.crypt_knocks.sound.playing or not game.crypt_knocks.wait_timer.is_stopped():
+		return false
+	if game._goal.finished or game._goal.can_ring() or game._goal.can_open():
 		return false
 	if game.candles_lit != 0 or game.exit_door.is_open:
 		return false

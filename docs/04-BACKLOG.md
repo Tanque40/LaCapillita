@@ -1,17 +1,15 @@
 # 04 — Backlog de La Capillita v1.0
 
-**43 tareas · 28 hechas · 6 en validación · 0 en curso · 9 pendientes.**
+**43 tareas · 29 hechas · 6 en validación · 0 en curso · 8 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**En revisión** — [El último repique y el recorrido completo](08-RECORRIDO.md).
-T-036 a T-043 quedan pendientes, sin cambios en la partida actual.
-
-**Siguiente paso en Godot** — Escuchar T-022 y T-029 con auriculares y altavoces.
-La prueba de T-006 en la laptop con Windows sigue abierta.
+**Siguiente paso en Godot** — T-037, los dos sellos del retablo del
+[recorrido aprobado](08-RECORRIDO.md). Siguen abiertas las escuchas de
+T-022 y T-029 y la prueba de T-006 en la laptop con Windows.
 
 ## Estado y orden de trabajo
 
@@ -49,7 +47,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Narrativa ambiental | T-031 | Hacer que otras campanas respondan al escapar | Hecha |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
-| El último repique | T-036 | Separar el encendido, el repique y la victoria | Pendiente |
+| El último repique | T-036 | Separar el encendido, el repique y la victoria | Hecha |
 | El último repique | T-037 | Romper dos sellos en el retablo | Pendiente |
 | El último repique | T-038 | Identificar la lápida que golpea en la cripta | Pendiente |
 | El último repique | T-039 | Liberar la veladora colgante desde el coro | Pendiente |
@@ -1145,27 +1143,36 @@ de otra pestaña. Dejar la publicación pública para T-015.
 
 ---
 
-## El último repique · propuesta pendiente de revisión
+## El último repique · recorrido aprobado
 
 [Recorrido ilustrado y dos variantes de la huida](08-RECORRIDO.md).
-Las fichas anteriores documentan la versión que se puede jugar hoy. Este
-bloque propone cambiar la apertura automática de T-013 y el inicio de T-030.
-Los secretos de T-026 a T-031 siguen siendo opcionales. Revisar la propuesta
-antes de iniciar T-036. Validar el conjunto antes de publicar en T-015.
+La cadena de T-040 sustituirá la apertura automática de T-013. T-042
+ajustará el reloj de T-030 a la bajada desde la torre. Los secretos de
+T-026 a T-031 siguen siendo opcionales. Validar el conjunto antes de T-015.
 
-### T-036 — Separar el encendido, el repique y la victoria · Pendiente
+### T-036 — Separar el encendido, el repique y la victoria · Hecha
 **Depende de** T-013 y T-025. Revisar `docs/01-GDD.md`, `docs/03-SCOPE.md`,
-`scenes/win_condition.gd` y `tests/test_win_condition.gd`.
+`scenes/win_condition.gd`, `scenes/game.gd`, `tests/test_win_condition.gd`
+y `tests/check_restart.gd`.
 
-- [ ] Tras aprobar el recorrido, actualizar el diseño y el alcance. Distinguir
+- [x] Actualizar el diseño y el alcance. Distinguir
       cada veladora protegida, liberada y encendida. Conservar los seis órdenes.
-- [ ] A 3/3 habilitar un único repique. Solo la puerta abierta permite ganar al
+- [x] A 3/3 habilitar un único repique. Solo la puerta abierta permite ganar al
       cruzar. Repetir una acción o morir nunca concede progreso adicional.
-- [ ] Probar la lógica por separado. Conservar la salida actual en la escena
+- [x] Probar la lógica por separado. Conservar la salida actual en la escena
       jugable hasta que exista la interacción de T-040.
 
 **Prueba** — Ejecutar `./run_tests.sh tests/test_win_condition.gd` con los
-seis órdenes, intentos prematuros, doble activación y reinicio en cada estado.
+seis órdenes, intentos prematuros, doble activación y derrota en cada etapa.
+Ejecutar también `tests/check_restart.gd` y `tests/check_fourth_bell.gd`
+con Godot y `--headless --fixed-fps 60 -s`.
+
+**Validación en Godot 4.7.2** — Pasaron las 7 pruebas de victoria y las 157
+de la suite completa. Los diez reinicios cubrieron cinco victorias y cinco
+derrotas, desde 0/3 hasta la puerta abierta. Se comprobó el corte de la
+cuarta campanada al morir y la salida después de la caída de cal.
+Las [seis rutas sin sonido de T-023](validation/t023/README.md) terminaron
+en victoria. Estas mediciones corresponden al repique automático provisional.
 
 ---
 

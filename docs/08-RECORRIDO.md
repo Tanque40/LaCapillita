@@ -1,11 +1,12 @@
 # 08 — El último repique
 
-**Propuesta para revisar · T-036 a T-043 pendientes** · [Volver al backlog](04-BACKLOG.md)
+**Recorrido aprobado · T-036 completada · T-037 a T-043 pendientes** · [Volver al backlog](04-BACKLOG.md)
 
-En la partida actual, la tercera veladora abre la puerta. En esta propuesta,
-**las tres veladoras liberan la campana y el jugador abre la puerta al tocarla**.
+**Las tres veladoras liberan la campana y el jugador abre la puerta al tocarla.**
+La lógica de T-036 ya separa estas acciones. Hasta integrar la cadena en T-040,
+la tercera veladora sigue activando el repique automáticamente en la escena.
 La victoria sigue ocurriendo al cruzar el umbral. Las imágenes son capturas de
-pruebas anteriores y sirven para ubicar cada acción propuesta.
+pruebas anteriores y sirven para ubicar cada acción del recorrido.
 
 ## Una vuelta por la capilla
 
@@ -66,6 +67,6 @@ repicar, la luz recorre los vitrales y se detiene un instante en la grieta del
 Sol sobre las cuatro figuras del [campanario](validation/t026/README.md).
 El jugador puede pasar de largo sin perder el progreso.
 
-Esta primera propuesta conserva las rutas, las bancas y los puntos de aparición.
+Este recorrido conserva las rutas, las bancas y los puntos de aparición.
 Así podremos medir cuánto aportan los tres rituales y el regreso bajo presión
 antes de decidir si conviene cambiar también la geometría.

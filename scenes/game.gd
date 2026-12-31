@@ -32,7 +32,6 @@ var candles_lit: int:
 		return _goal.count()
 
 var _goal: WinCondition
-var _finished: bool = false
 var _session: WebSession
 
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
@@ -56,13 +55,16 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_pause_timer.timeout.connect(_start_next_wave)
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
-	player.health.died.connect(_finish)
+	player.health.died.connect(_on_player_died)
 	end_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
 	($Candles/Crypt as Candle).lit.connect(crypt_knocks.silence.unbind(1))
 	_goal = WinCondition.new(_candles.get_child_count())
 	exit_door.crossed.connect(_on_exit_crossed)
 	for child: Node in _candles.get_children():
-		(child as Candle).lit.connect(_on_candle_lit)
+		var candle := child as Candle
+		# Hasta T-037 a T-039 cada veladora empieza liberada.
+		_goal.release_candle(candle.index)
+		candle.lit.connect(_on_candle_lit)
 	_connect_hud()
 	if OS.has_feature("web"):
 		_session = (preload("res://ui/web_session.tscn") as PackedScene).instantiate() as WebSession
@@ -72,29 +74,33 @@ func _ready() -> void:
 
 
 func _on_candle_lit(index: int) -> void:
-	if _finished:
+	if not _goal.light(index):
 		return
-	_goal.light(index)
 	hud.show_candles(candles_lit, _goal.required)
-	if _goal.can_open():
-		ambience.clear_for_door()
-		exit_door.open()
-		fourth_bell.start(_candles)
+	# T-040 trasladará esta llamada a la cadena del campanario.
+	if _goal.can_ring():
+		_ring_bell()
+
+
+func _ring_bell() -> void:
+	if not _goal.ring():
+		return
+	ambience.clear_for_door()
+	exit_door.open()
+	fourth_bell.start(_candles)
 
 
 func _on_exit_crossed() -> void:
-	if _finished:
-		return
-	_goal.cross(exit_door.is_open)
-	if _goal.won:
+	if _goal.cross(exit_door.is_open):
+		_finish()
+
+
+func _on_player_died() -> void:
+	if _goal.lose():
 		_finish()
 
 
 func _finish() -> void:
-	# Si dos señales llegan en el mismo paso de física, conservar el primer resultado.
-	if _finished:
-		return
-	_finished = true
 	if _session != null:
 		_session.finish()
 	get_tree().paused = true
@@ -238,7 +244,7 @@ func _spawn_zombie() -> void:
 
 func _on_zombie_died() -> void:
 	_alive -= 1
-	if _finished or _alive != 0 or _left_to_spawn != 0:
+	if _goal.finished or _alive != 0 or _left_to_spawn != 0:
 		return
 	# La vida se recupera al terminar la oleada, antes del descanso.
 	var health := player.health
