@@ -35,6 +35,8 @@ var _goal: WinCondition
 var _session: WebSession
 
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
+@onready var altar_seals: Node3D = $Chapel/AltarSeals
+@onready var _altar: Candle = $Candles/Altar
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
 @onready var fourth_bell: FourthBell = $Chapel/FourthBell
@@ -60,10 +62,13 @@ func _ready() -> void:
 	($Candles/Crypt as Candle).lit.connect(crypt_knocks.silence.unbind(1))
 	_goal = WinCondition.new(_candles.get_child_count())
 	exit_door.crossed.connect(_on_exit_crossed)
+	for seal: WaxSeal in altar_seals.get_children():
+		seal.broken.connect(_on_seal_broken)
 	for child: Node in _candles.get_children():
 		var candle := child as Candle
-		# Hasta T-037 a T-039 cada veladora empieza liberada.
-		_goal.release_candle(candle.index)
+		# La cripta y el coro conservan su acceso hasta T-038 y T-039.
+		if candle != _altar:
+			_release_candle(candle)
 		candle.lit.connect(_on_candle_lit)
 	_connect_hud()
 	if OS.has_feature("web"):
@@ -71,6 +76,18 @@ func _ready() -> void:
 		add_child(_session)
 		_session.prepare(self)
 	_start_pause(waves.first_wave_delay_seconds)
+
+
+func _on_seal_broken() -> void:
+	for seal: WaxSeal in altar_seals.get_children():
+		if not seal.is_broken:
+			return
+	_release_candle(_altar)
+
+
+func _release_candle(candle: Candle) -> void:
+	if _goal.release_candle(candle.index):
+		candle.is_protected = false
 
 
 func _on_candle_lit(index: int) -> void:

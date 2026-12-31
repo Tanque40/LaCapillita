@@ -1,9 +1,11 @@
 # 08 — El último repique
 
-**Recorrido aprobado · T-036 completada · T-037 a T-043 pendientes** · [Volver al backlog](04-BACKLOG.md)
+**Recorrido aprobado · T-036 y T-037 completadas · T-038 a T-043 pendientes** · [Volver al backlog](04-BACKLOG.md)
 
 **Las tres veladoras liberan la campana y el jugador abre la puerta al tocarla.**
-La lógica de T-036 ya separa estas acciones. Hasta integrar la cadena en T-040,
+La lógica de T-036 ya separa estas acciones y el
+[ritual del altar](validation/t037/sellos.mp4) se puede jugar.
+Hasta integrar la cadena en T-040,
 la tercera veladora sigue activando el repique automáticamente en la escena.
 La victoria sigue ocurriendo al cruzar el umbral. Las imágenes son capturas de
 pruebas anteriores y sirven para ubicar cada acción del recorrido.
@@ -12,7 +14,7 @@ pruebas anteriores y sirven para ubicar cada acción del recorrido.
 
 | 1 · Entrada bajo el coro | 2 · Retablo al fondo | 3 · Cripta a la derecha |
 |---|---|---|
-| ![Nave desde la entrada](validation/t021/daylight/entrada.png) | ![Altar y quinqué del último servicio](validation/t021/lamps/altar.png) | ![Cal sobre la pintura de la cripta](validation/t027/primera-antes.png) |
+| ![Nave desde la entrada](validation/t021/daylight/entrada.png) | ![Sellos del retablo](validation/t037/altar.jpg) | ![Cal sobre la pintura de la cripta](validation/t027/primera-antes.png) |
 | **0:00–0:40**. Entras de espaldas a la salida. Desde la nave ves la luz del quinqué entre las bancas. Llega la primera oleada. | **0:40–1:30**. Dos sellos de cera borgoña interrumpen los filos de oro. Disparas a cada sello. Con el segundo se suelta la cera y enciendes la veladora con E. **1/3**. | **1:30–2:30**. Entre las lápidas, una sola sacude el polvo. Los golpes vienen de ahí. Apoyas la mano con E y después enciendes la veladora con E. Silencio. Aparece la pintura bajo la cal. **2/3**. |
 
 | 4 · Coro a 3,5 m | 5 · Campanario a 7 m | 6 · Regreso a la puerta |

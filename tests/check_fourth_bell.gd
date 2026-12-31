@@ -30,6 +30,8 @@ func _run() -> void:
 		_expect(not paused and not fx.dust.visible and not fx.bell.playing
 				and not fx.strike.playing and fx._sequence == null, "Stale sequence on restart")
 		_check_flames(false)
+		for seal: WaxSeal in game.altar_seals.get_children():
+			seal.shatter()
 		var order := [1, 0, 2] if death else [2, 0, 1]
 		for index: int in order:
 			(game._candles.get_child(index) as Candle).ignite()

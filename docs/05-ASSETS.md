@@ -123,6 +123,7 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `entities/candle/enamel.gdshader`, `flame.gdshader` | Vidrio, oro, llama y aureola | Shaders originales | Propio | Integrados | Veladoras |
 | `entities/zombie/farmhand.glb` (+ `source/farmhand.blend`) y `farmhand.gdshader` | Campesino de 2 668 triángulos, pintura por vértice, grano procedural y ojos emisivos | Modelo y shader originales | Propio | Con esqueleto de 16 huesos y siete clips | `entities/zombie/zombie.tscn` |
 | `entities/candle/votive.glb` (+ `source/votive.blend`) | Veladora borgoña, filigrana, corazón y cempasúchil | Modelo original en Blender | Propio | Integrado | `entities/candle/candle.tscn` |
+| `entities/wax_seal/seal.glb` (+ `source/seal.blend`) | Sello de cera borgoña con corazón votivo, diez gajos y filigrana dorada | Modelo original en Blender, esmalte de la veladora | Propio | [Video de ruptura](validation/t037/sellos.mp4) | `entities/wax_seal/wax_seal.tscn` |
 | `entities/candle/hanger/hanger.glb` (+ `source/hanger.blend`) | Bandeja con cadenas y aureola de latón | Modelo original en Blender | Propio | Integrado | `scenes/game.tscn` |
 | `ui/defeat_emblem.svg` | Calavera con flores y rayos | Dibujo vectorial original de La Capillita | Propio | Integrado | `ui/end_screen.tscn` |
 | `entities/exit_door/leaf.glb` (+ `source/leaf.blend`) | Hoja de cedro, relieve solar y filos dorados | Modelo original en Blender | Propio | Integrado | `entities/exit_door/exit_door.tscn` |

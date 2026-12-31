@@ -51,6 +51,8 @@ func test_leaving_cancels_both_a_pending_and_an_active_sequence() -> void:
 
 func test_only_crypt_candle_stops_an_active_sequence() -> void:
 	await _visit(GRAVE, 0.32)
+	for seal: WaxSeal in game.altar_seals.get_children():
+		seal.shatter()
 	(game.get_node("Candles/Altar") as Candle).ignite()
 	(game.get_node("Candles/Loft") as Candle).ignite()
 	assert_int(game.candles_lit).is_equal(2)

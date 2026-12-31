@@ -78,7 +78,102 @@ func _activate(i: int) -> void:
 		await _press_e()
 
 
+func _release_altar() -> void:
+	for seal: WaxSeal in _game.altar_seals.get_children():
+		seal.shatter()
+
+
+func _aim_at_seal(seal: WaxSeal) -> void:
+	_game.player.position = Vector3(0, 0.02, -7)
+	_game.player.velocity = Vector3.ZERO
+	_game.player.camera.look_at(seal.global_position)
+	await _settle()
+
+
+func test_altar_needs_both_seals_then_e(first: int, test_parameters: Array = [[0], [1]]) -> void:
+	var altar := _candle(0)
+	var seals := _game.altar_seals
+	assert_int(seals.get_child_count()).is_equal(2)
+	var first_seal := seals.get_child(first) as WaxSeal
+	var second_seal := seals.get_child(1 - first) as WaxSeal
+	await _look_at(0, APPROACHES[0])
+	assert_bool(_prompt.visible).is_false()
+	await _press_e()
+	assert_bool(altar.is_lit).is_false()
+	var ammo := _game.player.weapon.ammo
+	await _aim_at_seal(first_seal)
+	await _click()
+	assert_bool(first_seal.is_broken).is_true()
+	assert_int(first_seal.collision_layer).is_zero()
+	assert_bool(second_seal.is_broken).is_false()
+	first_seal.shatter()
+	await _look_at(0, APPROACHES[0])
+	await _press_e()
+	assert_bool(altar.is_lit).is_false()
+	assert_bool(_prompt.visible).is_false()
+	await _look_at(1, APPROACHES[1])
+	await get_tree().create_timer(1.3).timeout
+	assert_bool(first_seal.visible).is_false()
+	assert_float(first_seal._flash.light_energy).is_equal(0.0)
+	await _aim_at_seal(second_seal)
+	await _click()
+	assert_int(_game.player.weapon.ammo).is_equal(ammo - 2)
+	assert_bool(second_seal.is_broken).is_true()
+	assert_bool(altar.is_protected).is_false()
+	assert_int(_game.candles_lit).is_zero()
+	await _look_at(0, APPROACHES[0])
+	assert_bool(_prompt.visible).is_true()
+	await _press_e()
+	await _press_e()
+	assert_array(_events).is_equal([1])
+
+
+func test_seals_require_clear_aim_even_when_empty() -> void:
+	var seal := _game.altar_seals.get_child(0) as WaxSeal
+	var wall := StaticBody3D.new()
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.0, 2.0, 0.2)
+	collision.shape = box
+	wall.add_child(collision)
+	wall.position = Vector3(-1.26, 1.89, -10.05)
+	_game.add_child(wall)
+	await _aim_at_seal(seal)
+	await _click()
+	assert_bool(seal.is_broken).is_false()
+	_game.player.weapon.ammo = 0
+	Input.action_press("shoot")
+	await _settle()
+	assert_bool(seal.is_broken).is_false()
+	wall.queue_free()
+	await _settle()
+	assert_bool(seal.is_broken).is_false()
+	Input.action_release("shoot")
+	await _settle()
+	await _click()
+	assert_bool(seal.is_broken).is_true()
+	assert_int(_game.player.weapon.ammo).is_zero()
+
+
+func test_empty_spark_cannot_damage_a_zombie_or_pass_through_it() -> void:
+	var seal := _game.altar_seals.get_child(1) as WaxSeal
+	var actor := _game.zombie_scene.instantiate() as Zombie
+	actor.position = Vector3(1.26, 0.95, -10.05)
+	_game._zombies.add_child(actor)
+	actor.set_physics_process(false)
+	var hp := actor.health.current
+	_game.player.weapon.ammo = 0
+	await _aim_at_seal(seal)
+	var ray := _game.player.get_node("Camera3D/InteractionRay") as RayCast3D
+	assert_object(ray.get_collider()).is_same(actor)
+	await _click()
+	assert_int(actor.health.current).is_equal(hp)
+	assert_bool(seal.is_broken).is_false()
+	assert_int(_game.player.weapon.ammo).is_zero()
+
+
 func test_each_candle_changes_independently_once() -> void:
+	_release_altar()
 	assert_int(_game.get_node("Candles").get_child_count()).is_equal(3)
 	assert_str(_counter.text).is_equal("Veladoras 0/3")
 	for i: int in 3:
@@ -106,6 +201,8 @@ func test_any_order_works(order: Array, test_parameters: Array = [
 ]) -> void:
 	var expected: Array[int] = []
 	for i: int in order:
+		if i == 0:
+			_release_altar()
 		await _look_at(i, APPROACHES[i])
 		await _activate(i)
 		expected.append(i + 1)
@@ -114,6 +211,7 @@ func test_any_order_works(order: Array, test_parameters: Array = [
 
 
 func test_distance_and_aim_are_required_and_early_input_expires() -> void:
+	_release_altar()
 	await _look_at(0, Vector3(0, 0.02, -8))
 	assert_bool(_prompt.visible).is_false()
 	await _press_e()
@@ -127,6 +225,7 @@ func test_distance_and_aim_are_required_and_early_input_expires() -> void:
 
 
 func test_a_wall_blocks_interaction() -> void:
+	_release_altar()
 	var wall := StaticBody3D.new()
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -142,6 +241,7 @@ func test_a_wall_blocks_interaction() -> void:
 
 
 func test_prompt_and_counter_are_localized() -> void:
+	_release_altar()
 	await _look_at(0, APPROACHES[0])
 	assert_bool(_prompt.visible).is_true()
 	assert_str(_prompt.tr(_prompt.text)).is_equal("[E]  Encender veladora")
@@ -192,6 +292,7 @@ func test_hanging_candle_is_out_of_reach_and_does_not_reveal_the_action() -> voi
 
 
 func test_only_the_hanging_candle_responds_to_a_click() -> void:
+	_release_altar()
 	await _look_at(0, APPROACHES[0])
 	await _click()
 	assert_bool(_candle(0).is_lit).is_false()
@@ -208,11 +309,16 @@ func test_hanging_candle_is_blocked_by_the_tray_from_directly_below() -> void:
 
 
 func test_empty_player_needs_a_new_click_and_can_still_escape() -> void:
+	_game.player.weapon.ammo = 0
+	for seal: WaxSeal in _game.altar_seals.get_children():
+		await _aim_at_seal(seal)
+		await _click()
+		assert_bool(seal.is_broken).is_true()
+	assert_int(_game.player.weapon.ammo).is_zero()
 	for i: int in 2:
 		await _look_at(i, APPROACHES[i])
 		await _press_e()
 	assert_str(_counter.text).is_equal("Veladoras 2/3")
-	_game.player.weapon.ammo = 0
 	Input.action_press("shoot")
 	await _settle()
 	await _look_at(2, APPROACHES[2])
@@ -240,6 +346,7 @@ func test_empty_player_needs_a_new_click_and_can_still_escape() -> void:
 
 
 func test_english_counter_shows_only_progress() -> void:
+	_release_altar()
 	TranslationServer.set_locale("en")
 	for i: int in 2:
 		await _look_at(i, APPROACHES[i])
@@ -276,6 +383,7 @@ func test_only_crypt_ignition_reveals_the_mural(last: bool, test_parameters: Arr
 	await _settle()
 	_candle(1).show_flame(false)
 	if last:
+		_release_altar()
 		_candle(0).ignite()
 		_candle(2).ignite()
 	await _look_at(1, Vector3(5.97, 0.01, -0.80))

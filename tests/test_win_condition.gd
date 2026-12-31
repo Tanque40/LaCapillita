@@ -93,6 +93,8 @@ func test_death_during_opening_cancels_the_bell_and_keeps_the_defeat() -> void:
 	var game: Game = auto_free(GAME.instantiate())
 	add_child(game)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for seal: WaxSeal in game.altar_seals.get_children():
+		seal.shatter()
 	game._ring_bell()
 	assert_bool(game.fourth_bell._sequence == null).is_true()
 	for child: Node in game.get_node("Candles").get_children():
@@ -112,6 +114,8 @@ func test_death_during_opening_cancels_the_bell_and_keeps_the_defeat() -> void:
 func test_door_blocks_the_player_until_it_finishes_opening() -> void:
 	var game: Game = auto_free(GAME.instantiate())
 	add_child(game)
+	for seal: WaxSeal in game.altar_seals.get_children():
+		seal.shatter()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var door: ExitDoor = game.exit_door
 	door.opening_seconds = 0.35

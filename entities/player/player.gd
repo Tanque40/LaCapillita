@@ -119,10 +119,8 @@ func _physics_process(delta: float) -> void:
 	_check_interaction()
 
 
-func _focused_candle() -> Candle:
-	_interaction_ray.force_raycast_update()
-	var candle := _interaction_ray.get_collider() as Candle
-	if candle == null or candle.is_lit:
+func _focused_candle(candle: Candle) -> Candle:
+	if candle == null or candle.is_protected or candle.is_lit:
 		return null
 	if not candle.requires_shot:
 		var hit: Vector3 = _interaction_ray.get_collision_point()
@@ -133,16 +131,20 @@ func _focused_candle() -> Candle:
 
 func _check_interaction() -> void:
 	# Consultar la mira antes del disparo, por si desaparece un obstáculo.
-	var candle := _focused_candle()
+	_interaction_ray.force_raycast_update()
+	var target := _interaction_ray.get_collider()
+	var candle := _focused_candle(target as Candle)
 	var empty: bool = weapon.ammo == 0
 	var fired: bool = not _capture_click and Input.is_action_pressed("shoot") and weapon.try_fire()
-	if candle != null and candle.requires_shot:
-		# Con el contador a cero, un clic nuevo envía una chispa solo a la veladora.
-		# No se concede munición ni se activa al mantener pulsado tras fallar.
-		if fired or (empty and not _capture_click and Input.is_action_just_pressed("shoot")):
+	# La chispa solo vale con un clic nuevo en vacío y respeta el primer obstáculo.
+	var spark := empty and not _capture_click and Input.is_action_just_pressed("shoot")
+	if target is WaxSeal and (fired or spark):
+		(target as WaxSeal).shatter()
+	elif candle != null:
+		if candle.requires_shot and (fired or spark):
 			candle.ignite()
-	elif candle != null and _interact_requested:
-		candle.ignite()
+		elif not candle.requires_shot and _interact_requested:
+			candle.ignite()
 	_interact_requested = false
 	# Solo las veladoras de mano anuncian E. La colgante no revela la acción.
 	var available: bool = candle != null and not candle.requires_shot and not candle.is_lit

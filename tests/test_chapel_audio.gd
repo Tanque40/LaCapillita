@@ -62,6 +62,8 @@ func test_nearby_voice_stops_on_death_and_door_takes_priority() -> void:
 	await get_tree().physics_frame
 	assert_bool(mix.voice.playing or actor._foot.playing).is_false()
 	mix.bell.play()
+	for seal: WaxSeal in game.altar_seals.get_children():
+		seal.shatter()
 	for candle: Node in game._candles.get_children():
 		(candle as Candle).ignite()
 	assert_bool(mix.bell.playing).is_false()
@@ -73,6 +75,8 @@ func test_victory_bells_play_once_in_stereo_while_paused() -> void:
 	var cue := ChapelAudio.VICTORY as AudioStreamWAV
 	assert_bool(cue.stereo).is_true()
 	assert_int(cue.loop_mode).is_equal(AudioStreamWAV.LOOP_DISABLED)
+	for seal: WaxSeal in game.altar_seals.get_children():
+		seal.shatter()
 	for candle: Node in game._candles.get_children():
 		(candle as Candle).ignite()
 	assert_bool(result.playing).is_false()

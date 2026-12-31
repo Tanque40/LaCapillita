@@ -62,8 +62,9 @@ arriba inmóvil. La secuencia no afecta la puerta ni retrasa la victoria.
 ## Transición en Godot
 
 En T-036 se separan las reglas de liberación, encendido, repique y cruce.
-La escena sigue iniciando cada veladora liberada hasta incorporar su ritual
-en T-037 a T-039. Hasta T-040, el tercer encendido solicita el repique
+El [altar de T-037](validation/t037/README.md) ya exige romper los dos sellos.
+La cripta y el coro empiezan liberados hasta T-038 y T-039, respectivamente.
+Hasta T-040, el tercer encendido solicita el repique
 automáticamente y conserva el aviso y la salida actuales. T-041 y T-042
 completan las señales ambientales y la secuencia opcional. T-043 mide el
 recorrido con jugadores y contrasta las seis rutas.

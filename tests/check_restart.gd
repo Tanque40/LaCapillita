@@ -34,6 +34,11 @@ func _run() -> void:
 		var zombie: Zombie = game.get_node("Zombies").get_child(0) as Zombie
 		var previous_zombie: WeakRef = weakref(zombie)
 		game.player.weapon.ammo = 0
+		# El primer reinicio interrumpe el ritual tras romper un solo sello.
+		for seal: WaxSeal in game.altar_seals.get_children():
+			seal.shatter()
+			if attempt == 0:
+				break
 		if win:
 			for child: Node in game.get_node("Candles").get_children():
 				(child as Candle).ignite()
@@ -151,6 +156,11 @@ func _is_new_game(game: Game, spawn: Vector3) -> bool:
 	if game.wave_number != 0 or game.zombies_alive() != 0 or game.zombies_left_to_spawn() != 0:
 		return false
 	if game.crypt_knocks.silenced or game.crypt_knocks.sound.playing or not game.crypt_knocks.wait_timer.is_stopped():
+		return false
+	for seal: WaxSeal in game.altar_seals.get_children():
+		if seal.is_broken or seal.collision_layer == 0:
+			return false
+	if not (game.get_node("Candles/Altar") as Candle).is_protected:
 		return false
 	if game._goal.finished or game._goal.can_ring() or game._goal.can_open():
 		return false

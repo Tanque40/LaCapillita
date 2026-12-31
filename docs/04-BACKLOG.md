@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**43 tareas · 29 hechas · 6 en validación · 0 en curso · 8 pendientes.**
+**43 tareas · 30 hechas · 6 en validación · 0 en curso · 7 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — T-037, los dos sellos del retablo del
+**Siguiente paso en Godot** — T-038, identificar la lápida de la cripta del
 [recorrido aprobado](08-RECORRIDO.md). Siguen abiertas las escuchas de
 T-022 y T-029 y la prueba de T-006 en la laptop con Windows.
 
@@ -48,7 +48,7 @@ T-022 y T-029 y la prueba de T-006 en la laptop con Windows.
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | El último repique | T-036 | Separar el encendido, el repique y la victoria | Hecha |
-| El último repique | T-037 | Romper dos sellos en el retablo | Pendiente |
+| El último repique | T-037 | Romper dos sellos en el retablo | Hecha |
 | El último repique | T-038 | Identificar la lápida que golpea en la cripta | Pendiente |
 | El último repique | T-039 | Liberar la veladora colgante desde el coro | Pendiente |
 | El último repique | T-040 | Tocar la campana y escapar de la torre | Pendiente |
@@ -1176,19 +1176,24 @@ en victoria. Estas mediciones corresponden al repique automático provisional.
 
 ---
 
-### T-037 — Romper dos sellos en el retablo · Pendiente
-**Depende de** T-036. Trabajar en `scenes/chapel.tscn`, `entities/player/player.gd`
-y `entities/candle/candle.gd`.
+### T-037 — Romper dos sellos en el retablo · Hecha
+**Depende de** T-036. `scenes/chapel.tscn`, `scenes/game.gd`, `entities/wax_seal/`,
+`entities/player/player.gd` y `entities/candle/candle.gd`.
 
-- [ ] Colocar dos sellos borgoña entre las molduras doradas, visibles desde la
+- [x] Colocar dos sellos borgoña entre las molduras doradas, visibles desde la
       nave. Romper cada uno con un impacto directo en cualquier orden.
-- [ ] Al romper ambos, permitir encender la veladora con E. Conservar el daño
+- [x] Al romper ambos, permitir encender la veladora con E. Conservar el daño
       ya hecho a los sellos si el jugador se retira.
-- [ ] Extender la chispa de T-025 a los sellos si faltan cartuchos. Impedir
+- [x] Extender la chispa de T-025 a los sellos si faltan cartuchos. Impedir
       que atraviese obstáculos, haga daño o reponga munición.
 
 **Prueba** — Intentar encender antes, después de un solo sello y después de
 ambos. Repetir un impacto, salir y volver, probar con cero cartuchos y reiniciar.
+
+**[Video y pruebas en Godot 4.7.2](validation/t037/README.md)** — Pasaron
+161 pruebas y diez reinicios. Se completaron los seis órdenes sin sonido
+disparando desde la nave y una partida con combate rompiendo los sellos
+frente al altar. La cripta y el coro siguen libres hasta T-038 y T-039.
 
 ---
 

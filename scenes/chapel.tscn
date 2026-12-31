@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Texture3D" path="res://assets/chapel/atmosphere/daylight.res" id="17_sky"]
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
@@ -28,6 +28,8 @@
 [ext_resource type="Script" path="res://scenes/fourth_bell.gd" id="22_echo"]
 [ext_resource type="AudioStream" path="res://assets/audio/chapel/buried_bell.wav" id="23_bell"]
 [ext_resource type="AudioStream" path="res://assets/audio/chapel/foundation_hit.wav" id="24_hit"]
+
+[ext_resource type="PackedScene" path="res://entities/wax_seal/wax_seal.tscn" id="25_seal"]
 
 [sub_resource type="CylinderShape3D" id="GraveRadius"]
 radius = 2.45
@@ -101,6 +103,14 @@ window_gain = 1.07
 [node name="Offering" parent="." instance=ExtResource("15_offering")]
 position = Vector3(-8.22, 2.03, -3.522)
 rotation = Vector3(0, 3.1415927, 0)
+
+[node name="AltarSeals" type="Node3D" parent="."]
+
+[node name="Left" parent="AltarSeals" instance=ExtResource("25_seal")]
+position = Vector3(-2.52, 2.17, -13.1)
+
+[node name="Right" parent="AltarSeals" instance=ExtResource("25_seal")]
+position = Vector3(2.52, 2.17, -13.1)
 
 [node name="LastService" parent="." instance=ExtResource("18_service")]
 position = Vector3(0, 1.097, -12)

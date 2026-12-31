@@ -7,6 +7,7 @@ signal lit(index: int)
 @export var painted_material: Material
 @export var glowing_glass: Material
 
+var is_protected := true
 var is_lit: bool = false
 
 @onready var _glass: MeshInstance3D = $Votive/Glass
@@ -27,7 +28,7 @@ func lean_toward(point: Vector3, amount: float) -> void:
 
 
 func ignite() -> void:
-	if is_lit:
+	if is_protected or is_lit:
 		return
 	is_lit = true
 	show_flame(true)
