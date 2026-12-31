@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Texture3D" path="res://assets/chapel/atmosphere/daylight.res" id="17_sky"]
 [ext_resource type="PackedScene" path="res://assets/chapel/chapel_blockout.glb" id="1_blockout"]
@@ -18,6 +18,9 @@
 [ext_resource type="Script" path="res://assets/chapel/crypt/fresco.gd" id="14_reveal"]
 [ext_resource type="PackedScene" path="res://assets/chapel/offering/offering.tscn" id="15_offering"]
 [ext_resource type="Script" path="res://assets/chapel/atmosphere/sunbeams.gd" id="16_beams"]
+
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/last_service.tscn" id="18_service"]
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/niche_lamp.tscn" id="19_clay"]
 
 [sub_resource type="ShaderMaterial" id="Fresco"]
 resource_local_to_scene = true
@@ -87,7 +90,24 @@ fire = ExtResource("11_fire")
 position = Vector3(-8.22, 2.03, -3.522)
 rotation = Vector3(0, 3.1415927, 0)
 
+[node name="LastService" parent="." instance=ExtResource("18_service")]
+position = Vector3(0, 1.097, -12)
+
+[node name="Vigil" type="Node3D" parent="."]
+position = Vector3(10.025, 0, -0.75)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="Left" parent="Vigil" instance=ExtResource("19_clay")]
+position = Vector3(-1.585, 1.875, 0)
+
+[node name="Right" parent="Vigil" instance=ExtResource("19_clay")]
+position = Vector3(1.33, 0.675, 0)
+
+[node name="High" parent="Vigil" instance=ExtResource("19_clay")]
+position = Vector3(2.87, 3.075, 0)
+
 [node name="CryptMural" type="MeshInstance3D" parent="."]
+layers = 2
 position = Vector3(10.29, 1.625, -0.75)
 rotation = Vector3(0, -1.5707963, 0)
 mesh = SubResource("FrescoPanel")

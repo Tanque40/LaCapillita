@@ -173,7 +173,7 @@ func test_sunbeams_use_only_the_west_windows_without_blocking_the_aisle() -> voi
 	assert_bool(beams.find_children("*", "CollisionObject3D", true, false).is_empty()).is_true()
 
 
-func test_daylight_is_blocked_by_the_shell_without_interior_fill() -> void:
+func test_daylight_is_blocked_by_the_shell() -> void:
 	var chapel := await _spawn()
 	var blockout := chapel.get_node("NavigationRegion3D/Blockout")
 	for part: String in ["wall_west", "wall_east", "ceiling", "wall_entrance_lintel"]:
@@ -181,8 +181,6 @@ func test_daylight_is_blocked_by_the_shell_without_interior_fill() -> void:
 		assert_int(mesh.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	assert_bool((chapel.get_node("Sun") as DirectionalLight3D).shadow_enabled).is_true()
 	assert_bool((chapel.get_node("Furnishings/SunScreen") as MeshInstance3D).visible).is_false()
-	for light: OmniLight3D in chapel.find_children("*", "OmniLight3D", true, false):
-		assert_float(light.light_energy).is_equal(0.0)
 	var plaster: ShaderMaterial = chapel.get("lime")
 	var volume := plaster.get_shader_parameter("daylight") as Texture3D
 	assert_object(volume).is_not_null()
@@ -245,3 +243,23 @@ func test_upper_tower_wall_is_clear_of_the_nave_ceiling_and_rails() -> void:
 		_assert_single_face(chapel, Vector3(-6.5, 9.25, z), Vector3.RIGHT * 0.03)
 	for z: float in [7.0, 12.5]:
 		_assert_single_face(chapel, Vector3(-8.27, 9.52, z), Vector3.BACK * 0.02)
+
+
+func test_only_the_four_oil_lamps_light_the_closed_chapel() -> void:
+	var chapel := await _spawn()
+	var mural := chapel.get_node("CryptMural") as MeshInstance3D
+	var sources: Array[NodePath] = [
+		^"LastService/Wick", ^"Vigil/Left/Wick", ^"Vigil/Right/Wick", ^"Vigil/High/Wick"
+	]
+	for light: OmniLight3D in chapel.find_children("*", "OmniLight3D", true, false):
+		if light.light_energy == 0.0:
+			continue
+		var path := chapel.get_path_to(light)
+		assert_bool(sources.has(path)).override_failure_message("Luz sin lámpara en %s" % path).is_true()
+		sources.erase(path)
+		assert_bool(light.has_node("Flame")).is_true()
+		assert_int(light.light_cull_mask & mural.layers).is_equal(0)
+	assert_bool(sources.is_empty()).is_true()
+	for part: String in ["LastService", "Vigil"]:
+		var lamps := chapel.get_node(part)
+		assert_bool(lamps.find_children("*", "CollisionObject3D", true, false).is_empty()).is_true()

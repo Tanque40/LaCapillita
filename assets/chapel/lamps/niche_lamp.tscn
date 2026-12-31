@@ -1,0 +1,39 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/niche_lamp.glb" id="1_art"]
+[ext_resource type="Material" path="res://assets/chapel/pigment.tres" id="2_paint"]
+[ext_resource type="Shader" path="res://assets/chapel/lamps/glass.gdshader" id="3_glass"]
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/wick.tscn" id="4_wick"]
+
+[ext_resource type="Shader" path="res://assets/chapel/lamps/soot.gdshader" id="5_soot"]
+
+[sub_resource type="ShaderMaterial" id="Deposit"]
+shader = ExtResource("5_soot")
+
+[sub_resource type="QuadMesh" id="Stain"]
+material = SubResource("Deposit")
+size = Vector2(0.48, 0.48)
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("3_glass")
+
+[node name="NicheLamp" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_art")]
+
+[node name="Clay" parent="Model"]
+material_override = ExtResource("2_paint")
+
+[node name="SmokedGlass" parent="Model"]
+cast_shadow = 0
+material_override = SubResource("Glass")
+
+[node name="Soot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.587, -0.212)
+cast_shadow = 0
+mesh = SubResource("Stain")
+
+[node name="Wick" parent="." instance=ExtResource("4_wick")]
+position = Vector3(0.005, 0.21, 0)
+
+[editable path="Model"]

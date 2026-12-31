@@ -1,5 +1,45 @@
 # T-021 · Iluminación de La Capillita
 
+## El último servicio y las ofrendas olvidadas
+
+[Video comparativo](lamps.mp4) · [Misal y candelero](lamps/missal.jpg) · [Ofrenda de barro](lamps/niche.jpg)
+
+Las vistas generales del altar (0 s) y la cripta (14 s) comienzan con la
+versión de luz natural. El barrido introduce las lámparas y después se
+encienden las veladoras del objetivo. Las tomas de detalle del misal (7 s)
+y el nicho (21 s) conservan las veladoras apagadas. Recorrido de 28 segundos
+en Compatibility a 720p y 30 FPS, con las oleadas en pausa y sin HUD.
+
+El quinqué de latón a la izquierda proyecta la sombra de las flores sobre
+el retablo. Un misal abierto con un listón colgante y un candelero volcado
+con cera derramada sugieren una salida precipitada. La escena `LastService`
+se puede sustituir en la capilla sin cambiar la veladora ni los nichos.
+
+Tres lámparas de barro a distintas alturas tienen hollín sobre la mecha y
+flores secas. Cada llama oscila con su propia fase. Las luces de aceite
+usan la capa visual 1 y el mural usa la 2 para reservar la revelación a la
+veladora de la cripta. Las lámparas carecen de colisiones y no cuentan
+como objetivos.
+
+Pasaron las 141 pruebas. Los recorridos de victoria con la cripta primero
+y al final llegaron a la salida. Se revisaron las dos zonas en Compatibility
+y Forward+ y se verificó el ZIP web sin probarlo en un navegador.
+
+Con diez zombis activos y las tres veladoras encendidas, una corrida de
+seis segundos por modo en la M5 Pro a 720p y límite de 120 FPS dio
+[120,07 FPS y p95 de 10,06 ms](lamps/gl_compatibility-1.csv) en Compatibility
+y [120,00 FPS y p95 de 9,43 ms](lamps/forward_plus-1.csv) en Forward+.
+Esta muestra mide la escena completa y no aísla el coste de una luz.
+
+Para repetir el recorrido con el proyecto importado y una carpeta de salida
+existente, ejecutar desde la raíz con Godot de escritorio.
+
+```sh
+"$GODOT" --path . --resolution 1280x720 --rendering-method gl_compatibility \
+  --audio-driver Dummy --disable-render-loop --fixed-fps 30 \
+  -s docs/validation/t021/lamps.gd -- "$out"
+```
+
 ## Revisión de luz natural
 
 [Comparativa de 42 segundos](windows.mp4) · [Entrada](daylight/entrada.png) · [Coro](daylight/coro.png)

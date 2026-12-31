@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/last_service.glb" id="1_art"]
+[ext_resource type="Material" path="res://assets/chapel/pigment.tres" id="2_paint"]
+[ext_resource type="Shader" path="res://assets/chapel/lamps/glass.gdshader" id="3_glass"]
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/wick.tscn" id="4_wick"]
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("3_glass")
+
+[node name="LastService" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_art")]
+
+[node name="Brass" parent="Model"]
+cast_shadow = 0
+material_override = ExtResource("2_paint")
+
+[node name="LastService" parent="Model"]
+material_override = ExtResource("2_paint")
+
+[node name="HurricaneGlass" parent="Model"]
+cast_shadow = 0
+material_override = SubResource("Glass")
+
+[node name="Wick" parent="." instance=ExtResource("4_wick")]
+position = Vector3(-1.18, 0.402, 0.168)
+light_color = Color(1, 0.65, 0.28, 1)
+light_energy = 2.22
+shadow_enabled = true
+shadow_blur = 1.2
+shadow_opacity = 0.60
+omni_range = 4.9
+
+[editable path="Model"]
