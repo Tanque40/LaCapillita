@@ -38,6 +38,7 @@ var _session: WebSession
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
+@onready var crypt_knocks: CryptKnocks = $Chapel/CryptKnocks
 @onready var ambience: ChapelAudio = $ChapelAudio
 @onready var hud: HUD = $HUD
 @onready var end_screen: EndScreen = $EndScreen
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
 	player.health.died.connect(_finish)
 	end_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
+	($Candles/Crypt as Candle).lit.connect(crypt_knocks.silence.unbind(1))
 	_goal = WinCondition.new(_candles.get_child_count())
 	exit_door.crossed.connect(_on_exit_crossed)
 	for child: Node in _candles.get_children():
@@ -93,6 +95,7 @@ func _finish() -> void:
 	if _session != null:
 		_session.finish()
 	get_tree().paused = true
+	crypt_knocks.silence()
 	ambience.finish(_goal.won)
 	hud.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

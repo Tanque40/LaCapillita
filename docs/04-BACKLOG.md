@@ -1,13 +1,13 @@
 # 04 — Backlog de La Capillita v1.0
 
-**32 tareas · 26 hechas · 4 en validación · 0 en curso · 2 pendientes.**
+**33 tareas · 26 hechas · 5 en validación · 0 en curso · 2 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
 define qué entra en esta versión. Las horas registradas son referencias de
 esfuerzo y se conservan para aprender de las estimaciones anteriores.
 
-**Siguiente paso en Godot** — Escuchar la mezcla de T-022 con auriculares y altavoces.
+**Siguiente paso en Godot** — Escuchar T-022 y T-029 con auriculares y altavoces.
 La prueba de T-006 en la laptop con Windows sigue abierta.
 
 ## Estado y orden de trabajo
@@ -41,6 +41,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Arte | T-021 | Iluminación y atmósfera | En validación · falta RTX 2060 |
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | En validación · falta escucha física |
+| Narrativa ambiental | T-029 | Hacer que la veladora silencie los golpes de la cripta | En validación · falta escucha física |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
@@ -948,6 +949,30 @@ capilla bajo el cielo oscuro. Usar la siguiente inscripción ficticia.
 Se leyó la inscripción a pie en español e inglés y se volvió por el mismo camino.
 Un zombi salió del punto del confesionario hasta la nave. Pasaron las 135 pruebas
 y se comprobó la victoria con las oleadas activas.
+
+---
+
+### T-029 — Hacer que la veladora silencie los golpes de la cripta · En validación
+**Depende de** T-012 y T-022. Trabajar en `scenes/chapel.tscn`,
+`scenes/game.gd` y `assets/audio/`. Vincular el sonido a la veladora de
+la tumba, independientemente del contador global.
+
+- [x] Tras permanecer unos segundos cerca de la tumba apagada, se perciben
+      desde el subsuelo un golpe seco, otro lejano, una pausa, varios golpes
+      juntos y tierra que se desplaza. Los golpes son esporádicos.
+- [x] Encender esa veladora corta la secuencia e impide que se repita durante
+      la partida. Las otras dos no la silencian. El golpe único de T-030
+      pertenece a un evento independiente.
+- [x] Al salir y regresar no se acumulan reproducciones. Al terminar la
+      partida cesa el sonido y al reiniciar se recupera el estado inicial.
+
+**Prueba.** Acercarse, esperar, retirarse y volver. Encender la de la cripta
+primero y en otra partida al final. Comprobar con auriculares y altavoces que
+se distingue de pasos y ataques. Repetir después de morir y reiniciar.
+
+**[Video y pruebas](validation/t029/README.md)** · Dos victorias con la cripta
+primero y al final, diez reinicios y 149 pruebas superadas. El corte se verificó
+también contra una toma sin encender la veladora. Falta la escucha física.
 
 ---
 

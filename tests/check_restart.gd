@@ -20,6 +20,9 @@ func _run() -> void:
 		var old_mix: WeakRef = weakref(game.ambience)
 		var previous: WeakRef = weakref(game)
 		var spawn: Vector3 = game.player.position
+		# En las derrotas, esperar junto a la tumba antes de perder la vida.
+		if not win:
+			game.player.position = Vector3(5.97, 0.01, -0.8)
 		await create_timer(game.waves.first_wave_delay_seconds + 0.2).timeout
 		if game.wave_number != 1 or game.zombies_alive() == 0:
 			push_error("First wave did not start")
@@ -48,7 +51,10 @@ func _run() -> void:
 				quit(1)
 				return
 		else:
-			game.player.position += Vector3.RIGHT
+			if not game.crypt_knocks.sound.playing:
+				push_error("Missing crypt audio before defeat")
+				quit(1)
+				return
 			game.player.look_by(Vector2(0.4, 0.2))
 			(game.get_node("Candles/Altar") as Candle).ignite()
 			game.player.health.apply_damage(game.player.health.current)
@@ -59,6 +65,10 @@ func _run() -> void:
 			quit(1)
 			return
 
+		if not game.crypt_knocks.silenced or game.crypt_knocks.sound.playing:
+			push_error("Crypt audible after the game ended")
+			quit(1)
+			return
 		var mix := game.ambience
 		var cue: AudioStream = ChapelAudio.VICTORY if win else ChapelAudio.DEFEAT
 		if mix.wind.playing or mix.voice.playing or mix.timber.playing or mix.bell.playing \
@@ -119,6 +129,8 @@ func _is_new_game(game: Game, spawn: Vector3) -> bool:
 	if game == null or paused or not game.hud.visible or game.end_screen.visible:
 		return false
 	if game.wave_number != 0 or game.zombies_alive() != 0 or game.zombies_left_to_spawn() != 0:
+		return false
+	if game.crypt_knocks.silenced or game.crypt_knocks.sound.playing or not game.crypt_knocks.wait_timer.is_stopped():
 		return false
 	if game.candles_lit != 0 or game.exit_door.is_open:
 		return false
