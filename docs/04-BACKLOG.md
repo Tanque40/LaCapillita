@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**35 tareas · 28 hechas · 5 en validación · 0 en curso · 2 pendientes.**
+**35 tareas · 28 hechas · 6 en validación · 0 en curso · 1 pendiente.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -46,7 +46,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Narrativa ambiental | T-031 | Hacer que otras campanas respondan al escapar | Hecha |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
-| Pruebas | T-023 | Balance y pruebas completas | Pendiente |
+| Pruebas | T-023 | Balance y pruebas completas | En validación · faltan RTX 2060 y prueba externa |
 | Web | T-034 | Probar la versión web en tres navegadores y en itch.io | En validación |
 | Publicación | T-015 | Exportar y publicar en itch.io | Pendiente |
 
@@ -355,9 +355,9 @@ fijos, para probar cosas sueltas.
 
 Números en `waves.tres`: la oleada 1 trae 4 zombis y cada una suma 2 (4, 6, 8,
 10…). Nunca hay más de 10 vivos a la vez; los que faltan esperan a que muera
-alguno. Sale uno cada 1.5 s, la primera oleada empieza a los 3 s y entre
-oleadas hay 6 s de respiro. Solo escala la cantidad; más vida o velocidad por
-oleada, si hace falta, se decide jugando.
+alguno. La primera oleada empieza a los 3 s y entre oleadas hay 6 s de
+respiro. Desde T-023, el intervalo entre apariciones empieza en 3,2 s y
+disminuye 0,25 s por oleada hasta llegar a 2 s.
 
 - [x] La oleada N genera lo que define `WaveConfig`, determinista y testeable —
       `WaveConfig.zombie_count(n)`
@@ -380,8 +380,9 @@ cuatro zombis el clic dejaba de hacer algo, y sin mira, sonido ni reacción no
 se notaba nada. Arreglos:
 - La escopeta se **rellena al empezar cada oleada** (`Game._start_next_wave`) y
   el cargador sube de 8 a **24** en `shotgun.tres`. Con 2 tiros por zombi, la
-  oleada 5 (12 zombis) ya pide 24 justos: si fallas, te quedas sin balas y la
-  oleada no se puede terminar. T-023 debe resolver este bloqueo dentro del alcance de la versión 1.0.
+  oleada 5 (12 zombis) pedía 24 justos. Un fallo agotaba la reserva y la
+  oleada no se podía terminar. T-023 lo resolvió con tres cartuchos por
+  enemigo, un mínimo de 24 por oleada y dos de emergencia tras 3 s en cero.
 - La mira es un punto blanco centrado en `ui/hud.tscn` desde T-010.
 - El destello rojo provisional duraba 0.12 s. T-018 lo sustituyó por una
   reacción corporal según el punto de impacto.
@@ -413,7 +414,7 @@ volvió a tardar lo mismo que los demás.
 **Regla para T-014:** cualquier efecto nuevo que aparezca a mitad de partida
 (partículas, decals, materiales) tiene que compilarse antes, o congela.
 
-En T-023 se revisan el ritmo de las tres primeras oleadas, la visibilidad
+En T-023 se revisaron el ritmo de las tres primeras oleadas, la visibilidad
 de las apariciones y el balance de munición. T-010 ya muestra la oleada en
 pantalla. La derrota al llegar a cero de vida corresponde a T-011.
 
@@ -827,22 +828,31 @@ ambos dispositivos.
 
 ---
 
-### T-023 — Equilibrar y probar la partida completa
-**Depende de** T-011 a T-014 y T-016 a T-022. Registrar incidencias en
+### T-023 — Equilibrar y probar la partida completa · En validación
+**Depende de** T-011 a T-014, T-016 a T-022 y T-026 a T-031. Registrar incidencias en
 `07-TEST-PLAN.md`. Completar antes de publicar en T-015.
 
-- [ ] Resolver el bloqueo por falta de munición en oleadas avanzadas y añadir
+- [x] Resolver el bloqueo por falta de munición en oleadas avanzadas y añadir
       una prueba de regresión. Comprobar la quinta oleada y las siguientes.
-- [ ] Jugar las tres primeras oleadas y evaluar ritmo, dificultad, señales de
+- [x] Jugar las tres primeras oleadas y evaluar ritmo, dificultad, señales de
       impacto y apariciones a la vista del jugador.
-- [ ] Probar diferentes rutas entre las veladoras y medir la duración de varias
+- [x] Probar diferentes rutas entre las veladoras y medir la duración de varias
       partidas frente al objetivo de cinco minutos. Revisar el tamaño de la mira.
-- [ ] Repetir navegación y rendimiento con diez zombis y el arte definitivo.
-      Registrar la prueba de 60 FPS en la RTX 2060 junto a T-006.
-- [ ] Completar una partida, perder y reiniciar en español e inglés.
+- [x] Repetir navegación y rendimiento con diez zombis y el arte definitivo.
+- [ ] Registrar la prueba de 60 FPS en la RTX 2060 junto a T-006.
+- [x] Completar una partida, perder y reiniciar en español e inglés.
+- [x] Escapar sin sonido y sin esperar en los seis órdenes de encendido. En otra
+      partida quedarse hasta que caiga el polvo y ganar. Verificar que la cuarta
+      campanada y las respuestas lejanas se distinguen y no sobreviven al reinicio.
 - [ ] Observar a una persona externa jugar sin ayuda y registrar dónde se confunde.
       Comprobar si descubre cómo encender la veladora colgante y si visita el coro.
-- [ ] Corregir los fallos detectados, repetir los casos y ejecutar `./run_tests.sh`.
+- [x] Corregir los fallos detectados, repetir los casos y ejecutar `./run_tests.sh`.
+
+**[Partida completa y mediciones](validation/t023/README.md)** · Pasaron
+153 pruebas y diez reinicios. Se comprobaron las seis rutas sin sonido y
+la salida después del polvo. La partida del video duró 84,5 s hasta cruzar.
+La duración de cinco minutos sigue por contrastar con una primera partida sin
+ayuda. Con diez zombis, el M5 Pro mantuvo unos 120 FPS en ambos renderizadores.
 
 ---
 

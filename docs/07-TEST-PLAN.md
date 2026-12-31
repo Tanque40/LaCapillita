@@ -90,6 +90,25 @@ Para todo lo que se siente y no se mide. Checklist por sesión:
 - [ ] Todas las licencias de assets están en `05-ASSETS.md`
 - [ ] Alguien que no seas tú lo jugó entero sin que le explicaras nada
 
+## T-023 — Balance y partida completa
+
+[Partida y metodología](validation/t023/README.md) · [Ensayos](validation/t023/trials.csv)
+
+- [x] Resolver B-003 y repetir las oleadas 5, 6 y 7 con fallos de puntería.
+- [x] Comprobar el ritmo inicial, los impactos y la mira sobre fondos claros.
+      Ninguna de las 555 apariciones medidas quedó a la vista del jugador.
+- [x] Ganar en los seis órdenes sin audio y salir después de la caída de cal.
+- [x] Probar victoria, derrota y reinicio en español e inglés. Pasaron diez
+      reinicios y las 153 pruebas de GdUnit4.
+- [x] Probar navegación al coro y diez enemigos en el M5 Pro a 720p.
+- [ ] Repetir con la RTX 2060 a 60 FPS. Registrar resolución, renderizador y
+      tiempos de fotograma junto a T-006.
+- [ ] Observar una primera partida sin pistas. Registrar tiempo, muertes,
+      cómo descubre la veladora del coro, si sube al campanario, si distingue
+      la mira y cuándo le falta munición. Contrastar con los cinco minutos.
+      Las rutas aprendidas duraron de 12,65 a 16,53 s y el combate grabado
+      hasta escapar duró 84,53 s.
+
 ## T-034 — Pruebas web en macOS
 
 [Comparativa interactiva](validation/t034/index.html) ·
@@ -127,6 +146,7 @@ y probar la página privada de itch.io. Repetir allí el arranque y el sonido.
 |---|---|---|---|---|
 | B-001 | Caminar cambiando de dirección mirando en diagonal respecto a los ejes del mundo | Aceleración igual en toda dirección | Hasta 41% más aceleración en diagonal; tirones al cambiar de sentido | **cerrado** 2026-09-24 — la velocidad se acercaba a la deseada eje por eje en vez de como vector. Cubierto por `test_acceleration_does_not_depend_on_facing` |
 | B-002 | Caminar sobre suelo de `CSGBox3D` con `use_collision` | Deslizamiento limpio | Enganches contra los bordes de los triángulos | **cerrado** 2026-09-24 — CSG genera colisión cóncava (trimesh). Sustituida por `BoxShape3D` |
+| B-003 | Fallar un tiro en la quinta oleada o intentar abatir 14 zombis en la sexta | Poder seguir combatiendo sin recarga manual | Con 24 cartuchos, quedarse a cero impedía acabar la oleada y recibir la siguiente reserva | **Cerrado** en T-023. Presupuesto por oleada y dos cartuchos tras 3 s en cero. Cubierto por `test_waves.gd` y [la prueba de tiro](validation/t023/range.gd) |
 
 ## Lección que vale para todo el juego
 

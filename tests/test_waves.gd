@@ -225,3 +225,56 @@ func test_the_player_can_shoot_a_zombie_dead() -> void:
 	await _wait(1.0 / game.player.weapon.stats.shots_per_second + 0.1)
 	assert_bool(game.player.weapon.try_fire()).is_true()
 	assert_array(cleared).is_equal([1])
+
+
+func test_late_waves_budget_for_misses_and_keep_the_hud_in_sync() -> void:
+	var game: Game = _spawn_game(WAVES)
+	game._pause_timer.stop()
+	var weapon := game.player.weapon
+	var base := weapon.stats.magazine_size
+	var enemy: EnemyStats = preload("res://resources/zombie.tres")
+	var needed := ceili(float(enemy.max_health) / (weapon.stats.pellets * weapon.stats.damage))
+	var label := game.hud.get_node("AmmoLabel") as Label
+	for wave: int in [1, 3, 5, 6, 10, 50]:
+		game.wave_number = wave - 1
+		game._start_next_wave()
+		var budget := weapon.ammo
+		assert_int(budget).is_equal(maxi(base, WAVES.zombie_count(wave) * WAVES.shells_per_zombie))
+		assert_int(budget).is_greater_equal(WAVES.zombie_count(wave) * (needed + 1))
+		assert_bool(weapon.try_fire()).is_true()
+		assert_str(label.text).is_equal(tr("HUD_AMMO") % [budget - 1, budget])
+		assert_int(weapon.stats.magazine_size).is_equal(base)
+	weapon.refill()
+	assert_int(weapon.ammo).is_equal(base)
+
+
+func test_wave_spacing_ramps_up_without_crossing_the_limit() -> void:
+	assert_float(WAVES.spawn_interval(1)).is_greater(WAVES.spawn_interval(2))
+	assert_float(WAVES.spawn_interval(2)).is_greater(WAVES.spawn_interval(3))
+	assert_float(WAVES.spawn_interval(100)).is_equal(WAVES.minimum_interval)
+
+
+func test_empty_shotgun_recovers_after_a_delay_even_after_repeated_misses() -> void:
+	var game: Game = _spawn_game(WAVES)
+	game._pause_timer.stop()
+	var weapon := game.player.weapon
+	var delay := weapon.stats.emergency_delay_seconds
+	var events: Array[int] = []
+	weapon.ammo_changed.connect(func(n: int, _cap: int) -> void: events.append(n))
+	weapon.ammo = 1
+	for i: int in 2:
+		assert_bool(weapon.try_fire()).is_true()
+		weapon._physics_process(delay - 0.01)
+		assert_int(weapon.ammo).is_equal(0)
+		assert_bool(weapon.try_fire()).is_false()
+		weapon._physics_process(0.02)
+		assert_int(weapon.ammo).is_equal(2)
+		weapon._physics_process(delay)
+		assert_int(weapon.ammo).is_equal(2)
+		assert_bool(weapon.try_fire()).is_true()
+		weapon._physics_process(1.0 / weapon.stats.shots_per_second)
+	assert_array(events).is_equal([0, 2, 1, 0, 2, 1])
+	assert_bool(weapon.try_fire()).is_true()
+	weapon.refill()
+	weapon._physics_process(delay + 1.0)
+	assert_int(weapon.ammo).is_equal(weapon.stats.magazine_size)

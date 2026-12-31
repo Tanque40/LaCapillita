@@ -20,17 +20,23 @@ signal ammo_changed(current: int, maximum: int)
 @export var shooter: CollisionObject3D
 
 var ammo: int = 0
+var capacity: int = 0
+var _empty_wait := 0.0
 
 var _cooldown: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	if stats != null:
-		ammo = stats.magazine_size
+	refill()
 
 
 func _physics_process(delta: float) -> void:
+	if _empty_wait > 0.0:
+		_empty_wait = maxf(0.0, _empty_wait - delta)
+		if _empty_wait == 0.0 and ammo == 0:
+			ammo = mini(capacity, stats.emergency_shells)
+			ammo_changed.emit(ammo, capacity)
 	if _cooldown > 0.0:
 		_cooldown = maxf(_cooldown - delta, 0.0)
 
@@ -45,20 +51,23 @@ func try_fire() -> bool:
 		return false
 
 	ammo -= 1
+	if ammo == 0 and stats.emergency_shells > 0:
+		_empty_wait = stats.emergency_delay_seconds
 	_cooldown = 1.0 / stats.shots_per_second
-	ammo_changed.emit(ammo, stats.magazine_size)
+	ammo_changed.emit(ammo, capacity)
 	fired.emit(_shoot_pellets())
 	return true
 
 
-## Rellena el cargador. La recarga como mecánica es de otro juego (está fuera
-## de alcance en 03-SCOPE), pero el reinicio de partida necesita esto.
-func refill() -> void:
+## Cada partida conserva su propia reserva sin modificar el recurso compartido.
+func refill(budget: int = 0) -> void:
 	if stats == null:
 		return
-	ammo = stats.magazine_size
+	capacity = maxi(stats.magazine_size, budget)
+	ammo = capacity
+	_empty_wait = 0.0
 	_cooldown = 0.0
-	ammo_changed.emit(ammo, stats.magazine_size)
+	ammo_changed.emit(ammo, capacity)
 
 
 ## Reparte los perdigones dentro de un cono alrededor de `forward`.

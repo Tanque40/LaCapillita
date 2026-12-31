@@ -71,6 +71,7 @@ light = NodePath("../Camera3D/MuzzleLight")
 
 [node name="Shot" type="AudioStreamPlayer" parent="CombatFeedback"]
 stream = ExtResource("7_shot")
+volume_db = -2.0
 max_polyphony = 2
 
 [node name="Flesh" type="AudioStreamPlayer" parent="CombatFeedback"]

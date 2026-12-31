@@ -9,4 +9,6 @@ pellets = 6
 spread_degrees = 3.0
 shots_per_second = 1.2
 magazine_size = 24
+emergency_shells = 2
+emergency_delay_seconds = 3.0
 range_meters = 40.0

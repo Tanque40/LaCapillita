@@ -3,7 +3,7 @@ class_name Game extends Node
 ##
 ## Ciclo de una oleada:
 ## 1. PauseTimer termina → empieza la oleada N con waves.zombie_count(N) zombis.
-## 2. SpawnTimer saca uno cada waves.spawn_interval_seconds, sin pasar de
+## 2. SpawnTimer saca uno cada waves.spawn_interval(), sin pasar de
 ##    waves.max_alive vivos a la vez, en un punto que el jugador no está viendo.
 ## 3. Cuando muere el último y no queda ninguno por salir, la oleada termina y
 ##    arranca PauseTimer con waves.pause_seconds.
@@ -55,7 +55,6 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_pause_timer.timeout.connect(_start_next_wave)
-	_spawn_timer.wait_time = waves.spawn_interval_seconds
 	_spawn_timer.timeout.connect(_on_spawn_timer_timeout)
 	player.health.died.connect(_finish)
 	end_screen.restart_requested.connect(_restart, CONNECT_DEFERRED)
@@ -137,7 +136,7 @@ func _connect_hud() -> void:
 	player.weapon.ammo_changed.connect(hud.show_ammo)
 	wave_started.connect(hud.show_wave)
 	hud.show_health(player.health.current, player.health.max_health)
-	hud.show_ammo(player.weapon.ammo, player.weapon.stats.magazine_size)
+	hud.show_ammo(player.weapon.ammo, player.weapon.capacity)
 
 
 ## Zombis vivos ahora mismo.
@@ -208,8 +207,9 @@ func _start_next_wave() -> void:
 	wave_number += 1
 	# No hay recarga (03-SCOPE): la escopeta se rellena entera al empezar cada
 	# oleada. Sin esto, a los pocos zombis el clic ya no hace nada.
-	player.weapon.refill()
 	_left_to_spawn = waves.zombie_count(wave_number)
+	_spawn_timer.wait_time = waves.spawn_interval(wave_number)
+	player.weapon.refill(_left_to_spawn * waves.shells_per_zombie)
 	wave_started.emit(wave_number)
 	_spawn_timer.start()
 	_on_spawn_timer_timeout()
