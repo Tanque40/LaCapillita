@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled;
 varying vec3 local;
 varying vec3 pos;
 uniform float density = 56.0;
+instance uniform bool use_mesh_normals = false;
 
 void vertex() {
 	face_normal = MODEL_NORMAL_MATRIX * NORMAL;
@@ -13,6 +14,11 @@ void vertex() {
 }
 
 void fragment() {
+	// Las hojas del portón están espejadas. Usar la normal de la malla evita
+	// que el sombreado a dos caras invierta la luz en una de ellas.
+	if (use_mesh_normals) {
+		NORMAL = normalize(mat3(VIEW_MATRIX) * face_normal);
+	}
 	vec3 cell = floor(local * density);
 	float grit = fract(dot(fract(cell * 0.1031), fract(cell.yzx * 0.137)) * 71.17);
 	vec3 paint = COLOR.rgb * (0.80 + 0.28 * grit);

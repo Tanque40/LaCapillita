@@ -32,6 +32,7 @@ position = Vector3(-1.5, 0, 0)
 
 [node name="DoorLeaf" parent="Left/Leaf"]
 material_override = ExtResource("5_paint")
+instance_shader_parameters/use_mesh_normals = true
 
 [node name="Right" type="Node3D" parent="."]
 position = Vector3(1.5, 0, 0)
@@ -41,6 +42,7 @@ scale = Vector3(-1, 1, 1)
 
 [node name="DoorLeaf" parent="Right/Leaf"]
 material_override = ExtResource("5_paint")
+instance_shader_parameters/use_mesh_normals = true
 
 [node name="Barrier" type="StaticBody3D" parent="."]
 
