@@ -49,13 +49,15 @@ static func layer_transform(hole: AABB, sun: Vector3, obstacles: TriangleMesh, l
 
 
 func arrange(windows: Array[MeshInstance3D], wall: MeshInstance3D,
-		blockers: Array[MeshInstance3D], sun: Vector3) -> void:
+		blockers: Array[MeshInstance3D], sun: Vector3, window_gain: float) -> void:
 	var faces := PackedVector3Array()
 	for part: MeshInstance3D in blockers:
 		faces.append_array(part.transform * part.mesh.get_faces())
 	var obstacles := TriangleMesh.new()
 	obstacles.create_from_faces(faces)
 	var rays := _batch(windows.size() * LAYERS, RAYS)
+	var shaft := (rays.mesh as QuadMesh).material as ShaderMaterial
+	shaft.set_shader_parameter("window_gain", window_gain)
 	var dust := _batch(windows.size() * MOTES, DUST)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2100

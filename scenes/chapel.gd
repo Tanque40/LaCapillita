@@ -14,16 +14,23 @@ const PANE_SHADER: Shader = preload("res://assets/chapel/glass/pane.gdshader")
 @export var water: Texture2D
 @export var refuge: Texture2D
 @export var fire: Texture2D
+@export var window_gain := 1.0
 
 @onready var _blockout: Node3D = $NavigationRegion3D/Blockout
 @onready var _furnishings: Node3D = $Furnishings
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint() and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+	var compatibility := (not Engine.is_editor_hint()
+			and RenderingServer.get_current_rendering_method() == "gl_compatibility")
+	if compatibility:
 		var world := $WorldEnvironment as WorldEnvironment
 		world.environment.ambient_light_energy = 0.197
-		($Sun as DirectionalLight3D).light_energy = 1.47
+	# La ganancia afecta al sol y a la luz difundida por los vidrios, sin subir el ambiente.
+	var sun := $Sun as DirectionalLight3D
+	sun.light_energy = (1.47 if compatibility else 3.1) * window_gain
+	for surface: ShaderMaterial in [lime, tile, wood, stone, paint]:
+		surface.set_shader_parameter("window_gain", window_gain)
 	var windows: Array[MeshInstance3D] = []
 	var blockers: Array[MeshInstance3D] = [$Furnishings/Benches]
 	for child: Node in _blockout.get_children():
@@ -34,7 +41,7 @@ func _ready() -> void:
 			elif child.name.begins_with("pillar_") or child.name.begins_with("beam_"):
 				blockers.append(child as MeshInstance3D)
 	var wall := _blockout.get_node("wall_west") as MeshInstance3D
-	($Sunbeams as Sunbeams).arrange(windows, wall, blockers, -($Sun as DirectionalLight3D).basis.z)
+	($Sunbeams as Sunbeams).arrange(windows, wall, blockers, -sun.basis.z, window_gain)
 	for child: Node in $Details.get_children():
 		var detail := child as MeshInstance3D
 		if detail == null:

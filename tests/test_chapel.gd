@@ -249,7 +249,7 @@ func test_only_the_four_oil_lamps_light_the_closed_chapel() -> void:
 	var chapel := await _spawn()
 	var mural := chapel.get_node("CryptMural") as MeshInstance3D
 	var sources: Array[NodePath] = [
-		^"LastService/Wick", ^"Vigil/Left/Wick", ^"Vigil/Right/Wick", ^"Vigil/High/Wick"
+		^"SanctuaryLamp/Wick", ^"Vigil/Left/Wick", ^"Vigil/Right/Wick", ^"Vigil/High/Wick"
 	]
 	for light: OmniLight3D in chapel.find_children("*", "OmniLight3D", true, false):
 		if light.light_energy == 0.0:
@@ -260,6 +260,24 @@ func test_only_the_four_oil_lamps_light_the_closed_chapel() -> void:
 		assert_bool(light.has_node("Flame")).is_true()
 		assert_int(light.light_cull_mask & mural.layers).is_equal(0)
 	assert_bool(sources.is_empty()).is_true()
-	for part: String in ["LastService", "Vigil"]:
+	for part: String in ["SanctuaryLamp", "Vigil"]:
 		var lamps := chapel.get_node(part)
 		assert_bool(lamps.find_children("*", "CollisionObject3D", true, false).is_empty()).is_true()
+
+
+func test_window_gain_applies_to_direct_and_diffuse_daylight_only() -> void:
+	var chapel := await _spawn()
+	var sun := chapel.get_node("Sun") as DirectionalLight3D
+	var environment := (chapel.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var baseline := 1.47 if compatibility else 3.1
+	assert_float(sun.light_energy).is_equal_approx(baseline * 1.07, 0.0001)
+	assert_float(environment.ambient_light_energy).is_equal_approx(0.197 if compatibility else 0.115, 0.0001)
+	var rays := chapel.get_node("Sunbeams/Rays") as MultiMeshInstance3D
+	var material := (rays.multimesh.mesh as QuadMesh).material as ShaderMaterial
+	var gain: float = material.get_shader_parameter("window_gain")
+	assert_float(gain).is_equal_approx(1.07, 0.0001)
+	for key: String in ["lime", "stone", "tile", "paint", "wood"]:
+		var surface: ShaderMaterial = chapel.get(key)
+		var diffuse: float = surface.get_shader_parameter("window_gain")
+		assert_float(diffuse).is_equal_approx(gain, 0.0001)

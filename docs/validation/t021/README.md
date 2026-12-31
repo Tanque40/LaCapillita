@@ -1,6 +1,36 @@
 # T-021 · Iluminación de La Capillita
 
-## El último servicio y las ofrendas olvidadas
+## Lámpara del Santísimo y luz de los vitrales
+
+[Video comparativo](sanctuary.mp4) · [Altar](sanctuary/altar.png) · [Detalle de la lámpara](sanctuary/lamp.png)
+
+El video compara las dos versiones del altar (0 s) y muestra la llama
+a través del vidrio rubí (7 s). La lámpara cuelga a la izquierda de la
+veladora central, con un ligero balanceo. La cripta conserva las tres
+ofrendas de aceite. La escena `LastService` queda disponible como alternativa.
+
+En la nave (14 s) y el bautisterio (21 s) se compara el mismo recorrido
+antes y después de subir `window_gain` de 1,00 a 1,07. El factor se aplica
+una vez a la luz directa, los haces y la luz difusa de las once ventanas.
+La exposición, la luz ambiental y las luces de las veladoras se mantienen.
+Grabación en Compatibility a 720p y 30 FPS con oleadas en pausa y sin HUD.
+
+Pasaron las 142 pruebas y se completaron dos partidas con la cripta primero
+y al final. Con diez zombis activos a 720p en el M5 Pro y límite de 120 FPS,
+una pasada de seis segundos dio [119,97 FPS en Compatibility](sanctuary/gl_compatibility-1.csv)
+y [119,99 FPS en Forward+](sanctuary/forward_plus-1.csv). El percentil 95
+del tiempo de fotograma fue de 10,47 y 9,21 ms, respectivamente.
+Se exportó el ZIP web sin repetir las pruebas en navegador.
+
+Para grabar los fotogramas de la versión actual se usa un directorio de salida existente.
+
+```sh
+"$GODOT" --path . --resolution 1280x720 --rendering-method gl_compatibility \
+  --audio-driver Dummy --disable-render-loop --fixed-fps 30 \
+  -s docs/validation/t021/sanctuary.gd -- "$out"
+```
+
+## Versión anterior · El último servicio y las ofrendas olvidadas
 
 [Video comparativo](lamps.mp4) · [Misal y candelero](lamps/missal.jpg) · [Ofrenda de barro](lamps/niche.jpg)
 

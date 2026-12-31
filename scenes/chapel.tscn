@@ -19,7 +19,7 @@
 [ext_resource type="PackedScene" path="res://assets/chapel/offering/offering.tscn" id="15_offering"]
 [ext_resource type="Script" path="res://assets/chapel/atmosphere/sunbeams.gd" id="16_beams"]
 
-[ext_resource type="PackedScene" path="res://assets/chapel/lamps/last_service.tscn" id="18_service"]
+[ext_resource type="PackedScene" path="res://assets/chapel/lamps/sanctuary_lamp.tscn" id="18_sanctuary"]
 [ext_resource type="PackedScene" path="res://assets/chapel/lamps/niche_lamp.tscn" id="19_clay"]
 
 [sub_resource type="ShaderMaterial" id="Fresco"]
@@ -81,6 +81,7 @@ paint = ExtResource("7_paint")
 water = ExtResource("9_water")
 refuge = ExtResource("10_refuge")
 fire = ExtResource("11_fire")
+window_gain = 1.07
 
 [node name="Furnishings" parent="." instance=ExtResource("5_furnishings")]
 
@@ -90,8 +91,8 @@ fire = ExtResource("11_fire")
 position = Vector3(-8.22, 2.03, -3.522)
 rotation = Vector3(0, 3.1415927, 0)
 
-[node name="LastService" parent="." instance=ExtResource("18_service")]
-position = Vector3(0, 1.097, -12)
+[node name="SanctuaryLamp" parent="." instance=ExtResource("18_sanctuary")]
+position = Vector3(-0.89, 9, -11.85)
 
 [node name="Vigil" type="Node3D" parent="."]
 position = Vector3(10.025, 0, -0.75)

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled;
 
+uniform float window_gain = 1.0;
+
 void fragment() {
 	// Bordes difusos y vetas del vidrio. Atenuar el plano cuando se ve de canto.
 	float u = UV.x;
@@ -14,5 +16,5 @@ void fragment() {
 #else
 	ALBEDO = vec3(0.125, 0.052, 0.016);
 #endif
-	ALPHA = 0.21 * strength;
+	ALPHA = window_gain * 0.21 * strength;
 }
