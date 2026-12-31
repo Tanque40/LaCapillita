@@ -65,3 +65,15 @@ Al reexportar desde Blender, conservar la posición del muro de la nave
 `wall_west-col` del GLB en Godot, (-6.25, 0, 0). El archivo de trabajo ya
 tenía ese objeto desplazado respecto al GLB. Se preservó la posición
 original de cada archivo en esta corrección.
+
+## Pasillo superior del campanario
+
+[Comparativa al subir hacia el vitral y al mirar hacia abajo](upper.mp4).
+Las dos cámaras siguen el mismo recorrido en Forward+. El canto del techo
+de la nave queda 12,5 cm dentro del muro compartido en este tramo. Los
+seis travesaños del tabique central terminan dentro de los postes de madera.
+Las rampas y la navegación mantienen su geometría.
+
+La prueba de la capilla comprueba cinco puntos de la franja alta del muro
+y los dos extremos del tabique. También se revisó el pasillo en Compatibility,
+se recorrieron las tres rampas y se completó una partida con las tres veladoras.

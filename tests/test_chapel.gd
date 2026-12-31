@@ -215,18 +215,33 @@ func test_beams_pass_through_both_faces_of_the_west_wall() -> void:
 	assert_bool(intercepted).is_true()
 
 
-## La franja bajo la viga del segundo descanso debe tener una sola cara.
-## El techo y la pared del bautisterio antes se dibujaban sobre la misma cal.
-func test_tower_landing_has_one_visible_wall_face() -> void:
-	var chapel := await _spawn()
-	var blockout := chapel.get_node("NavigationRegion3D/Blockout")
-	var faces := 0
-	for part: MeshInstance3D in blockout.find_children("*", "MeshInstance3D", false, false):
+## Un segmento corto a través del acabado debe encontrar una sola malla.
+## Dos caras a la misma profundidad alternan al mover la cámara.
+func _assert_single_face(chapel: Node3D, point: Vector3, offset: Vector3) -> void:
+	var hits := PackedStringArray()
+	for part: MeshInstance3D in chapel.find_children("*", "MeshInstance3D", true, false):
 		if not part.is_visible_in_tree():
 			continue
+		var bounds := part.global_transform * part.get_aabb()
+		if not bounds.grow(offset.length()).has_point(point):
+			continue
 		var mesh := TriangleMesh.new()
-		mesh.create_from_faces(part.transform * part.mesh.get_faces())
-		var hit := mesh.intersect_segment(Vector3(-9.53, 6.18, 4.55), Vector3(-9.53, 6.18, 4.45))
-		if not hit.is_empty():
-			faces += 1
-	assert_int(faces).is_equal(1)
+		mesh.create_from_faces(part.global_transform * part.mesh.get_faces())
+		if not mesh.intersect_segment(point + offset, point - offset).is_empty():
+			hits.append(part.name)
+	assert_int(hits.size()).override_failure_message(
+		"Se esperaba una sola superficie en %s. Mallas encontradas %s" % [point, hits]
+	).is_equal(1)
+
+
+func test_tower_landing_has_one_visible_wall_face() -> void:
+	var chapel := await _spawn()
+	_assert_single_face(chapel, Vector3(-9.53, 6.18, 4.5), Vector3.BACK * 0.05)
+
+
+func test_upper_tower_wall_is_clear_of_the_nave_ceiling_and_rails() -> void:
+	var chapel := await _spawn()
+	for z: float in [5.7, 7.8, 9.9, 11.8, 13.9]:
+		_assert_single_face(chapel, Vector3(-6.5, 9.25, z), Vector3.RIGHT * 0.03)
+	for z: float in [7.0, 12.5]:
+		_assert_single_face(chapel, Vector3(-8.27, 9.52, z), Vector3.BACK * 0.02)
