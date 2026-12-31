@@ -1,6 +1,6 @@
 # 04 — Backlog de La Capillita v1.0
 
-**33 tareas · 26 hechas · 5 en validación · 0 en curso · 2 pendientes.**
+**34 tareas · 27 hechas · 5 en validación · 0 en curso · 2 pendientes.**
 
 Trabajamos sin fechas de entrega. El objetivo es que alguien pueda completar la
 partida sin ayuda y descargar el juego gratis en itch.io. El [alcance](03-SCOPE.md)
@@ -42,6 +42,7 @@ La prueba de T-006 en la laptop con Windows sigue abierta.
 | Efectos y sonido | T-014 | Respuesta visual y sonora de las acciones | Hecha |
 | Efectos y sonido | T-022 | Sonido ambiental | En validación · falta escucha física |
 | Narrativa ambiental | T-029 | Hacer que la veladora silencie los golpes de la cripta | En validación · falta escucha física |
+| Narrativa ambiental | T-030 | Esconder una cuarta campanada bajo la capilla | Hecha |
 | Web | T-033 | Preparar la exportación web y los controles del navegador | Hecha |
 | Web | T-035 | Preparar efectos para evitar tirones en Web | Hecha |
 | Pruebas | T-023 | Balance y pruebas completas | Pendiente |
@@ -973,6 +974,36 @@ se distingue de pasos y ataques. Repetir después de morir y reiniciar.
 **[Video y pruebas](validation/t029/README.md)** · Dos victorias con la cripta
 primero y al final, diez reinicios y 149 pruebas superadas. El corte se verificó
 también contra una toma sin encender la veladora. Falta la escucha física.
+
+---
+
+### T-030 — Esconder una cuarta campanada bajo la capilla · Hecha
+**Depende de** T-013, T-022, T-025 y T-029. Coordinar `scenes/game.gd`,
+`entities/exit_door/`, `entities/candle/`, `scenes/chapel.tscn` y `assets/audio/`.
+
+Contar desde la última veladora. Integrar las tres campanadas iniciales con el
+aviso sonoro de la puerta. Conservar los dos segundos de apertura de T-013.
+
+| Tiempo de referencia | Si la partida sigue activa |
+|---|---|
+| 0–2 s | Suenan tres campanadas y se libera el paso al terminar el giro. |
+| 10 s | Suena una cuarta, más grave, desde abajo. |
+| 12 s | Las tres llamas se inclinan a la vez hacia la cripta. |
+| 14 s | Un solo golpe profundo bajo la capilla. |
+| 16 s | Cae polvo de las vigas y las llamas vuelven a su posición. |
+
+- [x] La secuencia se ejecuta como máximo una vez por partida. Las oleadas,
+      el daño y el control del jugador continúan. La puerta permanece abierta.
+- [x] Escapar, morir o reiniciar cancela cualquier efecto pendiente. No hay
+      mensaje de secreto ni premio jugable.
+
+**Prueba.** Grabar una salida inmediata y otra después del polvo. Morir entre
+la cuarta campanada y el golpe, reiniciar y comprobar que no se arrastran
+efectos. Ejecutar `./run_tests.sh tests/test_win_condition.gd`.
+
+**[Video y pruebas](validation/t030/README.md)** · Victoria inmediata y tras la
+caída de cal. Se comprobó la cancelación al morir a los 12,8 s y el reinicio
+limpio. Pasaron las 149 pruebas y diez reinicios.
 
 ---
 

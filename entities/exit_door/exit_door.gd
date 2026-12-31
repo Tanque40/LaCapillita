@@ -32,6 +32,10 @@ func open() -> void:
 	motion.finished.connect(_finish_opening)
 
 
+func stop_chime() -> void:
+	_sound.stop()
+
+
 func _finish_opening() -> void:
 	_barrier.disabled = true
 	is_open = true

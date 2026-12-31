@@ -56,9 +56,11 @@ func test_door_blocks_the_player_until_it_finishes_opening() -> void:
 		await get_tree().physics_frame
 	assert_float(game.player.position.z).is_between(13.6, 13.9)
 	assert_bool(sound.playing).is_false()
+	assert_bool(game.fourth_bell._sequence == null).is_true()
 	assert_bool(barrier.disabled).is_false()
 	(game.get_node("Candles/Altar") as Candle).ignite()
 	assert_bool(sound.playing).is_true()
+	assert_bool(game.fourth_bell._sequence.is_running()).is_true()
 	assert_bool(barrier.disabled).is_false()
 	for frame: int in int(0.5 * door.opening_seconds * Engine.physics_ticks_per_second):
 		await get_tree().physics_frame
@@ -76,6 +78,9 @@ func test_door_blocks_the_player_until_it_finishes_opening() -> void:
 	assert_bool(game.hud.visible).is_false()
 	assert_bool(game.end_screen.visible).is_true()
 	assert_bool(game.player.can_process()).is_false()
+	assert_bool(game.fourth_bell._sequence.is_valid()).is_false()
+	assert_bool(game.fourth_bell.bell.playing or game.fourth_bell.dust.visible).is_false()
+	assert_bool(sound.playing).is_false()
 	game.player.health.apply_damage(game.player.health.current)
 	assert_str((game.end_screen.get_node("%Title") as Label).text).is_equal("UI_VICTORY")
 

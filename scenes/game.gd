@@ -38,6 +38,7 @@ var _session: WebSession
 @onready var exit_door: ExitDoor = $Chapel/ExitDoor
 @onready var _candles: Node3D = $Candles
 @onready var player: Player = $Player
+@onready var fourth_bell: FourthBell = $Chapel/FourthBell
 @onready var crypt_knocks: CryptKnocks = $Chapel/CryptKnocks
 @onready var ambience: ChapelAudio = $ChapelAudio
 @onready var hud: HUD = $HUD
@@ -72,11 +73,14 @@ func _ready() -> void:
 
 
 func _on_candle_lit(index: int) -> void:
+	if _finished:
+		return
 	_goal.light(index)
 	hud.show_candles(candles_lit, _goal.required)
 	if _goal.can_open():
 		ambience.clear_for_door()
 		exit_door.open()
+		fourth_bell.start(_candles)
 
 
 func _on_exit_crossed() -> void:
@@ -95,6 +99,8 @@ func _finish() -> void:
 	if _session != null:
 		_session.finish()
 	get_tree().paused = true
+	fourth_bell.cancel()
+	exit_door.stop_chime()
 	crypt_knocks.silence()
 	ambience.finish(_goal.won)
 	hud.hide()

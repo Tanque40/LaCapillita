@@ -9,6 +9,10 @@ static func prepare(game: Game) -> void:
 	await RenderingServer.frame_post_draw
 	await _combat(game, camera)
 	await _candles(game, camera)
+	# Compilar el polvo sin arrancar la secuencia ni emitir sonidos.
+	game.fourth_bell.dust.show()
+	await RenderingServer.frame_post_draw
+	game.fourth_bell.dust.hide()
 	await _exit(game, camera)
 	camera.transform = spawn
 	await RenderingServer.frame_post_draw
