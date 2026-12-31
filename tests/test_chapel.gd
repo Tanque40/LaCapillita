@@ -249,7 +249,7 @@ func test_only_the_four_oil_lamps_light_the_closed_chapel() -> void:
 	var chapel := await _spawn()
 	var mural := chapel.get_node("CryptMural") as MeshInstance3D
 	var sources: Array[NodePath] = [
-		^"SanctuaryLamp/Wick", ^"Vigil/Left/Wick", ^"Vigil/Right/Wick", ^"Vigil/High/Wick"
+		^"LastService/Wick", ^"Vigil/Left/Wick", ^"Vigil/Right/Wick", ^"Vigil/High/Wick"
 	]
 	for light: OmniLight3D in chapel.find_children("*", "OmniLight3D", true, false):
 		if light.light_energy == 0.0:
@@ -260,7 +260,7 @@ func test_only_the_four_oil_lamps_light_the_closed_chapel() -> void:
 		assert_bool(light.has_node("Flame")).is_true()
 		assert_int(light.light_cull_mask & mural.layers).is_equal(0)
 	assert_bool(sources.is_empty()).is_true()
-	for part: String in ["SanctuaryLamp", "Vigil"]:
+	for part: String in ["LastService", "Vigil"]:
 		var lamps := chapel.get_node(part)
 		assert_bool(lamps.find_children("*", "CollisionObject3D", true, false).is_empty()).is_true()
 

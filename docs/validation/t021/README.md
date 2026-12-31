@@ -1,6 +1,17 @@
 # T-021 · Iluminación de La Capillita
 
-## Lámpara del Santísimo y luz de los vitrales
+## El último servicio con el quinqué más luminoso
+
+[Quinqué original](lamps/altar-original.png) · [Quinqué ajustado](lamps/altar.png)
+
+El altar recupera el misal, el candelero caído y el quinqué. La energía base
+de la mecha pasa de 2,22 a 2,50 (+12,6 %). Se conservan el color, el alcance
+de 4,9 m y la oscilación de la llama. Ambas capturas usan la misma cámara
+en Compatibility, con la veladora apagada y los vitrales al 107 %.
+Las capturas de la cripta antes y después del ajuste coinciden tanto con
+la veladora apagada como encendida.
+
+## Versión anterior · Lámpara del Santísimo y luz de los vitrales
 
 [Video comparativo](sanctuary.mp4) · [Altar](sanctuary/altar.png) · [Detalle de la lámpara](sanctuary/lamp.png)
 
@@ -22,7 +33,7 @@ y [119,99 FPS en Forward+](sanctuary/forward_plus-1.csv). El percentil 95
 del tiempo de fotograma fue de 10,47 y 9,21 ms, respectivamente.
 Se exportó el ZIP web sin repetir las pruebas en navegador.
 
-Para grabar los fotogramas de la versión actual se usa un directorio de salida existente.
+Para reproducir la toma del Santísimo se necesita la revisión `b559428` y un directorio de salida existente.
 
 ```sh
 "$GODOT" --path . --resolution 1280x720 --rendering-method gl_compatibility \

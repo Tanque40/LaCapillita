@@ -26,7 +26,7 @@ material_override = SubResource("Glass")
 [node name="Wick" parent="." instance=ExtResource("4_wick")]
 position = Vector3(-1.18, 0.402, 0.168)
 light_color = Color(1, 0.65, 0.28, 1)
-light_energy = 2.22
+light_energy = 2.5
 shadow_enabled = true
 shadow_blur = 1.2
 shadow_opacity = 0.60

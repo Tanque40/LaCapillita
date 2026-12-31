@@ -34,8 +34,8 @@ a través de las cuatro ventanas del oeste. Los once vidrios contribuyen
 al volumen precalculado de luz difusa de los materiales de la capilla.
 El ajuste `window_gain` de 1,07 aumenta un 7 % el sol directo, los haces
 y la luz difusa sin cambiar la iluminación ambiental.
-La [lámpara del Santísimo](validation/t021/sanctuary.mp4) cuelga a la
-izquierda de la veladora del altar y proyecta sombras en el retablo.
+El [quinqué del último servicio](validation/t021/lamps/altar.png) ilumina
+el misal y proyecta la sombra de las flores sobre el retablo.
 En la cripta, las tres ofrendas de aceite dejan en penumbra la pintura
 bajo la cal. El coro conserva la luz natural y el umbral se ilumina al abrir.
 Si cambia la arquitectura o el sol, hay que regenerar el volumen.
@@ -114,8 +114,8 @@ burocracia: es lo que te evita retirar el juego de Steam.
 | `assets/chapel/chapel_details.glb` (+ `source/chapel_details.blend`) | Pila, paloma, confesionario, nichos, lápidas, campana, vigas, cenefas y marcos | Blender, pintura por vértice | Propio | Integrado | `scenes/chapel.tscn` |
 | `assets/chapel/offering/` | Exvoto de los Ortega | Dibujo SVG y shader originales, fuentes del sistema | Propio | Integrado | `scenes/chapel.tscn`, `translations/strings.csv` |
 | `assets/chapel/crypt/` | Pintura bajo la cal | Dibujo SVG, shader y animación de luz originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/game.tscn` |
-| `assets/chapel/lamps/last_service.glb` y `source/last_service.blend` | Quinqué, misal, cinta, candelero caído, pétalos y cera | Blender | Propio | Alternativa inactiva | `last_service.tscn` |
-| `assets/chapel/lamps/sanctuary_lamp.glb` y `assets/chapel/source/sanctuary_lamp.blend` | Lámpara del Santísimo, vidrio rubí, latón y cadenas | Blender y shaders originales `ruby.gdshader` y `brass.gdshader` | Propio | Integrada | `sanctuary_lamp.tscn` |
+| `assets/chapel/lamps/last_service.glb` y `source/last_service.blend` | Quinqué, misal, cinta, candelero caído, pétalos y cera | Blender | Propio | Integrados | `last_service.tscn` |
+| `assets/chapel/lamps/sanctuary_lamp.glb` y `assets/chapel/source/sanctuary_lamp.blend` | Lámpara del Santísimo, vidrio rubí, latón y cadenas | Blender y shaders originales `ruby.gdshader` y `brass.gdshader` | Propio | Alternativa inactiva | `sanctuary_lamp.tscn` |
 | `assets/chapel/lamps/niche_lamp.glb` y `source/niche_lamp.blend` | Lámpara de barro, vidrio, repisa y flores secas | Blender | Propio | Tres instancias | `niche_lamp.tscn` |
 | `assets/chapel/atmosphere/` | Luz diurna, haces de sol y polvo | Volumen 3D precalculado, dos MultiMesh y shaders originales | Propio | Integrados | `scenes/chapel.tscn`, `scenes/chapel.gd` |
 | `assets/chapel/glass/` | Agua, refugio y fuego | Tres dibujos SVG y shader de vidrio originales | Propio | Integrados | `scenes/chapel.tscn` |
