@@ -17,10 +17,20 @@ del juego. Para la segunda toma se retrasa la oleada y se oculta el HUD durante
 los planos de detalle. Los rótulos se añadieron al video. El audio procede de
 la mezcla del juego. La partida normal mantiene el control, las oleadas y el daño.
 
+## Sonido de iglesia
+
+Las tres campanadas de la puerta comparten un mismo tañido de bronce generado
+con OpenAI Sound. Se filtraron las notas de la mezcla anterior para conservar
+la madera y el golpe de las hojas. Los ataques se reparten entre el inicio,
+los 0,84 s y los 1,71 s del giro. La resonancia continúa después de abrirse
+el paso y se cancela al terminar la partida. La cuarta usa la misma fuente
+en un registro más grave, mezclada con la resonancia subterránea original.
+El golpe de los cimientos se reproduce por separado.
+
 ## Comprobaciones
 
-- Ambas salidas dieron victoria en Compatibility y Forward+. Los recorridos
-  completos de T-020 y T-027 terminaron con 75 y 25 de vida respectivamente,
+- Ambas salidas dieron victoria en Compatibility y Forward+. Con el audio nuevo,
+  los recorridos de T-020 y T-027 terminaron con 50 y 100 de vida respectivamente,
   con cuatro enemigos activos y las tres veladoras encendidas.
 - En la prueba de espera con enemigos se aumentó la vida solo en el guion de
   prueba. Se comprobó el daño y se provocó la muerte a los 12,8 s, entre la
@@ -28,7 +38,9 @@ la mezcla del juego. La partida normal mantiene el control, las oleadas y el da�
   llamas y el reinicio empezó sin polvo ni efectos pendientes. En la siguiente
   partida se esperó hasta que dejó de caer la cal y se cruzó la puerta.
 - Pasaron los cinco casos de victoria, las 149 pruebas de la suite y diez
-  reinicios. Se exportó y comprobó el ZIP web sin probarlo en navegador.
+  reinicios. Con la nueva mezcla se repitieron los cinco casos de victoria,
+  la prueba de espera con muerte y reinicio y los diez reinicios.
+  Se exportó y comprobó el ZIP web sin probarlo en navegador.
 
 ## Repetir desde la raíz del proyecto
 
